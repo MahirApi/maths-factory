@@ -1,0 +1,48 @@
+---
+id: erdos-366
+title: Erdős Problem 366
+kind: open
+status: untried
+priority: 4
+score_obscurity: 2
+score_small: 2
+score_speed: 1
+score_penalty: 1
+source: Erdős problem #366
+source_url: https://www.erdosproblems.com/366
+upstream: formal-conjectures FormalConjectures/ErdosProblems/366.lean @ 74ceaac
+upstream_theorem: erdos_366
+lean_module: MathsFactory.Erdos366
+answer:
+statement: missing
+statement_sha256:
+statement_author:
+statement_reviewer:
+claimed_by:
+claimed_at:
+verified_at:
+updated: 2026-12-23
+---
+# Erdős Problem 366
+
+## The problem in plain English
+
+Are there any $2$-full $n$ such that $n+1$ is $3$-full?
+
+## Context from the upstream file
+
+# Erdős Problem 366
+
+*Reference:* [erdosproblems.com/366](https://www.erdosproblems.com/366)
+
+## Provenance
+
+- Upstream statement: `ErdosProblems/366.lean`, theorem `erdos_366` (upstream category: research open).
+  Reference copy: [upstream.lean](upstream.lean) (Apache-2.0, The Formal Conjectures Authors).
+- Erdős database status: `verifiable` (updated 2025-08-31), prize: no, forum posts: 3, tags: number theory, powerful
+- Imported 2026-12-23: Erdos db: verifiable; 2-full n with n+1 3-full
+
+## Status history
+
+- 2026-12-23: imported as `open`, status `untried`.
+- 2026-12-23: re-scored, priority 2 -> 4: one example settles it, but powerful-number searches are well trodden

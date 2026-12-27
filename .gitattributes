@@ -1,0 +1,5 @@
+* text=auto eol=lf
+attempts/attempts.csv merge=union
+*.png binary
+*.jpg binary
+*.pdf binary

@@ -1,0 +1,51 @@
+---
+id: oeis-A110854
+title: Conjectures associated with A110854
+kind: open
+status: untried
+priority: 5
+score_obscurity: 3
+score_small: 1
+score_speed: 1
+score_penalty: 0
+source: OEIS A110854
+source_url: https://oeis.org/A110854
+upstream: formal-conjectures FormalConjectures/OEIS/110854.lean @ 74ceaac
+upstream_theorem: conjecture
+lean_module: MathsFactory.OeisA110854
+answer:
+statement: missing
+statement_sha256:
+statement_author:
+statement_reviewer:
+claimed_by:
+claimed_at:
+verified_at:
+updated: 2026-12-23
+---
+# Conjectures associated with A110854
+
+## The problem in plain English
+
+Do the absolute values cover A004275? A004275 is $1$ together with the nonnegative even numbers. The conjecture asks whether every member of A004275 occurs as $|a(n)|$ for some term of the sequence.
+
+## Context from the upstream file
+
+# Conjectures associated with A110854
+
+$a(n) = \mathrm{prime}(2n+2) - \mathrm{prime}(2n+1) - \mathrm{prime}(2n) + \mathrm{prime}(2n-1)$,
+where $\mathrm{prime}(k)$ is the $k$-th prime number.
+
+*References:*
+- [A110854](https://oeis.org/A110854)
+
+## Provenance
+
+- Upstream statement: `OEIS/110854.lean`, theorem `conjecture` (upstream category: research open).
+  Reference copy: [upstream.lean](upstream.lean) (Apache-2.0, The Formal Conjectures Authors).
+- Imported 2026-12-23: coverage claim for an explicit sequence
+
+## Status history
+
+- 2026-12-23: imported as `open`, status `untried`.
+- 2026-12-23: re-scored, priority 2 -> 5: obscure, but a coverage claim needs a real proof

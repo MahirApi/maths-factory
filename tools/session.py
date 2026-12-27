@@ -1,0 +1,422 @@
+"""Run the bookkeeping of a research session with one command per step.
+
+Nobody pushes to main: claims and work go in as pull requests that the merge gate decides
+(docs/collaboration.md). Settings (your GitHub login, remotes) come from .factory/me.json.
+
+  python tools/session.py start --model "<model id>" --worker "<worker name>" [--problem <id>] [--type <type>] [--only review]
+      Picks the next piece of work (unless --problem/--type given), claims it through a claim pull
+      request (waits until the gate merges it), and prints the briefing: what to do, blind or
+      informed, which files you may read.
+  python tools/session.py peek --model "<model id>" [--only review]
+      Print what `start` would pick, without claiming (exit 3 if it isn't the --only type).
+  python tools/session.py sync -m "<what happened>"
+      Commit everything and push your session branch (a backup; nothing is merged).
+  python tools/session.py end --outcome <outcome> --status <new status> --rounds <n> --summary "<one line>"
+      Log the attempt, update problem.md, release the claim, and open the session's pull request;
+      waits for the gate. If the gate rejects it, the reasons are printed: fix them and run
+      `session.py resubmit`.
+  python tools/session.py resubmit
+      Commit, rebase onto main, push again and wait for the gate (after a rejection or a timeout).
+  python tools/session.py abort
+      Close the session's pull request, release the claim (through a claim pull request) and
+      forget the session.
+
+Session types: review (check another family's draft statement), screen (untried problem,
+3 rounds), deep (promising problem, 10 rounds), scout (find and add new problems).
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from claim import claim_is_live  # noqa: E402
+from common import (  # noqa: E402
+    ROOT, STATUSES, all_problems, family, lean_name, load_problem, now_iso, parse_iso, today, utf8_print,
+)
+from prflow import close_pr, fetch_main, me, open_pr, people, push_branch, wait_pr  # noqa: E402
+
+STATE = ROOT / ".session.json"
+ATTEMPTS = ROOT / "attempts" / "attempts.csv"
+ATTEMPT_FIELDS = ["date", "model", "family", "thread", "problem", "session_type", "mode", "rounds",
+                  "outcome", "status_before", "status_after", "summary", "person"]
+OUTCOMES = {"solved", "disproved", "partial", "no-progress", "already-solved", "statement-drafted",
+            "statement-locked", "statement-rejected", "scouted", "tooling-problem"}
+BUDGET = {"review": 1, "screen": 3, "deep": 10, "scout": 6}
+MIN_OPEN_QUEUE = 8  # scout when fewer unclaimed open problems than this are waiting
+CLAIM_WAIT_S = 600  # a claim pull request merges in about a minute
+END_WAIT_S = 2700  # a new result is Lean-checked by the gate first (downloads Mathlib)
+REVIEW_FALLBACK = dt.timedelta(days=2)  # after this, anyone of another family may check a draft
+
+
+def git(*args: str, check: bool = True) -> subprocess.CompletedProcess:
+    res = subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+    if check and res.returncode != 0:
+        raise SystemExit(f"git {' '.join(args)} failed:\n{res.stdout}\n{res.stderr}")
+    return res
+
+
+def attempts() -> list[dict]:
+    if not ATTEMPTS.exists():
+        return []
+    with ATTEMPTS.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def tried_by_family(problem_id: str, fam: str) -> bool:
+    return any(r.get("problem") == problem_id and r.get("family") == fam
+               and r.get("session_type") in ("screen", "deep") for r in attempts())
+
+
+def review_queue(fam: str, free_ps: list | None = None, login: str = "") -> list:
+    """Unclaimed draft statements by another family that this family may check.
+
+    With `login`: the author's own other-family agent checks by default. Someone else's draft
+    is offered only when its author runs no agent of this family, or after REVIEW_FALLBACK.
+    """
+    if free_ps is None:
+        free_ps = [p for p in all_problems() if p.get("kind") == "open"
+                   and (not p.get("claimed_by") or not claim_is_live(p.get("claimed_at")))]
+    drafts = [p for p in free_ps if p.get("statement") == "draft" and p.get("statement_author")
+              and family(p.get("statement_author")) != fam
+              and p.get("status") not in ("already-solved", "solved", "disproved", "too-hard")]
+    if not login:
+        return drafts
+    registry = people()
+
+    def mine_to_check(p) -> bool:
+        author = p.get("statement_author_person")
+        if not author or author == login:
+            return True
+        if fam not in registry.get(author, {}).get("families", []):
+            return True
+        updated = parse_iso(p.get("updated") + "T00:00:00Z") if p.get("updated") else None
+        return bool(updated) and dt.datetime.now(dt.timezone.utc) - updated > REVIEW_FALLBACK
+
+    own = [p for p in drafts if p.get("statement_author_person") == login]
+    return own + [p for p in drafts if p not in own and mine_to_check(p)]
+
+
+def pick(model: str, login: str) -> tuple[str, str]:
+    """Return (problem_id or '', session type) following AGENTS.md *Choosing work*."""
+    fam = family(model)
+    ps = [p for p in all_problems() if p.get("kind") == "open"]
+
+    def free(p) -> bool:
+        return not p.get("claimed_by") or not claim_is_live(p.get("claimed_at"))
+
+    def prio(p) -> int:
+        try:
+            return int(p.get("priority") or 0)
+        except ValueError:
+            return 0
+
+    free_ps = [p for p in ps if free(p)]
+    reviews = review_queue(fam, free_ps, login)
+    if reviews:
+        own = [p for p in reviews if p.get("statement_author_person") == login]
+        return max(own or reviews, key=prio).id, "review"
+    # A draft written by this family waits for another family's check: this family can't move it.
+    promising = [p for p in free_ps if p.get("status") == "promising"
+                 and not (p.get("statement") == "draft" and p.get("statement_author")
+                          and family(p.get("statement_author")) == fam)]
+    if promising:
+        return max(promising, key=prio).id, "deep"
+    untried = [p for p in free_ps if p.get("status") == "untried"]
+    if len(untried) < MIN_OPEN_QUEUE:
+        return "", "scout"
+    fresh = [p for p in untried if not tried_by_family(p.id, fam)]
+    if fresh:
+        return max(fresh, key=prio).id, "screen"
+    stuck = [p for p in free_ps if p.get("status") == "stuck" and not tried_by_family(p.id, fam)]
+    if stuck:
+        return max(stuck, key=prio).id, "screen"
+    return "", "scout"
+
+
+def commit(message: str, st: dict) -> None:
+    git("add", "-A")
+    if git("diff", "--cached", "--quiet", check=False).returncode != 0:
+        git("commit", "-q", "-m", message, "-m", f"Model: {st['model']}\nPerson: {st['person']}")
+
+
+def to_main(cfg: dict, branch: str) -> None:
+    """Point the worktree at a fresh copy of main on the given local branch."""
+    base = fetch_main(cfg)
+    git("checkout", "-q", "-B", branch, base)
+
+
+def load_state() -> dict:
+    if not STATE.exists():
+        raise SystemExit("No active session. Run `python tools/session.py start ...` first.")
+    return json.loads(STATE.read_text(encoding="utf-8"))
+
+
+def save_state(st: dict) -> None:
+    STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+
+
+def briefing(st: dict) -> str:
+    pid, fam, mode, typ = st["problem"], st["family"], st["mode"], st["type"]
+    out = [f"SESSION: {typ} | {st['person']} / model {st['model']} (family {fam}) | budget {BUDGET[typ]} rounds"]
+    if typ == "scout":
+        out += ["Find new least-known problems: follow docs/problem-selection.md (scoring, sources, quick probe).",
+                "Add each good one with tools/new_problem.py, with scores. Probe each candidate before adding it.",
+                "Finish with: python tools/session.py end --outcome scouted --status untried --rounds <n> --summary \"...\""]
+        return "\n".join(out)
+    p = load_problem(pid)
+    ln = lean_name(pid)
+    out += [f"PROBLEM: {pid} | status {p.get('status')} | statement {p.get('statement')} | priority {p.get('priority')}",
+            f"MODE: {mode}"]
+    if typ == "review":
+        author = f"{p.get('statement_author')} ({p.get('statement_author_person') or 'unknown person'})"
+        out += [f"Check the draft statement by {author} (AGENTS.md, *Reviewing a draft*). Do not research the problem.",
+                f"Read: problems/{pid}/problem.md, problems/{pid}/upstream.lean (if present), MathsFactory/{ln}/Statement.lean, the source page.",
+                f"If it is right: python tools/lock_statement.py {pid} --reviewer \"{st['model']}\""]
+        return "\n".join(out)
+    if mode == "blind":
+        out += ["BLIND attempt: your family has not tried this problem yet. You may read ONLY:",
+                f"  problems/{pid}/problem.md, problems/{pid}/upstream.lean, problems/{pid}/notes/{fam}.md,",
+                f"  MathsFactory/{ln}/Statement.lean, files you create, the web (but not this repo on GitHub).",
+                "  Do NOT open other families' notes, experiments, Lean helper files or session reports for this problem."]
+    else:
+        out += ["INFORMED attempt: you may read everything, including other families' notes and work.",
+                "  Read another person's experiment scripts before running them (AGENTS.md)."]
+    out += [f"Write notes to: problems/{pid}/notes/{fam}.md (create it if missing)",
+            f"Experiments in: experiments/{pid}/{fam}/",
+            f"Lean helper files: MathsFactory/{ln}/{fam.capitalize()}*.lean. The final proof goes in MathsFactory/{ln}/Proof.lean",
+            "After each round: python tools/session.py sync -m \"[<id>] round <n>: <what happened>\""]
+    return "\n".join(out)
+
+
+def stamp() -> str:
+    return dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S")
+
+
+def submit(cfg: dict, branch: str, title: str, body: str, wait_s: int) -> tuple[int, str, str]:
+    push_branch(cfg, branch)
+    number = open_pr(cfg, branch, title, body)
+    verdict, why = wait_pr(cfg, number, wait_s)
+    return number, verdict, why
+
+
+def cmd_start(a) -> int:
+    if STATE.exists():
+        st = json.loads(STATE.read_text(encoding="utf-8"))
+        utf8_print(f"A session is already active ({st['problem'] or 'scout'}). Continue it, run `session.py resubmit` "
+                   f"if its pull request is waiting, or run `session.py abort`.")
+        utf8_print(briefing(st))
+        return 1
+    if git("status", "--porcelain").stdout.strip():
+        raise SystemExit("This worktree has uncommitted changes. Commit them to a session or remove them first.")
+    cfg = me()
+    worker = a.worker or a.thread or "worker"
+    base_branch = f"w/{cfg['login']}/{worker}/{stamp()}"
+    to_main(cfg, base_branch + "/work")
+    fam = family(a.model)
+    pid, typ = (a.problem, a.type or "screen") if a.problem else pick(a.model, cfg["login"])
+    if a.only and not a.problem and typ != a.only:
+        utf8_print(f"NO {a.only.upper()} WORK: nothing of this type is waiting for your model family. "
+                   f"Nothing was claimed. End now and report `FACTORY: continue`.")
+        return 3
+    if a.type:
+        typ = a.type
+    mode = ""
+    st = {"problem": pid, "type": typ, "mode": "", "model": a.model, "family": fam, "thread": worker,
+          "worker": worker, "person": cfg["login"], "branch": base_branch + "/work", "started": now_iso(),
+          "status_before": "", "claim_pr": 0, "end_pr": 0}
+    if pid:
+        p = load_problem(pid)
+        holder = p.get("claimed_by")
+        if holder and claim_is_live(p.get("claimed_at")) and not holder.startswith(f"{cfg['login']} | {a.model}"):
+            raise SystemExit(f"{pid} is claimed by {holder}. Choose another problem.")
+        mode = "review" if typ == "review" else ("informed" if tried_by_family(pid, fam) else "blind")
+        st.update(mode=mode, status_before=p.get("status"))
+        p.meta["claimed_by"] = f"{cfg['login']} | {a.model} | {worker}"
+        p.meta["claimed_at"] = now_iso()
+        p.save()
+        claim_branch = base_branch + "/claim"
+        git("checkout", "-q", "-B", claim_branch)
+        commit(f"[{pid}] claim ({typ}, {mode})", st)
+        number, verdict, why = submit(cfg, claim_branch, f"[{pid}] claim ({typ})",
+                                      f"Claim by {cfg['login']} / {a.model} ({worker}).", CLAIM_WAIT_S)
+        if verdict != "merged":
+            if verdict == "open":
+                close_pr(cfg, number, "Claim timed out; withdrawn.")
+            to_main(cfg, st["branch"])
+            utf8_print(f"CLAIM FAILED for {pid} (pull request #{number}: {verdict}). {why}\n"
+                       f"Nothing was claimed. Run `session.py start` again to pick other work.")
+            return 4
+        st["claim_pr"] = number
+        to_main(cfg, st["branch"])
+        utf8_print(f"Claimed {pid} (pull request #{number} merged).")
+    save_state(st)
+    utf8_print(briefing(st))
+    return 0
+
+
+def cmd_peek(a) -> int:
+    """What `start` would pick now, without claiming anything (the runner uses it to save tokens)."""
+    pid, typ = pick(a.model, me()["login"])
+    utf8_print(json.dumps({"problem": pid, "type": typ}))
+    return 3 if a.only and typ != a.only else 0
+
+
+def cmd_sync(a) -> int:
+    st = load_state()
+    commit(a.m, st)
+    push_branch(me(), st["branch"])
+    utf8_print(f"Saved to your branch {st['branch']} (not merged until the session ends).")
+    return 0
+
+
+def cmd_end(a) -> int:
+    st = load_state()
+    if st.get("end_pr"):
+        raise SystemExit(f"This session already ended (pull request #{st['end_pr']}). Use `session.py resubmit`.")
+    if a.outcome not in OUTCOMES:
+        raise SystemExit(f"--outcome must be one of {sorted(OUTCOMES)}")
+    if a.status not in STATUSES:
+        raise SystemExit(f"--status must be one of {sorted(STATUSES)}")
+    pid = st["problem"]
+    if a.status in ("solved", "disproved"):
+        from check import check_problem
+        if not check_problem(load_problem(pid)):
+            raise SystemExit("tools/check.py does not pass: the status cannot be solved/disproved.")
+    if pid:
+        p = load_problem(pid)
+        p.meta["status"] = a.status
+        p.meta["claimed_by"] = ""
+        p.meta["claimed_at"] = ""
+        if a.status in ("solved", "disproved") and st["status_before"] not in ("solved", "disproved"):
+            p.meta["verified_at"] = now_iso()
+            p.meta["solver"] = st["model"]
+            p.meta["solver_person"] = st["person"]
+        if a.outcome == "statement-rejected" and p.get("statement") == "draft":
+            # Out of the review queue until the author's family fixes the draft (AGENTS.md).
+            p.meta["statement"] = "rejected"
+            p.meta["statement_rejected_by"] = f"{st['person']} | {st['model']}"
+        p.body = p.body.rstrip("\n") + (f"\n- {today()}: {st['type']} ({st['mode']}) by {st['person']} / {st['model']}: "
+                                        f"{a.outcome}, status `{st['status_before']}` -> `{a.status}`. {a.summary}\n")
+        p.save()
+    # Drafts this model wrote in the session (the session's problem, or new problems a scout added).
+    for q in all_problems():
+        if q.get("statement") == "draft" and q.get("statement_author") == st["model"] and not q.get("statement_author_person"):
+            q.meta["statement_author_person"] = st["person"]
+            q.save()
+    new_file = not ATTEMPTS.exists()
+    ATTEMPTS.parent.mkdir(exist_ok=True)
+    with ATTEMPTS.open("a", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=ATTEMPT_FIELDS, lineterminator="\n")
+        if new_file:
+            w.writeheader()
+        w.writerow({"date": today(), "model": st["model"], "family": st["family"], "thread": st["worker"],
+                    "problem": pid or "(scout)", "session_type": st["type"], "mode": st["mode"],
+                    "rounds": a.rounds, "outcome": a.outcome, "status_before": st["status_before"],
+                    "status_after": a.status if pid else "", "summary": a.summary.replace("\n", " "),
+                    "person": st["person"]})
+    commit(f"[{pid or 'scout'}] end {st['type']}: {a.outcome}", st)
+    st["end_title"] = f"[{pid or 'scout'}] {st['type']}: {a.outcome} ({st['person']} / {st['model']})"
+    st["end_body"] = a.summary
+    save_state(st)
+    return finish(st)
+
+
+def finish(st: dict) -> int:
+    cfg = me()
+    commit(f"[{st['problem'] or 'scout'}] fixes after review", st)
+    base = fetch_main(cfg)
+    if git("rebase", base, check=False).returncode != 0:
+        git("rebase", "--abort", check=False)
+        raise SystemExit("Your session conflicts with main. Resolve it on your branch (never discard others' work), "
+                         "then run `session.py resubmit`. If unsure, stop and report.")
+    number, verdict, why = submit(cfg, st["branch"], st["end_title"], st["end_body"], END_WAIT_S)
+    st["end_pr"] = number
+    if verdict == "merged":
+        STATE.unlink()
+        subprocess.run([sys.executable, str(ROOT / "tools" / "status.py"), "--quiet"], cwd=ROOT, check=False)
+        utf8_print(f"Session recorded: pull request #{number} merged.")
+        return 0
+    save_state(st)
+    if verdict == "rejected":
+        utf8_print(f"The gate REJECTED pull request #{number}:\n{why}\nFix exactly these points with new commits, "
+                   f"then run `python tools/session.py resubmit`. Never work around a rule.")
+        return 2
+    utf8_print(f"Pull request #{number} is still being checked. Run `python tools/session.py resubmit` later to wait again.")
+    return 5
+
+
+def cmd_resubmit(a) -> int:
+    st = load_state()
+    if not st.get("end_title"):
+        raise SystemExit("This session has not ended yet: run `session.py end ...` first.")
+    return finish(st)
+
+
+def cmd_abort(a) -> int:
+    if not STATE.exists():
+        utf8_print("No active session.")
+        return 0
+    st = json.loads(STATE.read_text(encoding="utf-8"))
+    cfg = me()
+    if st.get("end_pr"):
+        close_pr(cfg, st["end_pr"], "Session aborted.")
+    pid = st["problem"]
+    if pid and st.get("claim_pr"):
+        branch = f"w/{cfg['login']}/{st['worker']}/{stamp()}/release"
+        to_main(cfg, branch)
+        p = load_problem(pid)
+        if p.get("claimed_by", "").startswith(f"{cfg['login']} |"):
+            p.meta["claimed_by"] = ""
+            p.meta["claimed_at"] = ""
+            p.save()
+            commit(f"[{pid}] release claim (session aborted)", st)
+            number, verdict, _ = submit(cfg, branch, f"[{pid}] release claim", "Session aborted.", CLAIM_WAIT_S)
+            utf8_print(f"Claim release #{number}: {verdict}.")
+    git("checkout", "-q", "--detach")
+    STATE.unlink()
+    utf8_print("Session aborted.")
+    return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("start")
+    s.add_argument("--model", required=True)
+    s.add_argument("--worker", help="this worker's name, e.g. claude or codex")
+    s.add_argument("--thread", help=argparse.SUPPRESS)  # older name for --worker
+    s.add_argument("--problem")
+    s.add_argument("--type", choices=list(BUDGET))
+    s.add_argument("--only", choices=["review"], help="claim only this type of work; exit 3 if none waits")
+    s.set_defaults(fn=cmd_start)
+    k = sub.add_parser("peek")
+    k.add_argument("--model", required=True)
+    k.add_argument("--only", choices=["review"])
+    k.set_defaults(fn=cmd_peek)
+    y = sub.add_parser("sync")
+    y.add_argument("-m", required=True)
+    y.set_defaults(fn=cmd_sync)
+    e = sub.add_parser("end")
+    e.add_argument("--outcome", required=True)
+    e.add_argument("--status", required=True)
+    e.add_argument("--rounds", required=True)
+    e.add_argument("--summary", required=True)
+    e.set_defaults(fn=cmd_end)
+    r = sub.add_parser("resubmit")
+    r.set_defaults(fn=cmd_resubmit)
+    b = sub.add_parser("abort")
+    b.set_defaults(fn=cmd_abort)
+    a = ap.parse_args()
+    return a.fn(a)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

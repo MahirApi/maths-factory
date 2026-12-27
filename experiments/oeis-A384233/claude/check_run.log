@@ -1,0 +1,3 @@
+== oeis-A384233 (MathsFactory.OeisA384233)
+  PASS: Lean verified -> solved
+exit 0

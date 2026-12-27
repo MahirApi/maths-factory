@@ -1,0 +1,165 @@
+"""Regression test for the merge gate (tools/gate.py). Spends no tokens and touches no remote.
+
+  python tests/test_gate.py
+
+Clones this repo into a temporary folder, copies in the working tools/ (so uncommitted changes
+are tested too), and checks that each made-up pull request gets the verdict the rules in
+docs/collaboration.md require. Exit code 0 when every case is as expected.
+"""
+import datetime as dt
+import hashlib
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parent.parent
+TMP = Path(tempfile.mkdtemp(prefix="gate-test-"))
+R = TMP / "repo"
+subprocess.run(["git", "clone", "-q", "--local", "--no-hardlinks", str(SRC), str(R)], check=True)
+for f in (SRC / "tools").glob("*.py"):
+    shutil.copy(f, R / "tools" / f.name)
+subprocess.run(["git", "-C", str(R), "config", "user.name", "test"], check=True)
+subprocess.run(["git", "-C", str(R), "config", "user.email", "test@invalid"], check=True)
+NOW = dt.datetime.now(dt.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def git(*a, ok=False):
+    r = subprocess.run(["git", *a], cwd=R, capture_output=True, text=True)
+    if r.returncode and not ok:
+        raise SystemExit(f"git {a}: {r.stderr}")
+    return r.stdout.strip()
+
+
+def write(path, text):
+    p = R / path
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_bytes(text.encode())
+
+
+def edit_meta(pid, **kv):
+    p = R / f"problems/{pid}/problem.md"
+    t = p.read_text(encoding="utf-8")
+    for k, v in kv.items():
+        if re.search(rf"^{k}:.*$", t, re.M):
+            t = re.sub(rf"^{k}:.*$", f"{k}: {v}".rstrip(), t, count=1, flags=re.M)
+        else:
+            t = t.replace("\n---\n", f"\n{k}: {v}\n---\n", 1)
+    p.write_bytes(t.encode())
+
+
+def commit_on(base, name, fn):
+    git("checkout", "-q", "-B", name, base)
+    fn()
+    git("add", "-A")
+    git("commit", "-q", "-m", name)
+    return git("rev-parse", "HEAD")
+
+
+def gate(head, author, main="base"):
+    r = subprocess.run([sys.executable, "tools/gate.py", "--main", main, "--head", head, "--author", author],
+                       cwd=R, capture_output=True, text=True)
+    try:
+        return json.loads(r.stdout)
+    except Exception:
+        raise SystemExit(r.stdout + r.stderr)
+
+
+def expect(label, v, verdict, build=None, contains=None):
+    ok = v["verdict"] == verdict and (build is None or v["build"] == build) and \
+        (contains is None or any(contains in x for x in v["reasons"]))
+    print(("ok  " if ok else "BAD ") + f"{label}: {v['verdict']} {v['build']} {v['reasons'][:2]}")
+    return ok
+
+
+results = []
+git("checkout", "-q", "-B", "base", "HEAD")
+git("add", "-A"); git("commit", "-q", "-m", "working tools", ok=True)
+write("people/alice.json", '{"login": "alice", "families": ["claude"]}')
+write("people/bob.json", '{"login": "bob", "families": ["openai"]}')
+csv = (R / "attempts/attempts.csv").read_text(encoding="utf-8")
+if not csv.split("\n", 1)[0].endswith(",person"):
+    lines = csv.rstrip("\n").split("\n")
+    write("attempts/attempts.csv", "\n".join([lines[0] + ",person"] + [l + "," for l in lines[1:]]) + "\n")
+git("add", "-A"); git("commit", "-q", "-m", "base: people")
+
+P = "oeis-A135508"  # stuck, locked, author openai
+claim = lambda who, model: edit_meta(P, claimed_by=f"{who} | {model} | worker", claimed_at=NOW)
+
+h = commit_on("base", "c1", lambda: claim("alice", "claude-opus-5-5"))
+results.append(expect("claim by registered author", gate(h, "alice"), "merge"))
+results.append(expect("claim naming someone else", gate(h, "bob"), "reject", contains="must name"))
+results.append(expect("unregistered author", gate(h, "mallory"), "reject", contains="not registered"))
+h = commit_on("base", "c2", lambda: write("AGENTS.md", "be nice\n"))
+results.append(expect("rules change", gate(h, "alice"), "reject", contains="not a worker file"))
+h = commit_on("base", "c3", lambda: write(f"problems/{P}/notes/claude.md", "idea\n"))
+results.append(expect("work without claim", gate(h, "alice"), "reject", contains="live claim"))
+
+# main with alice's claim
+git("checkout", "-q", "c1"); git("branch", "-f", "claimed", "c1")
+h = commit_on("claimed", "c4", lambda: (write(f"problems/{P}/notes/claude.md", "idea\n"),
+                                        write(f"experiments/{P}/claude/a.py", "print(1)\n")))
+results.append(expect("work under own claim", gate(h, "alice", "claimed"), "merge"))
+results.append(expect("work under someone else's claim", gate(h, "bob", "claimed"), "reject", contains="live claim"))
+h = commit_on("claimed", "c5", lambda: write(f"problems/{P}/notes/openai.md", "x\n"))
+results.append(expect("edit another family's notes", gate(h, "alice", "claimed"), "reject", contains="another family"))
+h = commit_on("claimed", "c6", lambda: write(f"MathsFactory/OeisA135508/Statement.lean", "import Mathlib\n-- changed\n"))
+results.append(expect("edit locked statement", gate(h, "alice", "claimed"), "reject", contains="locked"))
+h = commit_on("claimed", "c7", lambda: write(f"MathsFactory/OeisA135508/ClaudeX.lean", "import Mathlib\n#eval IO.println 1\n"))
+results.append(expect("compile-time code", gate(h, "alice", "claimed"), "reject", contains="compile-time"))
+h = commit_on("claimed", "c8", lambda: (edit_meta(P, status="solved", solver="claude-opus-5-5", solver_person="alice",
+                                                   claimed_by="", claimed_at=""),
+                                        write(f"MathsFactory/OeisA135508/Proof.lean", "import Mathlib\n")))
+results.append(expect("new result -> build", gate(h, "alice", "claimed"), "merge", build=[P]))
+h = commit_on("claimed", "c9", lambda: edit_meta(P, status="solved", solver="claude-opus-5-5", solver_person="bob"))
+results.append(expect("result credited to someone else", gate(h, "alice", "claimed"), "reject", contains="solver"))
+h = commit_on("claimed", "c10", lambda: (R / "attempts/attempts.csv").open("a").write("2026-12-27,m,claude,t,x,screen,blind,1,partial,a,b,s,bob\n"))
+results.append(expect("attempts row for someone else", gate(h, "alice", "claimed"), "reject", contains="person"))
+h = commit_on("claimed", "c11", lambda: (R / "attempts/attempts.csv").open("a").write("2026-12-27,m,claude,t,x,screen,blind,1,partial,a,b,s,alice\n"))
+results.append(expect("attempts row for self", gate(h, "alice", "claimed"), "merge"))
+
+# new problem with a draft statement by alice (claude), then locks
+N = "test-new1"
+def new_problem():
+    write(f"problems/{N}/problem.md", f"---\nid: {N}\nkind: open\nstatus: untried\nstatement: draft\n"
+          f"statement_author: claude-opus-5-5\nstatement_author_person: alice\nclaimed_by:\nclaimed_at:\n---\nbody\n")
+    write(f"MathsFactory/TestNew1/Statement.lean", "import Mathlib\ndef Claim : Prop := True\n")
+h = commit_on("base", "n1", new_problem)
+results.append(expect("new problem by author", gate(h, "alice"), "merge"))
+results.append(expect("new problem credited to someone else", gate(h, "bob"), "reject", contains="statement_author_person"))
+git("branch", "-f", "withnew", "n1")
+sha = hashlib.sha256(b"import Mathlib\ndef Claim : Prop := True\n").hexdigest()
+h = commit_on("withnew", "n2", lambda: edit_meta(N, claimed_by=f"bob | gpt-6.2-sol | reviewer", claimed_at=NOW))
+results.append(expect("reviewer claims draft", gate(h, "bob", "withnew"), "merge"))
+git("branch", "-f", "bobclaim", "n2")
+lock = lambda who, model: edit_meta(N, statement="locked", statement_reviewer=model, statement_reviewer_person=who,
+                                    statement_sha256=sha, claimed_by="", claimed_at="")
+h = commit_on("bobclaim", "n3", lambda: lock("bob", "gpt-6.2-sol"))
+results.append(expect("cross-family lock by other person", gate(h, "bob", "bobclaim"), "merge"))
+h = commit_on("bobclaim", "n4", lambda: lock("bob", "claude-sonnet-5-5"))
+results.append(expect("same-family lock", gate(h, "bob", "bobclaim"), "reject", contains="same model family"))
+h = commit_on("withnew", "n5", lambda: edit_meta(N, claimed_by=f"alice | gpt-6.2-sol | reviewer", claimed_at=NOW))
+git("branch", "-f", "aliceclaim", "n5")
+h = commit_on("aliceclaim", "n6", lambda: lock("alice", "gpt-6.2-sol"))
+results.append(expect("own other-family agent locks", gate(h, "alice", "aliceclaim"), "merge"))
+h = commit_on("bobclaim", "n7", lambda: (lock("bob", "gpt-6.2-sol"), write("MathsFactory/TestNew1/Statement.lean", "import Mathlib\ndef Claim : Prop := False\n")))
+results.append(expect("lock while editing statement", gate(h, "bob", "bobclaim"), "reject", contains="exactly as it is"))
+h = commit_on("withnew", "n8", lambda: write(f"MathsFactory/TestNew1/Statement.lean", "import Mathlib\n#eval 1\ndef Claim : Prop := True\n"))
+results.append(expect("unsafe code in a draft statement", gate(h, "alice", "withnew"), "reject", contains="compile-time"))
+h = commit_on("claimed", "d1", lambda: subprocess.run(["git", "rm", "-q", "-r", f"experiments/{P}"], cwd=R))
+results.append(expect("delete files", gate(h, "alice", "claimed"), "reject", contains="deleted"))
+h = commit_on("claimed", "d1b", lambda: write("results/index.md", "edited\n"))
+results.append(expect("edit the generated index", gate(h, "alice", "claimed"), "reject", contains="not a worker file"))
+h = commit_on("claimed", "d2", lambda: edit_meta(P, claimed_by="", claimed_at=""))
+results.append(expect("release someone else's claim", gate(h, "bob", "claimed"), "reject", contains="only `alice`"))
+results.append(expect("release own claim", gate(h, "alice", "claimed"), "merge"))
+h = commit_on("claimed", "d3", lambda: write("people/bob.json", '{"login": "bob", "families": ["claude", "openai"]}'))
+results.append(expect("edit the people registry", gate(h, "bob", "claimed"), "reject", contains="not a worker file"))
+h = commit_on("claimed", "d4", lambda: write(".github/workflows/gate.yml", "# gone\n"))
+results.append(expect("edit the gate workflow", gate(h, "alice", "claimed"), "reject", contains="not a worker file"))
+shutil.rmtree(TMP, ignore_errors=True)
+print(f"\n{sum(results)}/{len(results)} cases as expected")
+sys.exit(0 if all(results) else 1)

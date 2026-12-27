@@ -1,0 +1,31 @@
+name: Results index
+
+# Keeps results/index.md (every result, its solver and its checker) up to date after merges.
+# Runs only main's own code. Pushes made with the workflow token don't start other workflows.
+on:
+  push:
+    branches: [main]
+    paths: ["problems/**", "people/**", "tools/results_index.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: results-index
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Rebuild the index
+        run: |
+          python3 tools/results_index.py
+          if git diff --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Update results index"
+          git pull -q --rebase origin main && git push -q origin HEAD:main

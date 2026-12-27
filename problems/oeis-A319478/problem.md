@@ -1,0 +1,44 @@
+---
+id: oeis-A319478
+title: Carry-free squaring base: is it also the least base with s_b(n)^2 = s_b(n^2)?
+kind: open
+status: untried
+priority: 6
+score_obscurity: 2
+score_small: 2
+score_speed: 2
+score_penalty: 0
+source: OEIS A319478
+source_url: https://oeis.org/A319478
+upstream:
+upstream_theorem:
+lean_module: MathsFactory.OeisA319478
+answer:
+statement: missing
+statement_sha256:
+statement_author:
+statement_reviewer:
+claimed_by:
+claimed_at:
+verified_at:
+updated: 2026-12-26
+---
+# Carry-free squaring base: is it also the least base with s_b(n)^2 = s_b(n^2)?
+
+## The problem in plain English
+
+A319478: 'a(n) is the least base b > 1 such that the product n * n can be computed without carry by long multiplication.' Data: 2, 2, 2, 3, 2, 4, 5, 5, 2, 3, 3, 5, ... (offset 0). The PARI program on the page makes 'without carry' precise: with d = digits(n, b), it requires vecmax(d)^2 < b and that adding the shifted partial products d[i]*n one by one never carries (checked by sumdigits(s+t) == sumdigits(s) + sumdigits(t)). Comment (Remy Sigrist, Nov 2018): 'Apparently, a(n) is also the least base b > 1 where the square of the digital sum of n equals the digital sum of the square of n.' The claim to settle: for every n >= 0, a(n) equals the least b > 1 with s_b(n)^2 = s_b(n^2), where s_b is the base-b digit sum.
+
+## Context
+
+Expected answer: true, even base by base: for every b > 1, n*n is carry-free in base b iff s_b(n^2) = s_b(n)^2. Write n = sum d_i b^i and c_k = sum_{i+j=k} d_i d_j, so n^2 = sum c_k b^k and sum c_k = s_b(n)^2. The PARI condition is equivalent to all c_k < b (the accumulated digits are partial column sums). If all c_k < b they are the digits of n^2, so s_b(n^2) = s_b(n)^2. If some c_k >= b, normalising (replace c_k by c_k - b and c_{k+1} by c_{k+1} + 1) lowers the coefficient sum by b - 1 each time and ends at the base-b digits, so s_b(n^2) <= s_b(n)^2 - (b - 1) < s_b(n)^2. Probe: n <= 20000, all bases up to max(a(n), 40) + 5, literal PARI transcription vs column sums vs digit sums. Probe: experiments/oeis-A319478/claude/probe.py.
+
+## Provenance
+
+- Source: OEIS A319478 https://oeis.org/A319478
+- No upstream Lean statement: the first session writes Statement.lean and a different model family reviews it.
+- Why picked: Three references; Sigrist's 2018 'Apparently' unproved on the page; not on Left to Solve, TrureTuring, agentic-conjectures, Epoch's list or aiXiv; the classical carry/digit-sum argument proves it base by base
+
+## Status history
+
+- 2026-12-26: added, status `untried`.

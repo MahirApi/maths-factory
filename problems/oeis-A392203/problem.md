@@ -1,0 +1,44 @@
+---
+id: oeis-A392203
+title: Coefficients mod 8 of the series solving A(x - A(x)) = x^2 + x*A(x)
+kind: open
+status: untried
+priority: 5
+score_obscurity: 2
+score_small: 2
+score_speed: 1
+score_penalty: 0
+source: OEIS A392203
+source_url: https://oeis.org/A392203
+upstream:
+upstream_theorem:
+lean_module: MathsFactory.OeisA392203
+answer:
+statement: missing
+statement_sha256:
+statement_author:
+statement_reviewer:
+claimed_by:
+claimed_at:
+verified_at:
+updated: 2026-12-25
+---
+# Coefficients mod 8 of the series solving A(x - A(x)) = x^2 + x*A(x)
+
+## The problem in plain English
+
+A392203: 'G.f. A(x) satisfies A(x - A(x)) = x^2 + x*A(x).' (offset 2; A(x) = Sum_{n>=2} a(n)*x^n = x^2 + 3*x^3 + 17*x^4 + 131*x^5 + ...). Comment: 'It appears that a(2*n) == 1 (mod 8) and a(2*n+1) == 3 (mod 8) for n >= 1.'
+
+## Context
+
+Paul D. Hanna, Jan 2026. Equivalently A(x) == x^2 (1 + 3x)/(1 - x^2) in (Z/8)[[x]]. The functional equation determines a(n) from a(2..n-1) over any coefficient ring, and an exact polynomial congruence mod 8 shows that R(x) = x^2(1+3x)/(1-x^2) solves the equation over Z/8, so the conjecture follows (informal argument in the claude notes). The Lean side needs power-series substitution (Mathlib's PowerSeries.subst), which is the hard part.
+
+## Provenance
+
+- Source: OEIS A392203 https://oeis.org/A392203
+- No upstream Lean statement: the first session writes Statement.lean and a different model family reviews it.
+- Why picked: Two references; pattern holds for n < 120 and a complete informal proof exists (uniqueness of the coefficient recursion plus one polynomial congruence mod 8), but formalizing power-series composition is laborious.
+
+## Status history
+
+- 2026-12-25: added, status `untried`.

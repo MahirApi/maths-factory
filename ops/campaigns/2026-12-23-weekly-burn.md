@@ -1,0 +1,356 @@
+# Campaign 2026-12-23-weekly-burn
+
+- 2026-12-23T20:38:19Z started. budget={"windows": {}} workers=['codex:gpt-6.3-astra', 'claude:claude-opus-5-5']
+- 2026-12-23T20:38:50Z codex window 1 starts
+- 2026-12-23T20:38:50Z codex session 1 (Codex weekly 57% < stop point 100%)
+- 2026-12-23T20:38:52Z claude window 1 starts
+- 2026-12-23T20:38:52Z claude session 1 (no window budget set)
+- 2026-12-23T20:59:02Z codex session 2 (Codex weekly 58% < stop point 100%)
+- 2026-12-23T21:38:58Z codex session 3 (Codex weekly 62% < stop point 100%)
+- 2026-12-23T21:59:02Z codex session 4 (Codex weekly 63% < stop point 100%)
+- 2026-12-23T22:19:05Z codex session 5 (Codex weekly 64% < stop point 100%)
+- 2026-12-23T22:19:16Z claude session 2 (no window budget set)
+- 2026-12-23T22:39:10Z codex session 6 (Codex weekly 64% < stop point 100%)
+- 2026-12-23T22:59:05Z claude session 3 (no window budget set)
+- 2026-12-23T22:59:54Z claude session 4 (no window budget set)
+- 2026-12-23T23:19:13Z codex session 7 (Codex weekly 68% < stop point 100%)
+- 2026-12-23T23:39:17Z claude session 5 (no window budget set)
+- 2026-12-23T23:39:17Z codex session 8 (Codex weekly 68% < stop point 100%)
+- 2026-12-23T23:59:16Z claude session 5 (no window budget set)
+- 2026-12-23T23:59:16Z codex session 9 (Codex weekly 69% < stop point 100%)
+- 2026-12-24T00:39:25Z codex session 10 (Codex weekly 74% < stop point 100%)
+- 2026-12-24T00:59:32Z claude session 5 (no window budget set)
+- 2026-12-24T01:19:25Z codex session 11 (Codex weekly 78% < stop point 100%)
+- 2026-12-24T01:19:37Z claude session 6 (no window budget set)
+- 2026-12-24T01:39:34Z codex window 2 starts
+- 2026-12-24T01:39:34Z codex session 12 (Codex weekly 78% < stop point 100%)
+- 2026-12-24T01:59:29Z codex session 13 (Codex weekly 83% < stop point 100%)
+- 2026-12-24T01:59:41Z claude window 2 starts
+- 2026-12-24T01:59:41Z claude session 7 (no window budget set)
+- 2026-12-24T02:19:41Z codex session 14 (Codex weekly 84% < stop point 100%)
+- 2026-12-24T04:10:24Z codex hit its 5-hour limit (2 sessions finished this window)
+- 2026-12-24T04:10:25Z claude session 8 (no window budget set)
+- 2026-12-24T04:30:29Z claude session 9 (no window budget set)
+- 2026-12-24T04:50:34Z claude session 10 (no window budget set)
+- 2026-12-24T05:10:34Z claude session 11 (no window budget set)
+- 2026-12-24T05:30:36Z claude session 12 (no window budget set)
+- 2026-12-24T05:50:33Z claude session 13 (no window budget set)
+- 2026-12-24T06:10:38Z claude session 14 (no window budget set)
+- 2026-12-24T06:30:40Z claude session 15 (no window budget set)
+- 2026-12-24T06:50:40Z claude session 16 (no window budget set)
+- 2026-12-24T07:10:44Z claude window 3 starts
+- 2026-12-24T07:10:44Z claude session 17 (no window budget set)
+- 2026-12-24T07:30:50Z claude session 18 (no window budget set)
+- 2026-12-24T07:50:50Z claude session 19 (no window budget set)
+- 2026-12-24T08:10:48Z claude session 20 (no window budget set)
+- 2026-12-24T08:30:53Z claude session 21 (no window budget set)
+- 2026-12-24T08:51:02Z claude session 22 (no window budget set)
+- 2026-12-24T09:11:00Z claude session 23 (no window budget set)
+- 2026-12-24T09:31:00Z claude session 24 (no window budget set)
+- 2026-12-24T09:51:04Z claude session 25 (no window budget set)
+- 2026-12-24T10:11:02Z codex window 3 starts
+- 2026-12-24T10:11:02Z codex session 15 (Codex weekly 86% < stop point 100%)
+- 2026-12-24T10:11:04Z claude session 26 (no window budget set)
+- 2026-12-24T10:31:07Z claude session 27 (no window budget set)
+- 2026-12-24T10:51:05Z verified result(s): oeis-A394343
+- 2026-12-24T10:51:05Z codex session 16 (Codex weekly 89% < stop point 100%)
+- 2026-12-24T10:51:07Z claude session 28 (no window budget set)
+- 2026-12-24T11:11:09Z codex session 17 (Codex weekly 89% < stop point 100%)
+- 2026-12-24T11:11:11Z claude session 29 (no window budget set)
+- 2026-12-24T11:51:11Z verified result(s): oeis-A375485
+- 2026-12-24T11:51:11Z codex session 18 (Codex weekly 92% < stop point 100%)
+- 2026-12-24T11:51:13Z claude session 30 (no window budget set)
+- 2026-12-24T12:11:18Z verified result(s): oeis-A377464
+- 2026-12-24T12:11:18Z codex session 19 (Codex weekly 93% < stop point 100%)
+- 2026-12-24T12:11:20Z claude window 4 starts
+- 2026-12-24T12:11:20Z claude session 31 (no window budget set)
+- 2026-12-24T12:31:17Z codex session 20 (Codex weekly 95% < stop point 100%)
+- 2026-12-24T12:51:26Z codex session 21 (Codex weekly 96% < stop point 100%)
+- 2026-12-24T12:51:28Z claude session 32 (no window budget set)
+- 2026-12-24T13:11:23Z codex session 22 (Codex weekly 97% < stop point 100%)
+- 2026-12-24T13:11:24Z claude session 33 (no window budget set)
+- 2026-12-24T13:31:37Z verified result(s): oeis-A383776
+- 2026-12-24T13:31:37Z codex session 23 (Codex weekly 97% < stop point 100%)
+- 2026-12-24T13:51:38Z verified result(s): oeis-A387911
+- 2026-12-24T13:51:38Z codex retired (weekly limit: Weekly usage limit; retry Dec 27)
+- 2026-12-24T14:11:30Z claude session 34 (no window budget set)
+- 2026-12-24T15:11:36Z claude session 35 (no window budget set)
+- 2026-12-24T15:51:43Z claude session 36 (no window budget set)
+- 2026-12-24T16:11:45Z claude session 37 (no window budget set)
+- 2026-12-24T16:31:45Z claude session 38 (no window budget set)
+- 2026-12-24T16:34:33Z codex retired (owner stopped: owner needs Codex tokens for own work)
+- 2026-12-24T16:51:51Z claude session 39 (no window budget set)
+- 2026-12-24T17:11:52Z claude window 5 starts
+- 2026-12-24T17:11:52Z claude session 40 (no window budget set)
+- 2026-12-24T17:51:56Z claude session 41 (no window budget set)
+- 2026-12-24T18:48:18Z claude session 42 (no window budget set)
+- 2026-12-24T19:32:16Z claude session 43 (no window budget set)
+- 2026-12-24T20:33:39Z claude session 44 (no window budget set)
+- 2026-12-24T21:32:20Z verified result(s): oeis-A395426
+- 2026-12-24T21:32:20Z claude session 45 (no window budget set)
+- 2026-12-24T22:12:25Z claude window 6 starts
+- 2026-12-24T22:12:25Z claude session 46 (no window budget set)
+- 2026-12-25T00:12:42Z claude error #1: latest run interrupted, no limit message
+- 2026-12-25T00:52:40Z claude session 47 (no window budget set)
+- 2026-12-25T01:52:52Z claude session 48 (no window budget set)
+- 2026-12-25T02:32:54Z claude session 49 (no window budget set)
+- 2026-12-25T02:52:59Z claude session 50 (no window budget set)
+- 2026-12-25T03:53:05Z claude window 7 starts
+- 2026-12-25T03:53:05Z claude session 51 (no window budget set)
+- 2026-12-25T04:33:10Z claude session 52 (no window budget set)
+- 2026-12-25T04:53:10Z claude session 53 (no window budget set)
+- 2026-12-25T05:53:17Z claude session 54 (no window budget set)
+- 2026-12-25T06:53:21Z claude session 55 (no window budget set)
+- 2026-12-25T07:13:21Z claude session 56 (no window budget set)
+- 2026-12-25T07:53:29Z claude session 57 (no window budget set)
+- 2026-12-25T08:33:28Z claude session 58 (no window budget set)
+- 2026-12-25T09:13:35Z claude window 8 starts
+- 2026-12-25T09:13:35Z claude session 59 (no window budget set)
+- 2026-12-25T09:33:36Z claude session 60 (no window budget set)
+- 2026-12-25T09:53:41Z claude session 61 (no window budget set)
+- 2026-12-25T10:33:45Z claude session 62 (no window budget set)
+- 2026-12-25T11:53:54Z claude session 63 (no window budget set)
+- 2026-12-25T12:33:54Z claude session 64 (no window budget set)
+- 2026-12-25T13:33:59Z claude session 65 (no window budget set)
+- 2026-12-25T14:14:08Z claude window 9 starts
+- 2026-12-25T14:14:08Z claude session 66 (no window budget set)
+- 2026-12-25T14:54:07Z claude session 67 (no window budget set)
+- 2026-12-25T15:25:30Z codex revived (was retired: owner stopped: owner needs Codex tokens for own work): owner: Codex back as a reviewer only, Sol xhigh, 10% weekly cap
+- 2026-12-25T15:25:30Z codex now: model=gpt-6.2-sol only=review codex_stop_at=22.0
+- 2026-12-25T15:25:56Z codex error #1: latest run failed mid-session, no limit message
+- 2026-12-25T15:46:05Z claude session 68 (no window budget set)
+- 2026-12-25T16:05:59Z codex window 4 starts
+- 2026-12-25T16:05:59Z codex session 24 (Codex weekly 12% < stop point 22%)
+- 2026-12-25T16:06:02Z claude session 69 (no window budget set)
+- 2026-12-25T16:26:03Z codex session 25 (Codex weekly 17% < stop point 22%)
+- 2026-12-25T16:30:43Z claude paused until 2026-12-25T23:00:00Z
+- 2026-12-25T16:46:02Z codex session 26 (Codex weekly 17% < stop point 22%)
+- 2026-12-25T17:06:03Z codex session 27 (Codex weekly 18% < stop point 22%)
+- 2026-12-25T17:26:10Z codex session 28 (Codex weekly 18% < stop point 22%)
+- 2026-12-25T17:46:11Z codex session 29 (Codex weekly 20% < stop point 22%)
+- 2026-12-25T17:53:14Z claude pause cleared
+- 2026-12-25T17:59:56Z claude session 70 (no window budget set)
+- 2026-12-25T18:05:55Z worker silver added: claude-opus-5-6 on the Silver environment
+- 2026-12-25T18:05:55Z silver paused until 2026-12-26T12:00:00Z
+- 2026-12-25T18:15:07Z verified result(s): oeis-A241807
+- 2026-12-25T18:15:08Z codex budget done: Codex weekly usage 26% reached the campaign stop point 22%
+- 2026-12-25T18:15:14Z claude session 71 (no window budget set)
+- 2026-12-25T18:20:09Z codex revived (was retired: Codex weekly usage 26% reached the campaign stop point 22%): owner: raise reviewer cap so it can check everything produced
+- 2026-12-25T18:20:10Z codex now: model=gpt-6.2-sol only=review codex_stop_at=60.0
+- 2026-12-25T18:20:11Z silver revived (was retired: ): owner: Opus 5.5 xhigh, not 5.6
+- 2026-12-25T18:20:11Z silver now: model=claude-opus-5-5 only=any codex_stop_at=-
+- 2026-12-25T18:25:06Z verified result(s): oeis-A328881
+- 2026-12-25T18:25:06Z codex session 30 (Codex weekly 26% < stop point 60%)
+- 2026-12-25T18:25:10Z claude session 72 (no window budget set)
+- 2026-12-25T18:35:17Z codex session 31 (Codex weekly 26% < stop point 60%)
+- 2026-12-25T18:45:48Z claude session 73 (no window budget set)
+- 2026-12-25T19:05:16Z verified result(s): oeis-A372313
+- 2026-12-25T19:05:17Z codex session 32 (Codex weekly 27% < stop point 60%)
+- 2026-12-25T19:05:23Z claude session 74 (no window budget set)
+- 2026-12-25T19:10:14Z verified result(s): oeis-A384162
+- 2026-12-25T19:10:14Z codex session 33 (Codex weekly 29% < stop point 60%)
+- 2026-12-25T19:10:48Z silver pause cleared
+- 2026-12-25T19:11:19Z claude session 75 (no window budget set)
+- 2026-12-25T19:11:24Z silver window 1 starts
+- 2026-12-25T19:11:24Z silver session 1 (no window budget set)
+- 2026-12-25T19:16:20Z codex session 34 (Codex weekly 29% < stop point 60%)
+- 2026-12-25T19:21:11Z codex session 35 (Codex weekly 29% < stop point 60%)
+- 2026-12-25T19:26:07Z codex session 36 (Codex weekly 30% < stop point 60%)
+- 2026-12-25T19:31:12Z codex session 37 (Codex weekly 30% < stop point 60%)
+- 2026-12-25T19:31:12Z claude window 10 starts
+- 2026-12-25T19:31:12Z claude session 76 (no window budget set)
+- 2026-12-25T19:36:29Z codex session 38 (Codex weekly 30% < stop point 60%)
+- 2026-12-25T19:41:19Z verified result(s): oeis-A391598
+- 2026-12-25T19:41:19Z codex session 39 (Codex weekly 31% < stop point 60%)
+- 2026-12-25T19:46:22Z verified result(s): oeis-A392210
+- 2026-12-25T19:46:22Z codex session 40 (Codex weekly 32% < stop point 60%)
+- 2026-12-25T19:46:25Z claude session 77 (no window budget set)
+- 2026-12-25T19:51:49Z verified result(s): oeis-A386623
+- 2026-12-25T19:51:49Z silver session 2 (no window budget set)
+- 2026-12-25T20:01:35Z codex session 41 (Codex weekly 33% < stop point 60%)
+- 2026-12-25T20:01:38Z claude session 78 (no window budget set)
+- 2026-12-25T20:16:31Z codex session 42 (Codex weekly 33% < stop point 60%)
+- 2026-12-25T20:16:35Z claude session 79 (no window budget set)
+- 2026-12-25T20:21:58Z silver session 3 (no window budget set)
+- 2026-12-25T20:31:31Z codex session 43 (Codex weekly 34% < stop point 60%)
+- 2026-12-25T20:36:36Z codex error #1: Latest run failed with no message; check next round
+- 2026-12-25T20:36:39Z claude session 80 (no window budget set)
+- 2026-12-25T20:41:38Z claude session 81 (no window budget set)
+- 2026-12-25T20:41:41Z silver session 4 (no window budget set)
+- 2026-12-25T21:06:37Z codex window 5 starts
+- 2026-12-25T21:06:37Z codex session 44 (Codex weekly 34% < stop point 60%)
+- 2026-12-25T21:16:38Z codex session 45 (Codex weekly 35% < stop point 60%)
+- 2026-12-25T21:21:39Z codex session 46 (Codex weekly 35% < stop point 60%)
+- 2026-12-25T21:26:38Z codex session 47 (Codex weekly 35% < stop point 60%)
+- 2026-12-25T21:26:41Z claude session 82 (no window budget set)
+- 2026-12-25T21:31:43Z verified result(s): oeis-A398180
+- 2026-12-25T21:31:43Z codex session 48 (Codex weekly 36% < stop point 60%)
+- 2026-12-25T21:31:46Z claude session 83 (no window budget set)
+- 2026-12-25T21:36:43Z verified result(s): oeis-A391636
+- 2026-12-25T21:36:43Z codex session 49 (Codex weekly 36% < stop point 60%)
+- 2026-12-25T21:36:46Z claude session 84 (no window budget set)
+- 2026-12-25T21:41:46Z verified result(s): oeis-A377278
+- 2026-12-25T21:41:47Z codex session 50 (Codex weekly 36% < stop point 60%)
+- 2026-12-25T21:41:50Z claude session 85 (no window budget set)
+- 2026-12-25T21:41:53Z silver session 5 (no window budget set)
+- 2026-12-25T21:46:43Z verified result(s): oeis-A378145
+- 2026-12-25T21:46:43Z codex session 51 (Codex weekly 37% < stop point 60%)
+- 2026-12-25T21:46:46Z claude session 86 (no window budget set)
+- 2026-12-25T22:06:42Z verified result(s): oeis-A378277
+- 2026-12-25T22:06:42Z codex session 52 (Codex weekly 38% < stop point 60%)
+- 2026-12-25T22:06:46Z silver session 6 (no window budget set)
+- 2026-12-25T22:21:46Z verified result(s): oeis-A386776
+- 2026-12-25T22:21:46Z codex session 53 (Codex weekly 38% < stop point 60%)
+- 2026-12-25T22:21:49Z claude session 87 (no window budget set)
+- 2026-12-25T22:31:55Z verified result(s): oeis-A395419
+- 2026-12-25T22:31:55Z codex session 54 (Codex weekly 39% < stop point 60%)
+- 2026-12-25T22:31:59Z silver session 7 (no window budget set)
+- 2026-12-25T22:36:59Z verified result(s): oeis-A401105
+- 2026-12-25T22:37:00Z codex session 55 (Codex weekly 39% < stop point 60%)
+- 2026-12-25T22:37:02Z claude session 88 (no window budget set)
+- 2026-12-25T22:41:49Z verified result(s): oeis-A384233
+- 2026-12-25T22:41:52Z claude session 89 (no window budget set)
+- 2026-12-25T22:47:01Z claude session 90 (no window budget set)
+- 2026-12-25T22:49:33Z control: published oeis-A395419 (883c0e6), oeis-A401105 (b5274d8), oeis-A384233 (71cc9fb) to lean-verified-conjectures
+- 2026-12-25T22:51:58Z claude session 91 (no window budget set)
+- 2026-12-25T22:56:56Z silver session 8 (no window budget set)
+- 2026-12-25T23:02:04Z codex session 56 (Codex weekly 40% < stop point 60%)
+- 2026-12-25T23:02:07Z claude session 92 (no window budget set)
+- 2026-12-25T23:47:14Z codex session 57 (Codex weekly 0% < stop point 60%)
+- 2026-12-25T23:52:18Z silver session 9 (no window budget set)
+- 2026-12-26T00:12:10Z silver window 2 starts
+- 2026-12-26T00:12:10Z silver session 10 (no window budget set)
+- 2026-12-26T00:22:13Z codex session 58 (Codex weekly 1% < stop point 60%)
+- 2026-12-26T00:22:15Z claude session 93 (no window budget set)
+- 2026-12-26T00:32:03Z codex session 59 (Codex weekly 1% < stop point 60%)
+- 2026-12-26T00:32:06Z claude window 11 starts
+- 2026-12-26T00:32:06Z claude session 94 (no window budget set)
+- 2026-12-26T00:37:31Z verified result(s): oeis-A387914
+- 2026-12-26T00:37:32Z silver session 11 (no window budget set)
+- 2026-12-26T00:47:09Z claude session 95 (no window budget set)
+- 2026-12-26T01:02:13Z verified result(s): oeis-A392001
+- 2026-12-26T01:02:16Z claude session 96 (no window budget set)
+- 2026-12-26T01:26:49Z control: published oeis-A387914 (65fb288), oeis-A392001 (1f4665a) to lean-verified-conjectures
+- 2026-12-26T01:27:14Z verified result(s): oeis-A376082
+- 2026-12-26T01:27:17Z claude session 97 (no window budget set)
+- 2026-12-26T01:37:21Z codex session 60 (Codex weekly 2% < stop point 60%)
+- 2026-12-26T01:37:24Z claude session 98 (no window budget set)
+- 2026-12-26T01:47:24Z codex session 61 (Codex weekly 3% < stop point 60%)
+- 2026-12-26T01:52:34Z silver session 12 (no window budget set)
+- 2026-12-26T01:57:17Z codex session 62 (Codex weekly 3% < stop point 60%)
+- 2026-12-26T02:02:21Z claude session 99 (no window budget set)
+- 2026-12-26T02:07:15Z verified result(s): oeis-A401709
+- 2026-12-26T02:07:18Z claude session 100 (no window budget set)
+- 2026-12-26T02:12:22Z verified result(s): oeis-A401850
+- 2026-12-26T02:12:25Z claude session 101 (no window budget set)
+- 2026-12-26T02:27:19Z verified result(s): oeis-A380912
+- 2026-12-26T02:27:22Z silver session 13 (no window budget set)
+- 2026-12-26T03:17:33Z claude session 102 (no window budget set)
+- 2026-12-26T03:37:31Z codex window 6 starts
+- 2026-12-26T03:37:31Z codex session 63 (Codex weekly 4% < stop point 60%)
+- 2026-12-26T03:37:34Z silver session 14 (no window budget set)
+- 2026-12-26T03:52:39Z codex session 64 (Codex weekly 4% < stop point 60%)
+- 2026-12-26T03:52:41Z claude session 103 (no window budget set)
+- 2026-12-26T03:57:42Z verified result(s): oeis-A230032
+- 2026-12-26T03:57:45Z claude session 104 (no window budget set)
+- 2026-12-26T04:02:39Z codex session 65 (Codex weekly 4% < stop point 60%)
+- 2026-12-26T04:02:42Z silver session 15 (no window budget set)
+- 2026-12-26T04:17:38Z verified result(s): oeis-A401680
+- 2026-12-26T04:22:51Z claude session 105 (no window budget set)
+- 2026-12-26T04:37:46Z verified result(s): oeis-A340317
+- 2026-12-26T04:37:49Z claude session 106 (no window budget set)
+- 2026-12-26T04:42:50Z codex session 66 (Codex weekly 5% < stop point 60%)
+- 2026-12-26T04:42:54Z silver session 16 (no window budget set)
+- 2026-12-26T04:47:45Z codex session 67 (Codex weekly 6% < stop point 60%)
+- 2026-12-26T04:47:48Z claude session 107 (no window budget set)
+- 2026-12-26T05:07:49Z verified result(s): oeis-A384488
+- 2026-12-26T05:07:52Z claude session 108 (no window budget set)
+- 2026-12-26T05:32:52Z verified result(s): oeis-A316312
+- 2026-12-26T05:32:55Z claude window 12 starts
+- 2026-12-26T05:32:55Z claude session 109 (no window budget set)
+- 2026-12-26T05:37:55Z codex session 68 (Codex weekly 6% < stop point 60%)
+- 2026-12-26T05:37:57Z silver window 3 starts
+- 2026-12-26T05:37:57Z silver session 17 (no window budget set)
+- 2026-12-26T05:57:50Z codex session 69 (Codex weekly 7% < stop point 60%)
+- 2026-12-26T06:47:59Z codex session 70 (Codex weekly 7% < stop point 60%)
+- 2026-12-26T06:48:01Z claude session 110 (no window budget set)
+- 2026-12-26T07:08:09Z verified result(s): oeis-A385008
+- 2026-12-26T07:08:12Z claude session 111 (no window budget set)
+- 2026-12-26T07:28:06Z verified result(s): oeis-A386245
+- 2026-12-26T07:28:09Z claude session 112 (no window budget set)
+- 2026-12-26T07:33:11Z claude session 113 (no window budget set)
+- 2026-12-26T07:38:12Z claude session 114 (no window budget set)
+- 2026-12-26T07:43:09Z claude session 115 (no window budget set)
+- 2026-12-26T08:03:12Z claude session 116 (no window budget set)
+- 2026-12-26T08:33:13Z codex session 71 (Codex weekly 8% < stop point 60%)
+- 2026-12-26T08:33:15Z claude session 117 (no window budget set)
+- 2026-12-26T09:23:35Z codex window 7 starts
+- 2026-12-26T09:23:35Z codex session 72 (Codex weekly 11% < stop point 60%)
+- 2026-12-26T09:23:39Z claude session 118 (Claude weekly 75%, 5h 36%)
+- 2026-12-26T09:30:40Z silver session 18 (Claude weekly 75%, 5h 40%)
+- 2026-12-26T09:59:29Z codex error #1: latest run failed, no usage limit
+- 2026-12-26T10:04:33Z codex hit its 5-hour limit (0 sessions finished this window)
+- 2026-12-26T10:04:36Z silver session 19 (Claude weekly 76%, 5h 49%)
+- 2026-12-26T10:09:33Z claude session 119 (Claude weekly 77%, 5h 52%)
+- 2026-12-26T10:14:30Z codex error #2: latest run failed, no limit message in thread
+- 2026-12-26T10:14:33Z silver session 20 (Claude weekly 77%, 5h 52%)
+- 2026-12-26T10:19:30Z claude session 120 (Claude weekly 77%, 5h 52%)
+- 2026-12-26T10:24:35Z silver session 21 (Claude weekly 77%, 5h 52%)
+- 2026-12-26T10:34:36Z silver session 22 (Claude weekly 77%, 5h 52%)
+- 2026-12-26T10:44:47Z silver window 4 starts
+- 2026-12-26T10:44:47Z silver session 23 (Claude weekly 79%, 5h 66%)
+- 2026-12-26T10:54:39Z claude window 13 starts
+- 2026-12-26T10:54:39Z claude session 121 (Claude weekly 79%, 5h 68%)
+- 2026-12-26T11:14:38Z codex error #3: Latest run failed at 09:55 with no usage-limit message
+- 2026-12-26T11:16:26Z codex revived (was retired: 3 errors in a row: Latest run failed at 09:55 with no usage-limit message): was a 5-hour usage limit (owner's own Codex use), not errors; stale A362334 review session aborted (aac39e7); campaign.py now reads limits from usage
+- 2026-12-26T11:16:26Z codex now: model=gpt-6.2-sol only=review codex_stop_at=60.0
+- 2026-12-26T11:19:46Z claude session 122 (Claude weekly 79%, 5h 68%)
+- 2026-12-26T11:24:47Z silver session 24 (Claude weekly 79%, 5h 68%)
+- 2026-12-26T11:39:53Z claude session 123 (no window budget set)
+- 2026-12-26T11:39:55Z silver session 25 (no window budget set)
+- 2026-12-26T11:49:57Z claude session 124 (no window budget set)
+- 2026-12-26T11:49:59Z silver session 26 (no window budget set)
+- 2026-12-26T11:59:56Z silver session 27 (no window budget set)
+- 2026-12-26T12:09:57Z silver session 28 (no window budget set)
+- 2026-12-26T12:15:03Z claude session 125 (no window budget set)
+- 2026-12-26T12:35:10Z silver session 29 (no window budget set)
+- 2026-12-26T12:40:05Z claude session 126 (no window budget set)
+- 2026-12-26T13:10:06Z silver session 30 (no window budget set)
+- 2026-12-26T13:15:07Z claude session 127 (no window budget set)
+- 2026-12-26T13:20:35Z silver session 31 (Claude weekly 88%, 5h 37%)
+- 2026-12-26T13:22:40Z claude retired (owner stopped: owner wants usage back; finish current session, start no new ones)
+- 2026-12-26T13:22:41Z silver retired (owner stopped: owner wants usage back; finish current session, start no new ones)
+- 2026-12-26T13:22:42Z codex retired (owner stopped: owner wants usage back; finish current session, start no new ones)
+- 2026-12-26T13:53:03Z codex revived (was retired: owner stopped: owner wants usage back; finish current session, start no new ones): owner: review the remaining Claude drafts after the 5-hour reset; Claude workers stay retired
+- 2026-12-26T13:53:03Z codex now: model=gpt-6.2-sol only=review codex_stop_at=60.0
+- 2026-12-26T15:25:40Z codex window 8 starts
+- 2026-12-26T15:25:40Z codex session 73 (Codex weekly 29% < stop point 60%)
+- 2026-12-26T15:43:53Z codex session 74 (Codex weekly 31% < stop point 60%)
+- 2026-12-26T16:04:06Z codex session 75 (Codex weekly 32% < stop point 60%)
+- 2026-12-26T16:09:00Z codex session 76 (Codex weekly 32% < stop point 60%)
+- 2026-12-26T16:14:01Z codex session 77 (Codex weekly 33% < stop point 60%)
+- 2026-12-26T16:19:06Z codex session 78 (Codex weekly 33% < stop point 60%)
+- 2026-12-26T16:24:08Z codex session 79 (Codex weekly 33% < stop point 60%)
+- 2026-12-26T16:49:24Z codex session 80 (Codex weekly 35% < stop point 60%)
+- 2026-12-26T17:14:27Z codex session 81 (Codex weekly 36% < stop point 60%)
+- 2026-12-26T17:19:28Z codex session 82 (Codex weekly 36% < stop point 60%)
+- 2026-12-26T17:24:34Z codex session 83 (Codex weekly 36% < stop point 60%)
+- 2026-12-26T17:44:32Z codex session 84 (Codex weekly 38% < stop point 60%)
+- 2026-12-26T18:04:37Z codex session 85 (Codex weekly 39% < stop point 60%)
+- 2026-12-26T18:14:44Z codex session 86 (Codex weekly 40% < stop point 60%)
+- 2026-12-26T18:19:45Z codex session 87 (Codex weekly 40% < stop point 60%)
+- 2026-12-26T18:24:45Z codex session 88 (Codex weekly 40% < stop point 60%)
+- 2026-12-26T18:44:57Z codex hit its 5-hour limit (15 sessions finished this window)
+- 2026-12-26T19:24:59Z codex window 9 starts
+- 2026-12-26T19:24:59Z codex session 89 (Codex weekly 41% < stop point 60%)
+- 2026-12-26T19:55:17Z codex session 90 (Codex weekly 43% < stop point 60%)
+- 2026-12-26T20:05:26Z codex session 91 (Codex weekly 43% < stop point 60%)
+- 2026-12-26T20:41:19Z verified result(s): oeis-A062400, oeis-A070797, oeis-A225065
+- 2026-12-26T20:41:20Z codex session 92 (Codex weekly 45% < stop point 60%)
+- 2026-12-26T21:01:08Z codex session 93 (Codex weekly 45% < stop point 60%)
+- 2026-12-26T21:21:32Z verified result(s): oeis-A145265
+- 2026-12-26T21:21:33Z codex retired (review queue empty and no other worker is drafting)
+- 2026-12-26T21:21:38Z stopped: every worker is retired (last: review queue empty and no other worker is drafting)
+- 2026-12-26T21:21:38Z codex (gpt-6.2-sol): 93 sessions, 9 windows, retired: review queue empty and no other worker is drafting
+- 2026-12-26T21:21:38Z claude (claude-opus-5-5): 127 sessions, 13 windows, retired: owner stopped: owner wants usage back; finish current session, start no new ones
+- 2026-12-26T21:21:39Z silver (claude-opus-5-5): 31 sessions, 4 windows, retired: owner stopped: owner wants usage back; finish current session, start no new ones

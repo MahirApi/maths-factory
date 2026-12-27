@@ -1,0 +1,146 @@
+name: Merge gate
+
+# Decides every pull request by fixed rules (tools/gate.py, docs/collaboration.md) and merges it
+# when they all hold. pull_request_target runs THIS file and tools/ from main, never the pull
+# request's copies, so a pull request can't change its own judge. The pull request's files are
+# read as data; the only code of theirs that runs is the Lean build of a new result, in a job
+# with a read-only token, no secrets and no shared cache, after the compile-time-code scan.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number to re-check
+        required: true
+
+permissions: {}
+
+jobs:
+  judge:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      verdict: ${{ steps.gate.outputs.verdict }}
+      head: ${{ steps.pr.outputs.head }}
+      number: ${{ steps.pr.outputs.number }}
+      draft: ${{ steps.pr.outputs.draft }}
+    steps:
+      - name: Find the pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number || inputs.pr }}
+        run: |
+          gh api "repos/${{ github.repository }}/pulls/$NUMBER" > pr.json
+          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+          echo "head=$(jq -r .head.sha pr.json)" >> "$GITHUB_OUTPUT"
+          echo "author=$(jq -r .user.login pr.json)" >> "$GITHUB_OUTPUT"
+          echo "draft=$(jq -r .draft pr.json)" >> "$GITHUB_OUTPUT"
+      - name: Check out main (the rules)
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Judge
+        id: gate
+        if: steps.pr.outputs.draft != 'true'
+        env:
+          NUMBER: ${{ steps.pr.outputs.number }}
+          AUTHOR: ${{ steps.pr.outputs.author }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The token is passed for this one fetch only, never stored in .git/config.
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraheader=$auth" fetch -q origin "pull/$NUMBER/head:pr-head"
+          set +e
+          python3 tools/gate.py --main origin/main --head pr-head --author "$AUTHOR" --out verdict.json
+          set -e
+          cat verdict.json
+          echo "verdict=$(jq -r .verdict verdict.json)" >> "$GITHUB_OUTPUT"
+          echo "build=$(jq -r '.build | join(" ")' verdict.json)" >> "$GITHUB_OUTPUT"
+          echo "tree=$(jq -r .merged_tree verdict.json)" >> "$GITHUB_OUTPUT"
+      - name: Prepare the merged result for the Lean check
+        if: steps.gate.outputs.verdict == 'merge' && steps.gate.outputs.build != ''
+        run: |
+          commit=$(git -c user.name=gate -c user.email=gate@invalid commit-tree "${{ steps.gate.outputs.tree }}" -p origin/main -m check)
+          git worktree add -q merged "$commit"
+      - name: Free disk space (Mathlib needs more than the runner has free)
+        if: steps.gate.outputs.verdict == 'merge' && steps.gate.outputs.build != ''
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h /
+      - name: Set up Lean
+        if: steps.gate.outputs.verdict == 'merge' && steps.gate.outputs.build != ''
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: merged
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+      - name: Lean-check every new result
+        id: lean
+        if: steps.gate.outputs.verdict == 'merge' && steps.gate.outputs.build != ''
+        working-directory: merged
+        run: |
+          for p in ${{ steps.gate.outputs.build }}; do python3 tools/check.py "$p" || exit 1; done
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: verdict
+          path: verdict.json
+          if-no-files-found: ignore
+
+  decide:
+    needs: judge
+    if: always() && needs.judge.outputs.number != '' && needs.judge.outputs.draft != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Check out main (the rules)
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: verdict
+        continue-on-error: true
+      - name: Merge or explain
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ needs.judge.outputs.number }}
+          HEAD: ${{ needs.judge.outputs.head }}
+          JUDGE: ${{ needs.judge.result }}
+          VERDICT: ${{ needs.judge.outputs.verdict }}
+        run: |
+          gh pr edit "$NUMBER" --repo "${{ github.repository }}" --remove-label gate-rejected >/dev/null 2>&1 || true
+          if [ "$VERDICT" = "merge" ] && [ "$JUDGE" = "success" ]; then
+            # Re-judge against main as it is now (another pull request may have merged meanwhile).
+            auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            git -c "http.extraheader=$auth" fetch -q origin main "pull/$NUMBER/head:pr-head"
+            author=$(gh api "repos/${{ github.repository }}/pulls/$NUMBER" --jq .user.login)
+            if python3 tools/gate.py --main origin/main --head pr-head --author "$author" --out now.json \
+               && [ "$(jq -r '.build | length' now.json)" = "$(jq -r '.build | length' verdict.json)" ]; then
+              gh pr merge "$NUMBER" --repo "${{ github.repository }}" --squash --match-head-commit "$HEAD" --delete-branch
+              exit 0
+            fi
+            reasons=$(jq -r '.reasons[]? // empty' now.json)
+            msg="Main changed while this was being checked, and it no longer passes: ${reasons:-please rebase onto main and push again}"
+          elif [ "$VERDICT" = "merge" ]; then
+            msg="The rules pass, but the Lean check of the new result failed. See the workflow log."
+          elif [ -f verdict.json ]; then
+            msg="Not merged. Rules broken:"$'\n'"$(jq -r '.reasons[] | "- " + .' verdict.json)"
+          else
+            msg="The gate could not judge this pull request (see the workflow log)."
+          fi
+          gh pr comment "$NUMBER" --repo "${{ github.repository }}" --body "$msg"
+          gh pr edit "$NUMBER" --repo "${{ github.repository }}" --add-label gate-rejected || true
