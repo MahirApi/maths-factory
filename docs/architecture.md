@@ -165,6 +165,10 @@ the people registry and the merge gate still decide whose pull requests count. I
 with a fresh history: the private repo, with the full history from 2026-12-23 to 2026-12-27, was
 renamed `maths-factory-archive` and stays private. Commits use GitHub noreply emails, and
 local paths and machine identifiers are kept out of the repo.
+Since 2026-12-02 GitHub blocks `pull_request_target` in public repos unless an Actions policy
+allows it, so the repo has one, "Allow the merge gate" (Settings → Actions → Policies), which
+allows `pull_request_target` and `workflow_dispatch` for `.github/workflows/gate.yml` only.
+Without it every gate run ends in `startup_failure`.
 *Why:* helpers need read access, which a free private personal repo can't give; the old history
 carried the owner's personal email.
 
