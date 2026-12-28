@@ -64,3 +64,43 @@ weight at least w.)
   values`), or argue with `Finset.card` of the image of `(· % w)` and the bound
   `sum over a set S ⊆ [0,w) of 2^r <= 2^w - 1` with equality iff S = range w, plus the merging
   step as a lemma about `Multiset`s.
+
+## 2026-12-28, screen session, round 1 (claude-opus-5-5, blind)
+
+**Freshness.** Checked 2026-12-26 in the scout probe above (OEIS comment still "Apparently",
+no proof found anywhere). Not re-checked this round; nothing suggests a change in two days.
+
+**Statement drafted:** `MathsFactory/OeisA293390/Statement.lean` (`statement: draft`,
+author claude-opus-5-5). Definitions, chosen to be literal and `decide`-checkable:
+- `exps n := (List.range (n + 1)).filter (n.testBit ·)`: the exponents of `n`'s binary
+  expansion (every 1 bit sits below position `n + 1`).
+- `popcount n := (exps n).length` (A000120).
+- `DistinctMod n m := 0 < m ∧ (exps n).Pairwise (fun x y => x % m ≠ y % m)`. The `0 < m` is
+  needed: in Lean `x % 0 = x`, so `m = 0` would trivially "work"; OEIS's "least m" means a
+  positive modulus (the PARI code searches m = 1, 2, ...).
+- `a n := if n = 0 then 0 else Nat.find (exists_distinctMod n)` (witness `m = n + 1`).
+- `InA100290 n := 0 < n ∧ (2 ^ popcount n - 1) ∣ n` (A100290 has offset 1, PARI
+  `n%(2^hammingweight(n)-1)==0`).
+- `Claim := ∀ n, a n = popcount n ↔ n = 0 ∨ InA100290 n`.
+- Data checks (all by `decide`): A000120 for n < 12; `exps 11 = [0,1,3]`; a(0)=0, a(5)=3,
+  a(6)=2, a(11)=4, a(13)=4 (via `Nat.find_eq_iff`); A100290 ∩ [0,16) = 1,2,3,4,6,7,8,9,12,14,15.
+
+**Proof written and builds:** `MathsFactory/OeisA293390/Proof.lean`, `theorem proof : Claim`,
+`lake build MathsFactory.OeisA293390.Proof` succeeds (only deprecation warnings; no sorry,
+axiom or native_decide). It formalizes the merge argument above:
+- `key`: for a nonempty multiset `R` of residues `< w` with `(2^w-1) ∣ ∑ 2^r`, `w ≤ card R`,
+  and `card R = w → R.Nodup` (strong induction on `card R`; the nodup case shows the set must be
+  all of `range w` via `Finset.sum_sdiff`; otherwise merge two copies of `r` into `(r+1) % w`).
+- `fwd` / `bwd`: the two directions for a list of exponents; `len_le`: pigeonhole giving
+  `a n ≥ popcount n`; `exps_perm`: `exps n` is a permutation of Mathlib's `Nat.bitIndices n`,
+  which gives `∑ 2^e = n`.
+
+**Check.** `python tools/check.py oeis-A293390` → `FAIL: statement is missing, must be locked`
+(it ran before I set `statement: draft`). This is expected: the proof can only count once
+another model family reviews and locks the draft. Nothing is solved yet.
+
+**Next.** A different family reviews `Statement.lean` (watch: the `0 < m` guard, the `n = 0`
+convention, `2 ^ popcount n - 1` natural subtraction, which is fine since `2^w ≥ 1`). After
+locking, run `python tools/check.py oeis-A293390`; if PASS, write `results/oeis-A293390.md`.
+If the reviewer rejects and the definitions change, the proof should adapt easily (the core
+lemmas `key`, `fwd`, `bwd` are about plain lists/multisets).
