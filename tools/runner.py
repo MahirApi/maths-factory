@@ -15,7 +15,8 @@ anyone anything. Logs and state live in `.factory/runner/` (not committed).
 
 Worker settings in me.json (`workers` list): name, cli (claude | codex), model, effort,
 only ("review" = take only statement checks), max_sessions (per start), stop_at_percent (stop
-when the account's weekly usage reaches this), hours (stop after this many hours).
+when the account's weekly usage reaches this), hours (stop after this many hours), always_on
+(true: at the stop point, wait for the weekly reset and go on, instead of finishing).
 """
 
 from __future__ import annotations
@@ -49,6 +50,10 @@ IDLE_WAIT = _WAITS[0]  # nothing to do (e.g. a reviewer with no drafts waiting):
 ERROR_WAIT = _WAITS[1]
 MAX_ERRORS = 3  # failed sessions in a row before a worker stops
 LIMIT_FALLBACK = _WAITS[2]  # usage limit hit but no reset time known
+# How often the runner brings the main checkout (rules, tools, docs) up to date; when the tools
+# changed, it restarts itself after the current sessions. Workers' folders update every session.
+UPDATE_EVERY = int(os.environ.get("MF_RUNNER_UPDATE_EVERY") or 24 * 3600)
+RESTART = threading.Event()
 LIMIT_PATTERNS = re.compile(r"usage limit|rate limit|limit reached|hit your limit|limit will reset|quota|"
                             r"too many requests|\b429\b|out of (extra )?usage", re.I)
 FACTORY_LINE = re.compile(r"^FACTORY:\s*(continue|stop)\b[\s\-:]*(.*)$", re.M)
@@ -265,9 +270,14 @@ def blocked_until(w: dict) -> tuple[dt.datetime | None, str]:
     lim = reading(w)
     if not lim:
         return None, ""
-    if w.get("stop_at_percent") is not None and lim.get("weekly_used_percent") is not None \
+    week_reset = parse_iso(lim.get("weekly_resets_at", ""))
+    stale = bool(week_reset) and week_reset <= now()  # read before the weekly reset: no longer true
+    if w.get("stop_at_percent") is not None and lim.get("weekly_used_percent") is not None and not stale \
             and float(lim["weekly_used_percent"]) >= float(w["stop_at_percent"]):
-        return dt.datetime.max.replace(tzinfo=dt.timezone.utc), f"weekly usage {lim['weekly_used_percent']}% reached the stop point"
+        why = f"weekly usage {lim['weekly_used_percent']}% reached the stop point"
+        if w.get("always_on"):  # wait for the weekly reset instead of finishing
+            return (week_reset or now() + dt.timedelta(hours=1)) + dt.timedelta(minutes=2), why
+        return dt.datetime.max.replace(tzinfo=dt.timezone.utc), why
     if lim.get("five_hour_used_percent") is not None and float(lim["five_hour_used_percent"]) >= 99:
         r = parse_iso(lim.get("five_hour_resets_at", ""))
         if r and r > now():
@@ -287,10 +297,10 @@ def limit_wait(w: dict) -> dt.datetime:
 def sleep_until(t: dt.datetime) -> bool:
     """Sleep until t or a stop request. Returns False when stopped."""
     while now() < t:
-        if STOP.exists():
+        if STOP.exists() or RESTART.is_set():
             return False
         time.sleep(min(60, max(1, (t - now()).total_seconds())))
-    return not STOP.exists()
+    return not (STOP.exists() or RESTART.is_set())
 
 
 def worker_loop(cfg: dict, w: dict, sessions: int | None) -> None:
@@ -300,7 +310,7 @@ def worker_loop(cfg: dict, w: dict, sessions: int | None) -> None:
     limit = sessions or w.get("max_sessions")
     hours = w.get("hours")
     update(name, status="starting", sessions_done=0, results=[], started=now_iso(), note="", model=w["model"])
-    while not STOP.exists():
+    while not (STOP.exists() or RESTART.is_set()):
         if limit and done >= limit:
             update(name, status="finished", note=f"{done} sessions (its budget)")
             break
@@ -345,8 +355,44 @@ def worker_loop(cfg: dict, w: dict, sessions: int | None) -> None:
             if not sleep_until(now() + dt.timedelta(seconds=ERROR_WAIT)):
                 break
     else:
-        update(name, status="stopped", note="stop requested")
+        if RESTART.is_set() and not STOP.exists():
+            update(name, status="restarting", note="the factory's tools changed; restarting with the new ones")
+        else:
+            update(name, status="stopped", note="stop requested")
     update(name, child_pid=None)
+
+
+def update_main(cfg: dict) -> bool:
+    """Bring the main checkout to the newest main, so new rules and tools take effect. Returns True
+    when tools/ changed (the runner then restarts). Leaves a checkout with local changes alone."""
+    try:
+        ref = fetch_main(cfg)
+        if git(MAIN, "rev-parse", "--abbrev-ref", "HEAD").stdout.strip() != "main":
+            log("runner", "main checkout is not on `main`; not updated")
+            return False
+        if git(MAIN, "status", "--porcelain", "--untracked-files=no").stdout.strip():
+            log("runner", "main checkout has local changes; not updated")
+            return False
+        before = git(MAIN, "rev-parse", "HEAD").stdout.strip()
+        r = git(MAIN, "merge", "--ff-only", "-q", ref, check=False)
+        if r.returncode:
+            log("runner", f"main checkout could not fast-forward to {ref}; not updated")
+            return False
+        after = git(MAIN, "rev-parse", "HEAD").stdout.strip()
+        if after == before:
+            return False
+        log("runner", f"main checkout updated to {after[:7]}")
+        return bool(git(MAIN, "diff", "--name-only", before, after, "--", "tools/").stdout.strip())
+    except Exception as e:  # noqa: BLE001 - an update problem must not stop the workers
+        log("runner", f"update failed: {type(e).__name__}: {e}"[:300])
+        return False
+
+
+def updater(cfg: dict) -> None:
+    while sleep_until(now() + dt.timedelta(seconds=UPDATE_EVERY)):
+        if update_main(cfg):
+            log("runner", "the tools changed: restarting after the current sessions")
+            RESTART.set()
 
 
 # ---------------------------------------------------------------- commands
@@ -365,17 +411,42 @@ def selected(cfg: dict, names: list[str] | None) -> list[dict]:
 
 def cmd_loop(a) -> int:
     cfg = me()
+    HOME.mkdir(parents=True, exist_ok=True)
     PIDFILE.write_text(str(os.getpid()))
     threads = [threading.Thread(target=worker_loop, args=(cfg, w, a.sessions), daemon=False)
                for w in selected(cfg, a.worker)]
     for i, t in enumerate(threads):
         t.start()
         time.sleep(5 if i < len(threads) - 1 else 0)
+    threading.Thread(target=updater, args=(cfg,), daemon=True).start()
     for t in threads:
         t.join()
+    if RESTART.is_set() and not STOP.exists():
+        p = spawn(loop_args(a))
+        log("runner", f"restarted with the updated tools (pid {p.pid})")
+        return 0  # the new process has written its own pid file
     log("runner", "all workers finished")
     PIDFILE.unlink(missing_ok=True)
     return 0
+
+
+def loop_args(a) -> list[str]:
+    args = [sys.executable, str(Path(__file__).resolve()), "loop"]
+    for n in a.worker or []:
+        args += ["--worker", n]
+    if a.sessions:
+        args += ["--sessions", str(a.sessions)]
+    return args
+
+
+def spawn(args: list[str]) -> subprocess.Popen:
+    """Start the loop as a background process that outlives the terminal."""
+    out = (HOME / "runner.out").open("a", encoding="utf-8")
+    if os.name == "nt":
+        flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+        return subprocess.Popen(args, cwd=MAIN, stdout=out, stderr=out, stdin=subprocess.DEVNULL, creationflags=flags,
+                                close_fds=True)
+    return subprocess.Popen(args, cwd=MAIN, stdout=out, stderr=out, stdin=subprocess.DEVNULL, start_new_session=True)
 
 
 def cmd_start(a) -> int:
@@ -387,18 +458,7 @@ def cmd_start(a) -> int:
     selected(cfg, a.worker)
     HOME.mkdir(parents=True, exist_ok=True)
     STOP.unlink(missing_ok=True)
-    args = [sys.executable, str(Path(__file__).resolve()), "loop"]
-    for n in a.worker or []:
-        args += ["--worker", n]
-    if a.sessions:
-        args += ["--sessions", str(a.sessions)]
-    out = (HOME / "runner.out").open("a", encoding="utf-8")
-    if os.name == "nt":
-        flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
-        p = subprocess.Popen(args, cwd=MAIN, stdout=out, stderr=out, stdin=subprocess.DEVNULL, creationflags=flags,
-                             close_fds=True)
-    else:
-        p = subprocess.Popen(args, cwd=MAIN, stdout=out, stderr=out, stdin=subprocess.DEVNULL, start_new_session=True)
+    p = spawn(loop_args(a))
     log("runner", f"started (pid {p.pid})")
     utf8_print(f"Runner started in the background (pid {p.pid}). Check it with `python tools/runner.py status`.")
     return 0

@@ -11,7 +11,8 @@ never does research and never changes the factory's rules. Work in the person's 
 Keep it cheap: a few commands, no reading of problem files unless something needs fixing.
 
 1. Update the main checkout, so you read the current rules: `git pull --ff-only upstream main`
-   (the owner: `origin`). Then `python tools/runner.py status`. It shows each worker's state,
+   (the owner: `origin`). The runner also does this once a day by itself; if `runner.log` says
+   "not updated", find out why (local edits, another branch) and fix it. Then `python tools/runner.py status`. It shows each worker's state,
    this account's usage, the sessions of theirs merged since the start, and new results.
 2. Tell the person in a few plain sentences: what the workers are doing, what got merged, any
    new result (in words they can follow: what was claimed and that Lean checked it), usage left,

@@ -190,7 +190,15 @@ prints the verdict for your current branch without opening anything.
 `tools/runner.py` is a plain script (no model, no tokens of its own) that runs your workers from
 `.factory/me.json`, each in its own worktree: it starts one session at a time per worker through
 `claude -p` or `codex exec`, stops at budgets and usage limits, waits out rate limits, and logs
-everything to `.factory/runner/runs/`. Your control thread starts, checks and stops it:
+everything to `.factory/runner/runs/`. Your control thread starts, checks and stops it.
+
+**Rule changes reach everyone within a day.** Every session starts in a worker folder moved to the
+newest `main` and reads AGENTS.md first. Once a day the runner also brings your main checkout up to
+date (only if it is on `main` with no local edits) and, if the tools changed, restarts itself
+after the current sessions. Your control thread updates the main checkout before each check-in.
+A worker with `"always_on": true` waits for the weekly reset at its `stop_at_percent` instead of
+finishing.
+
 
 ```
 python tools/runner.py start      # in the background

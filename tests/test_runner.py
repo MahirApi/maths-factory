@@ -118,6 +118,12 @@ _, calls = loop()
 s = state("w")
 expect("weekly stop point: no session, finished", not calls and "stop point" in s.get("note", ""), (calls, s))
 
+# 2b. always_on: at the stop point, wait for the weekly reset, then go on.
+config(w=dict(opus, stop_at_percent=80, always_on=True, max_sessions=1))
+usage(claude={"weekly_used_percent": 85, "five_hour_used_percent": 10, "weekly_resets_at": iso(4)})
+took, calls = loop()
+expect("always_on: waits for the weekly reset, then runs", len(calls) == 1 and took >= 4, (took, calls, state("w")))
+
 # 3. The 5-hour limit: waits until the reset, then runs.
 config(w=dict(opus, max_sessions=1, stop_at_percent=80))
 usage(claude={"weekly_used_percent": 50, "five_hour_used_percent": 100, "five_hour_resets_at": iso(5)})
@@ -142,8 +148,10 @@ expect("three failures stop the worker", len(calls) == 3 and s.get("status") == 
 config(rev={"model": "gpt-6.2-sol", "only": "review"})
 CALLS.unlink(missing_ok=True)
 r = sh(sys.executable, "tools/runner.py", "start", cwd=main, env=env())
-expect("start: runs in the background", "started" in r.stdout and (main / ".factory/runner/pid").exists(), r.stdout + r.stderr)
+expect("start: runs in the background", "started" in r.stdout and wait_for(lambda: (main / ".factory/runner/pid").exists(), 30),
+       r.stdout + r.stderr)
 expect("reviewer idles while no draft waits", wait_for(lambda: state("rev").get("status") == "idle", 60), state("rev"))
+sh("git", "pull", "-q", "--ff-only", "origin", "main", cwd=main)
 pid = "test-wake"
 (main / "problems" / pid).mkdir(parents=True)
 (main / "problems" / pid / "problem.md").write_text(
@@ -170,6 +178,28 @@ sh(sys.executable, "tools/runner.py", "stop", "--now", cwd=main, env=env())
 gone = wait_for(lambda: not (main / ".factory/runner/pid").exists(), 60)
 expect("stop --now: the session is killed and the runner exits", started and gone and time.time() - t < 60,
        (started, gone, state("w")))
+
+# 8. Daily update: the runner brings the main checkout up to date and restarts when tools changed.
+config(rev2={"model": "gpt-6.2-sol", "only": "review"})  # a fresh worker folder
+sh("git", "pull", "-q", "--ff-only", "origin", "main", cwd=main)
+sh("git", "rm", "-q", "-r", "problems/test-wake", "MathsFactory/TestWake", cwd=main)
+sh("git", "commit", "-q", "-m", "no drafts", cwd=main)
+sh("git", "push", "-q", "origin", "HEAD:main", cwd=main)
+fast = dict(env(), MF_RUNNER_UPDATE_EVERY="5")
+sh(sys.executable, "tools/runner.py", "start", cwd=main, env=fast)
+first = wait_for(lambda: (main / ".factory/runner/pid").exists(), 30) and (main / ".factory/runner/pid").read_text().strip()
+other = TMP / "other"
+sh("git", "clone", "-q", str(remote), str(other), cwd=TMP)
+(other / "tools" / "usage.py").write_text((other / "tools" / "usage.py").read_text(encoding="utf-8") + "\n# a rule change\n",
+                                          encoding="utf-8")
+sh("git", "-c", "user.name=t", "-c", "user.email=t@invalid", "commit", "-q", "-am", "tools change", cwd=other)
+sh("git", "push", "-q", "origin", "HEAD:main", cwd=other)
+pidf = main / ".factory/runner/pid"
+restarted = wait_for(lambda: pidf.exists() and pidf.read_text().strip() not in ("", first), 120)
+expect("daily update: main checkout updated and the runner restarted", restarted and
+       "a rule change" in (main / "tools" / "usage.py").read_text(encoding="utf-8"), (first, pidf.exists() and pidf.read_text()))
+sh(sys.executable, "tools/runner.py", "stop", cwd=main, env=fast)
+wait_for(lambda: not pidf.exists(), 120)
 
 time.sleep(2)
 shutil.rmtree(TMP, ignore_errors=True)

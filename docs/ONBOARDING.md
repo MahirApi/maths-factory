@@ -234,8 +234,10 @@ going?"), and you follow [ops/CONTROL.md](../ops/CONTROL.md).
 - **Problems:** a stopped worker, a rejected pull request, a stuck session: see ops/CONTROL.md.
 - **Stopping:** `python tools/runner.py stop` (after the current sessions) or `--now`. Pausing for
   days is fine: claims they hold run out after 24 hours, so nobody is blocked.
-- **Keeping up to date:** the owner changes rules and tools now and then. Before each check-in,
-  update the main checkout (ops/CONTROL.md, step 1); the workers' folders update themselves.
+- **Keeping up to date:** the owner changes rules and tools now and then. Every session reads
+  the newest rules; the runner updates the main checkout once a day and restarts itself when the
+  tools changed; and you update it before each check-in (ops/CONTROL.md, step 1). Never edit
+  files in the main checkout: local edits stop the daily update (the runner log says so).
 
 ## Never
 

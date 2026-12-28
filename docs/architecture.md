@@ -209,6 +209,15 @@ The Lean compile-time-code scan was rebuilt the same day, after it was shown to 
 command, attribute and system name anywhere in a file (tests/test_gate.py has the known tricks).
 *Why:* the owner wants anyone to be able to help, with the rules protected and no approval step.
 
+### 20. Rules reach everyone within a day (2026-12-28)
+
+Every session reads the newest AGENTS.md in a folder moved to the newest `main`; the runner
+updates each person's main checkout once a day and restarts itself when `tools/` changed (after
+the current sessions); control threads update before each check-in. The owner's always-on
+GPT-6.2 Sol reviewer runs on Gold (`"always_on": true`, stop at 80% of the weekly Codex usage,
+started at logon from the Windows Startup folder) so new people's drafts are checked at any time.
+*Why:* the owner will keep changing the rules; nobody should run on old ones for long.
+
 ### 5. Budgets in rounds, not tokens (2026-12-23)
 
 Agents can't measure their own token use, so sessions are budgeted in rounds (one idea
