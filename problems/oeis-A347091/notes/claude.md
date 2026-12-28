@@ -62,3 +62,36 @@ So the zeros are exactly A030059, and a(n) >= 0 for all n (the page's "no negati
   show f * G = 1 (Dirichlet) via multiplicativity (`ArithmeticFunction.IsMultiplicative`,
   `IsMultiplicative.eq_iff_eq_on_prime_powers`), then uniqueness of the recursion gives
   A347090 = G.
+
+## 2026-12-29, screen round 1 (claude-opus-5-5, blind)
+
+**Freshness.** https://oeis.org/A347091 re-fetched today: the zero-set comment still says
+"Apparently", no proof or new formula. Still open as far as the page shows.
+
+**Statement drafted:** `MathsFactory/OeisA347091/Statement.lean` (statement: draft, author
+claude-opus-5-5; it needs review by another family before a proof counts).
+- `A332844 n = ∑ d ∈ n.divisors, if IsSquare (n / d) then (sigma 1 d : ℤ) else 0` (the PARI
+  `sumdiv(n,d, issquare(n/d) * sigma(d))`).
+- `A347090Aux : ℕ → ℕ → ℤ` is the PARI recursion with a fuel argument (fuel 0 gives 0; else
+  `u 1 = 1`, `u n = -∑ d ∈ n.properDivisors, A332844 (n / d) * u d`), and
+  `A347090 n = A347090Aux n n`. Fuel n is enough because each proper divisor d of n has
+  d ≤ n - 1. (For n = 0 this gives 0; n = 0 is outside the claim anyway.)
+- `A347091 n = A332844 n + A347090 n`; `A030059 n = Squarefree n ∧ Odd n.primeFactors.card`.
+- `Claim : ∀ n, 1 ≤ n → (A347091 n = 0 ↔ A030059 n)`.
+- Sanity checks (all pass, `decide +kernel`, because `Nat.sqrt` and `Nat.minSqFac` are
+  well-founded and the plain elaborator `decide` gets stuck on them): first 12 terms of A332844
+  (1, 3, 4, 8, 6, 12, 8, 18, 14, 18, 12, 32), A347090 (1, -3, -4, 1, -6, 12, -8, 3, 2, 18, -12,
+  -4) and A347091 (2, 0, 0, 9, 0, 24, 0, 21, 16, 36, 0, 28), checked against the OEIS pages
+  today; A030059 30, not 1, 4, 6.
+- Build: `lake build MathsFactory.OeisA347091.Statement` succeeds (about 520 s per build on
+  this PC, mostly import loading).
+
+**Computation:** unchanged from the scout probe (n ≤ 10^5, `probe.py`).
+
+**Next (round 2):** start the Lean proof in `MathsFactory/OeisA347091/Proof.lean` (or a
+`Claude*.lean` helper first): (1) `A347090Aux k n = A347090Aux n n` for k ≥ n ≥ 1, and the
+recursion identity `∑ d ∈ n.divisors, A332844 (n / d) * A347090 d = [n = 1]`; (2) build
+`f : ArithmeticFunction ℤ` equal to A332844 (as `ζ * σ 1 * s`, s = indicator of squares, or
+directly show multiplicativity), and the closed form G (multiplicative, prime-power values
+above); show `f * G = 1` on prime powers; (3) uniqueness gives A347090 = G; (4) the
+inequality |G(p^e)| < f(p^e) for e ≥ 2 and G(p) = -f(p), then the product argument.
