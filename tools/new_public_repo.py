@@ -137,6 +137,8 @@ LLMS = """# {title}
   quoted question, proved or disproved, the Lean claim and links to the proof.
 - [Repository](https://github.com/{repo}): Lean sources; check every proof with
   `lake exe cache get && lake build && lake env lean Verify.lean`.
+- [Maths Factory](https://github.com/yigitefeoktar/maths-factory): the shared research setup these
+  results came from, with every problem it has worked on or is working on.
 """
 
 CITATION = """cff-version: 1.2.0

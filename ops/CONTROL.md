@@ -18,8 +18,10 @@ Keep it cheap: a few commands, no reading of problem files unless something need
 3. **New results of theirs** (`solver_person` = their login): publish them, following
    [PUBLISHING.md](PUBLISHING.md). If `publish_without_asking` is true in me.json (the person said
    results that pass every check may go out without asking; the owner set this for their own
-   results on 2026-12-25), don't ask each time; otherwise ask first. Anything beyond their repo
-   (OEIS, trackers, forums, DOI releases) only with their yes: [OUTREACH.md](OUTREACH.md).
+   results on 2026-12-25), don't ask each time; otherwise ask first. PUBLISHING.md is the
+   recommended way; the person may change how their repo works, as long as it links to the
+   factory. Anything beyond their repo (OEIS, trackers, forums, DOI releases) is their choice and
+   only with their yes: [OUTREACH.md](OUTREACH.md).
 
 ## When something is wrong
 

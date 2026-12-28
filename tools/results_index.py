@@ -47,8 +47,15 @@ def render() -> str:
     by_person: dict[str, int] = {}
     for p in rows:
         by_person[p.get("solver_person") or "?"] = by_person.get(p.get("solver_person") or "?", 0) + 1
-    lines += ["", "## By person", "", "| Person | Results |", "|---|---|"]
-    lines += [f"| {k} | {v} |" for k, v in sorted(by_person.items(), key=lambda kv: -kv[1])]
+    lines += ["", "## By person", "",
+              "Every person's results repo, including people with no results yet.", "",
+              "| Person | Results | Results repo |", "|---|---|---|"]
+    for login in set(people) | set(by_person):
+        by_person.setdefault(login, 0)
+    for k, v in sorted(by_person.items(), key=lambda kv: (-kv[1], kv[0])):
+        repo = people.get(k, {}).get("public_repo", "")
+        link = f"[{repo}](https://github.com/{repo})" if repo else ""
+        lines.append(f"| {k} | {v} | {link} |")
     return "\n".join(lines) + "\n"
 
 

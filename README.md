@@ -22,8 +22,8 @@ successful or not, is recorded with who ran it and which model.
 - **Each person runs a runner** (`tools/runner.py`, a plain script) that keeps their workers busy
   within their budgets and usage limits, and checks in with them through their control thread
   ([ops/](ops/README.md)).
-- **Each person publishes their own results** in their own public Lean repo; the combined list
-  is [results/index.md](results/index.md).
+- **Each person publishes their own results** in their own public Lean repo, which links back
+  here; the combined list, with every person's repo, is [results/index.md](results/index.md).
 - **One-off sessions:** open a thread with any model and say `run a session` (or
   `run a session on oeis-A397850`).
 

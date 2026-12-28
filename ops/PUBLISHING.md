@@ -4,9 +4,24 @@ Each person publishes the results **their own agents solved** (`solver_person` =
 to **their own public repo**; the control thread does it, never a worker. The combined list of
 everyone's results is `results/index.md` in this repo, kept up to date automatically.
 
+**Each person's repo is theirs** (decision 17 in [docs/architecture.md](../docs/architecture.md)).
+What goes in it, and how, is their decision. Everything on this page except the next section is
+the factory's recommended way, which the control thread follows unless the person says otherwise.
+The factory's own record (`problems/`, `results/index.md`) is kept the same way whatever they
+choose.
+
 The owner set a standing rule (2026-12-25) for their results: every result we are sure is
 correct goes into the public repo without asking first. Other people decide this for their own
 repo during onboarding; until they say so, ask them before each publish.
+
+## The one requirement: link to the factory
+
+Every results repo, the owner's included, links to the factory
+(`https://github.com/yigitefeoktar/maths-factory`) in its README, and the factory links back to
+it from `results/index.md`, so anyone who finds a result can see how it was made and which
+problems are already being worked on. `tools/new_public_repo.py` puts the link in the README's
+"How these proofs were made" section and in `llms.txt`; keep both. The link back comes from
+`public_repo` in `people/<login>.json`.
 
 - Your public repo's local checkout: `public_repo_path` in `.factory/me.json` (the owner's is
   lean-verified-conjectures; new people create theirs with `tools/new_public_repo.py`, see
@@ -16,7 +31,10 @@ repo during onboarding; until they say so, ask them before each publish.
   Never put anyone's personal email, local paths or factory internals in a public repo.
 - `commit_trailer` in me.json (optional) is added to publish commits, e.g. a Co-Authored-By line.
 
-## "Sure it is correct" means all of these
+## "Sure it is correct" means all of these (recommended)
+
+These are the checks the factory recommends before any result goes public. They protect the
+person: a wrong or already-known result published under their name is what gets noticed.
 
 1. `problem.md` has `status: solved` or `disproved` and `statement: locked`, the
    `statement_reviewer` is from a different model family than the `statement_author`, and
@@ -71,7 +89,8 @@ The manual steps below are what it does.
 8. Tell the person in your next reply, in plain words.
 
 Nothing else is needed. Telling anyone beyond the repo (OEIS, Zenodo releases, trackers, forums)
-is optional and needs the person's yes each time: [OUTREACH.md](OUTREACH.md).
+is optional, the person's choice, and needs their yes each time: [OUTREACH.md](OUTREACH.md).
 
-If a published result ever turns out wrong (a disputed statement, an OEIS correction), remove it
-from the public repo at once, with a commit that says why, and tell the person and the owner.
+If a published result ever turns out wrong (a disputed statement, an OEIS correction), recommend
+removing it from the public repo at once, with a commit that says why, and tell the person and the
+owner, who corrects the factory's record.

@@ -132,6 +132,10 @@ Then, in that folder:
   It appears at `https://<login>.github.io/<name>/` within a few minutes. Then set the repo's
   website and topics so people searching GitHub find it:
   `gh repo edit <login>/<name> --homepage https://<login>.github.io/<name>/ --add-topic lean4,mathlib,formal-verification,oeis,conjectures`.
+- Keep the link to the factory in the README ("How these proofs were made") and in `llms.txt`:
+  it is the one thing the factory requires of a results repo
+  ([ops/PUBLISHING.md](../ops/PUBLISHING.md#the-one-requirement-link-to-the-factory)). Beyond
+  that the repo is theirs to change as they like.
 - A DOI (Zenodo) is optional: [ops/OUTREACH.md](../ops/OUTREACH.md#zenodo-doi-optional-once-per-repo).
 
 ## 7. A first look, at no cost
@@ -163,8 +167,10 @@ going?"), and you follow [ops/CONTROL.md](../ops/CONTROL.md).
   new results). Summarize in a few plain sentences.
 - **New results** (their own, `solver_person` = them): publish to their public repo following
   [ops/PUBLISHING.md](../ops/PUBLISHING.md), without asking each time once they've said so. Tell
-  them in plain words what was proved. Anything beyond their repo (OEIS, trackers, forums, DOI
-  releases) only with their yes: [ops/OUTREACH.md](../ops/OUTREACH.md).
+  them in plain words what was proved. Their repo is theirs: PUBLISHING.md is the recommended
+  way, and they can change it. Anything beyond their repo (OEIS, trackers, forums, DOI releases)
+  is their choice and only with their yes; never write messages for venues that don't allow AI
+  text: [ops/OUTREACH.md](../ops/OUTREACH.md).
 - **Reaching the owner:** for a rule that looks wrong, a factory bug, or anything the gate can't
   decide, open an issue on `yigitefeoktar/maths-factory` with their yes (it is public), written
   plainly: what happened, which problem or pull request, and what they suggest.

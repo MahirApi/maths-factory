@@ -66,6 +66,8 @@ and in its solver's public repo.
 
 ## By person
 
-| Person | Results |
-|---|---|
-| yigitefeoktar | 56 |
+Every person's results repo, including people with no results yet.
+
+| Person | Results | Results repo |
+|---|---|---|
+| yigitefeoktar | 56 | [yigitefeoktar/lean-verified-conjectures](https://github.com/yigitefeoktar/lean-verified-conjectures) |

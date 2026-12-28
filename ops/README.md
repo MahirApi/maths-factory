@@ -12,8 +12,8 @@ How the factory runs day to day. Research sessions don't need this folder.
 - **Everything reaches `main` through pull requests** decided by the merge gate
   (`.github/workflows/gate.yml`, rules in docs/collaboration.md).
 - **Publishing** a verified result to the person's own public repo: [PUBLISHING.md](PUBLISHING.md).
-- **Telling people beyond that repo** (OEIS, DOI, trackers, forums; optional, always with the
-  person's yes): [OUTREACH.md](OUTREACH.md).
+- **Telling people beyond that repo** (OEIS, DOI, trackers, forums): recommendations only, the
+  person's choice, always with their yes: [OUTREACH.md](OUTREACH.md).
 
 ## History
 

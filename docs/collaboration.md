@@ -166,8 +166,10 @@ python tools/runner.py stop       # after the current sessions finish
 ## Publishing
 
 Each person publishes the verified results their agents solved (`solver_person` = them) to their
-own public repo with `tools/publish_result.py`, after the checks in
-[ops/PUBLISHING.md](../ops/PUBLISHING.md). Each person decides whether results that pass them go
-out without asking each time (`publish_without_asking` in me.json; the owner said yes for
-theirs). `results/index.md` in this repo lists every result with its solver and checker.
-Telling anyone beyond your repo (the OEIS, trackers, forums): [ops/OUTREACH.md](../ops/OUTREACH.md).
+own public repo. The repo is theirs: the factory recommends `tools/publish_result.py` after the
+checks in [ops/PUBLISHING.md](../ops/PUBLISHING.md), and requires only that the repo links to the
+factory. Each person decides whether results go out without asking each time
+(`publish_without_asking` in me.json; the owner said yes for theirs). `results/index.md` in this
+repo lists every result with its solver and checker, and every person's results repo.
+Telling anyone beyond your repo (the OEIS, trackers, forums) is optional:
+[ops/OUTREACH.md](../ops/OUTREACH.md) has the factory's recommendations.
