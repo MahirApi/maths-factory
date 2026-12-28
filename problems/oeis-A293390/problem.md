@@ -18,10 +18,10 @@ statement: missing
 statement_sha256:
 statement_author:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude
+claimed_at: 2026-12-28T19:34:40Z
 verified_at:
-updated: 2026-12-26
+updated: 2026-12-28
 ---
 # Binary exponents distinct mod m: is a(n) = popcount(n) exactly on A100290?
 
