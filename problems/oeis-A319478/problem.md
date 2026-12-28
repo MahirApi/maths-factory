@@ -2,7 +2,7 @@
 id: oeis-A319478
 title: Carry-free squaring base: is it also the least base with s_b(n)^2 = s_b(n^2)?
 kind: open
-status: untried
+status: promising
 priority: 6
 score_obscurity: 2
 score_small: 2
@@ -14,14 +14,15 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA319478
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-28T20:26:42Z
+claimed_by:
+claimed_at:
 verified_at:
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Carry-free squaring base: is it also the least base with s_b(n)^2 = s_b(n^2)?
 
@@ -42,3 +43,4 @@ Expected answer: true, even base by base: for every b > 1, n*n is carry-free in 
 ## Status history
 
 - 2026-12-26: added, status `untried`.
+- 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `promising`. Full Lean proof of the A319478 comment against the draft statement. Proof.lean proves `theorem proof : Claim` and shows, for every base b > 1, that the literal PARI carry test is equivalent to s_b(n)^2 = s_b(n^2). The key inequality is S(n^2) ≤ Σ_i S(d_i n) ≤ S(n)^2: the first step is an equality exactly when the loop passes, the second exactly when every d_i^2 < b. `lake build MathsFactory.OeisA319478.Proof` succeeds (481 s, only the generic module-system warning). `tools/check.py` cannot pass yet: it reports 'statement is draft, must be locked'. It is not solved until a non-claude family rev
