@@ -20,10 +20,10 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude
+claimed_at: 2026-12-28T21:44:43Z
 verified_at:
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 # Binary exponents distinct mod m: is a(n) = popcount(n) exactly on A100290?
 
