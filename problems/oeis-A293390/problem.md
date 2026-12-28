@@ -2,7 +2,7 @@
 id: oeis-A293390
 title: Binary exponents distinct mod m: is a(n) = popcount(n) exactly on A100290?
 kind: open
-status: untried
+status: promising
 priority: 6
 score_obscurity: 2
 score_small: 2
@@ -17,9 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-28T19:34:40Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-28
 ---
@@ -42,3 +43,4 @@ Expected answer: true. Let n > 0 have w ones, with exponent set E. a(n) = w iff 
 ## Status history
 
 - 2026-12-26: added, status `untried`.
+- 2026-12-28: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Drafted Statement.lean for A293390 (a(n)=popcount(n) iff n=0 or (2^popcount(n)-1)|n), with data checks by decide, and wrote a complete Proof.lean (merge argument on multisets of residues) that builds with no sorry/axiom/native_decide. check.py cannot pass yet because the statement is only a draft (it printed FAIL: statement missing, run before the draft was marked). Needs review and lock by another family.
