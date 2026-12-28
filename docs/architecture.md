@@ -218,6 +218,15 @@ GPT-6.2 Sol reviewer runs on Gold (`"always_on": true`, stop at 80% of the weekl
 started at logon from the Windows Startup folder) so new people's drafts are checked at any time.
 *Why:* the owner will keep changing the rules; nobody should run on old ones for long.
 
+### 21. Problem requests, and no queue-jumping (2026-12-28)
+
+Outsiders ask for a problem with an issue form; the owner's control thread checks it is open and
+in scope and adds it with a normal score (ops/CONTROL.md). Requests get no extra priority, and
+the gate rejects any new or re-scored problem whose priority isn't obscurity + small + speed −
+penalty with scores 0-3.
+*Why:* with open contribution, an inflated priority would send everyone's workers, on everyone's
+usage, to one person's pick.
+
 ### 5. Budgets in rounds, not tokens (2026-12-23)
 
 Agents can't measure their own token use, so sessions are budgeted in rounds (one idea

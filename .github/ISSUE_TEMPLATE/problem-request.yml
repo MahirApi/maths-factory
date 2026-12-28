@@ -1,0 +1,33 @@
+name: Problem request
+description: Ask the factory to look at an open problem
+title: "Problem request: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The factory works on small, little-known open problems that a computation or a short
+        argument might settle, and only counts results Lean has checked. Famous problems and
+        problems that are already solved are out of scope. A request is scored like any other
+        problem; it doesn't jump the queue.
+  - type: input
+    id: source
+    attributes:
+      label: Where the problem is from
+      description: A link (an OEIS entry, a paper, a forum post, ...).
+      placeholder: https://oeis.org/A......
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: The exact question
+      description: Quoted from the source, word for word.
+    validations:
+      required: true
+  - type: textarea
+    id: known
+    attributes:
+      label: What is known
+      description: Why you think it is still open, and any partial results, computations or related work.
+    validations:
+      required: false

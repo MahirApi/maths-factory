@@ -19,6 +19,10 @@ it in [Lean](https://lean-lang.org/), and report back. A problem only counts as 
 company checked first. Every new model can be run against the same problems, and every attempt,
 successful or not, is recorded with who ran it and which model.
 
+**Want a problem looked at?** Open an issue with the
+[problem request form](https://github.com/yigitefeoktar/maths-factory/issues/new?template=problem-request.yml).
+If it is open, small and not famous, it joins the list with a normal score.
+
 ## How it runs
 
 - **Everyone's work goes in as pull requests**, and a fixed set of rules (not an AI) merges them:

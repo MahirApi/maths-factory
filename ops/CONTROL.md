@@ -44,6 +44,26 @@ Keep it cheap: a few commands, no reading of problem files unless something need
 - Budgets and workers live in `.factory/me.json`. Change them only when the person asks, and say
   what you changed.
 
+## Owner only: problem requests
+
+People outside the factory ask for a problem with the issue form "Problem request: ..."
+(`.github/ISSUE_TEMPLATE/problem-request.yml`). At each check-in, list open ones:
+`gh issue list -R yigitefeoktar/maths-factory --state open --search "Problem request in:title"`.
+For each:
+
+1. Is it already here? (`python tools/status.py`, or `problems/<id>/`.) Then tell the owner its status.
+2. Is it still open? Do the checks of [docs/problem-selection.md](../docs/problem-selection.md#scout-sessions),
+   step 1 (the source page and its history, Left to Solve, TrureTuring, aiXiv,
+   agentic-conjectures, GitHub code search, a web search). Is it in scope: not famous, and
+   small enough that a computation or a short argument might settle it?
+3. If yes: add it with `tools/new_problem.py --manual ...`, scored honestly by
+   docs/problem-selection.md like any other problem (a request gets no extra priority; the gate
+   checks that priority matches the scores), with the issue's link in the notes. Commit
+   (`[<id>] add requested problem (#<issue>)`) and push to main.
+4. Draft a short, plain reply for the owner (added with its priority, or why not: already
+   solved with the link, famous, too big). Post it and close the issue only with the owner's
+   yes.
+
 ## Owner only
 
 The owner's control thread also marks people trusted or removes them ([ONBOARDING.md](../docs/ONBOARDING.md#owner-new-people)),

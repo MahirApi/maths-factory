@@ -75,6 +75,17 @@ until its account hits its limits.
 - `workers` is what `tools/runner.py` runs (see [runner](#the-runner)). `only: "review"` makes a
   worker take only statement checks.
 
+## Problem requests
+
+Anyone can ask for a problem with the
+[problem request form](https://github.com/yigitefeoktar/maths-factory/issues/new?template=problem-request.yml).
+The owner's control thread checks it is open and in scope and adds it with a normal score
+([ops/CONTROL.md](../ops/CONTROL.md#owner-only-problem-requests)). Contributors can also add
+problems themselves (scout sessions, `tools/new_problem.py`) and point their own workers at one
+with `python tools/session.py start --problem <id>`. Nobody can raise a problem's priority above
+what its scores give: the gate checks `priority = obscurity + small + speed − penalty`, each
+score 0-3, for every new or re-scored problem.
+
 ## Which models
 
 The owner's experience from the first runs (decision 18); use it unless you have a reason not to.
@@ -173,6 +184,8 @@ the `gate-rejected` label.
     statement hash matches, no `sorry`/new axioms, only the standard axioms.
 12. A new problem starts `untried`, with its statement missing or a draft by the author, and can
     only be claimed by its author.
+13. Scores are whole numbers 0-3 and `priority` is exactly obscurity + small + speed − penalty,
+    for every new problem and whenever a score or the priority changes.
 
 Before merging, the gate judges the pull request again against the newest main, so two pull
 requests racing for the same problem can't both win.

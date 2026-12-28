@@ -164,7 +164,8 @@ results.append(expect("attempts row for self", gate(h, "alice", "claimed"), "mer
 # new problem with a draft statement by alice (claude), then locks
 N = "test-new1"
 def new_problem():
-    write(f"problems/{N}/problem.md", f"---\nid: {N}\nkind: open\nstatus: untried\nstatement: draft\n"
+    write(f"problems/{N}/problem.md", f"---\nid: {N}\nkind: open\nstatus: untried\npriority: 7\nscore_obscurity: 3\n"
+          f"score_small: 2\nscore_speed: 2\nscore_penalty: 0\nstatement: draft\n"
           f"statement_author: claude-opus-5-5\nstatement_author_person: alice\nclaimed_by:\nclaimed_at:\n---\nbody\n")
     write(f"MathsFactory/TestNew1/Statement.lean", "import Mathlib\ndef Claim : Prop := True\n")
 h = commit_on("base", "n1", new_problem)
@@ -223,6 +224,15 @@ for i, (name, src) in enumerate(TRICKS.items()):
 h = commit_on("claimed", "u-ok", lambda: write("MathsFactory/OeisA135508/ClaudeX.lean",
               "import Mathlib\n/- a comment with #eval and IO -/\n@[simp] theorem t (s : Finset Nat) : #s = s.card := rfl\n"))
 results.append(expect("ordinary Lean with #s, @[simp] and a comment", gate(h, "alice", "claimed"), "merge"))
+# Priority must follow the scores, for new problems and for any change to them.
+h = commit_on("base", "s1", lambda: (new_problem(), edit_meta(N, priority="99")))
+results.append(expect("new problem with an inflated priority", gate(h, "alice"), "reject", contains="priority must be"))
+h = commit_on("base", "s2", lambda: (new_problem(), edit_meta(N, score_obscurity="9", priority="13")))
+results.append(expect("new problem with a score above 3", gate(h, "alice"), "reject", contains="0-3"))
+h = commit_on("base", "s3", lambda: (new_problem(), edit_meta(N, priority="")))
+results.append(expect("new problem without a priority", gate(h, "alice"), "reject", contains="whole numbers"))
+h = commit_on("claimed", "s4", lambda: edit_meta(P, priority="50"))
+results.append(expect("raise an existing problem's priority", gate(h, "alice", "claimed"), "reject", contains="priority must be"))
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{sum(results)}/{len(results)} cases as expected")
 sys.exit(0 if all(results) else 1)

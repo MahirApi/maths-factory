@@ -46,6 +46,7 @@ FACTORY_URL = "github.com/yigitefeoktar/maths-factory"
 PERSON_FIELDS = {"login", "name", "families", "public_repo", "added"}
 FAMILIES = {"claude", "openai", "google"}
 CLAIM_FIELDS = {"claimed_by", "claimed_at", "updated"}
+SCORE_FIELDS = ("score_obscurity", "score_small", "score_speed", "score_penalty")
 STATEMENT_FIELDS = {"statement", "statement_sha256", "statement_author", "statement_author_person",
                     "statement_reviewer", "statement_reviewer_person"}
 FAMILY_PREFIX = {"Claude": "claude", "Openai": "openai", "Google": "google"}
@@ -424,6 +425,8 @@ class Gate:
                 prefix = next((f for p, f in FAMILY_PREFIX.items() if g["file"].startswith(p)), None)
                 if prefix and prefix != fam:
                     self.no(f"`{path}` is another family's helper file")
+        if changed & (set(SCORE_FIELDS) | {"priority"}):
+            self.check_scores(pid, pr)
         statement_changed = any(k == "lean" and g["file"] == "Statement" for k, _, g in items)
         if pm.get("status") in ("solved", "disproved"):
             if pr.get("status") != pm.get("status") or any(k == "lean" and g["file"] == "Proof" for k, _, g in items):
@@ -465,7 +468,22 @@ class Gate:
         if stmt is None or hashlib.sha256(stmt.encode("utf-8")).hexdigest() != pr.get("statement_sha256"):
             self.no(f"{pid}: statement_sha256 does not match Statement.lean")
 
+    def check_scores(self, pid: str, pr: dict) -> None:
+        """Scores are 0-3 and priority is exactly obscurity + small + speed - penalty
+        (docs/problem-selection.md), so nobody can push a problem to the front of everyone's queue."""
+        try:
+            s = [int(str(pr.get(k, "")).strip()) for k in SCORE_FIELDS]
+            prio = int(str(pr.get("priority", "")).strip())
+        except ValueError:
+            self.no(f"{pid}: {', '.join(SCORE_FIELDS)} and priority must be whole numbers")
+            return
+        if any(not 0 <= v <= 3 for v in s):
+            self.no(f"{pid}: each score must be 0-3 (docs/problem-selection.md)")
+        elif prio != s[0] + s[1] + s[2] - s[3]:
+            self.no(f"{pid}: priority must be obscurity + small + speed - penalty = {s[0] + s[1] + s[2] - s[3]}, not {prio}")
+
     def check_new_problem(self, pid: str, pr: dict) -> None:
+        self.check_scores(pid, pr)
         if pr.get("status") != "untried":
             self.no(f"{pid}: a new problem starts as `untried`")
         if pr.get("statement") not in ("missing", "draft", ""):
