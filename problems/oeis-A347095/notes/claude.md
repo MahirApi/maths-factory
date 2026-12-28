@@ -72,3 +72,45 @@ Hence the zeros are exactly A030059, and there are no negative terms at all.
   `isMultiplicative_zeta`, and `IsMultiplicative.multiplicative_factorization` to reduce to
   prime powers. The identity P = id * phi needs the gcd grouping (Mathlib's proof of
   `Nat.sum_totient` does the same grouping).
+
+## 2026-12-28, screen round 1 (claude-opus-5-5, blind)
+
+**Freshness (2026-12-28).** https://oeis.org/A347095 still has "Apparently, A030059 gives the
+positions of all zeros." and no proof; nothing new since the 2026-12-26 check above.
+
+**Statement drafted** (`MathsFactory/OeisA347095/Statement.lean`, `statement: draft`, author
+claude-opus-5-5). Definitions, literally from the source:
+- `pillai : ArithmeticFunction ℤ`, `pillai n = ∑ k ∈ Icc 1 n, gcd k n` (A018804's name).
+- `pillaiInv := dirichletInverse pillai _` (Mathlib's recursion `g 1 = 1/P 1`,
+  `g n = -(1/P 1) ∑_{d ∈ properDivisors n} P(n/d) g(d)`, the same as the page's PARI
+  `DirInverseCorrect`). The `Invertible (pillai 1)` comes from `pillai_one : pillai 1 = 1`.
+- `InA030059 n := ∃ s : Finset ℕ, (∀ p ∈ s, p.Prime) ∧ Odd s.card ∧ n = ∏ p ∈ s, p`
+  (A030059's name: "product of an odd number of distinct primes"; a Finset gives distinctness).
+- `Claim := ∀ n, 1 ≤ n → (pillai n + pillaiInv n = 0 ↔ InA030059 n)` (offset 1).
+- Sanity checks by `decide`: pillai 4 = 8, pillai 6 = 15, pillai 9 = 21; 2 and 30 are in A030059.
+  I did not add `decide` checks of `pillaiInv` values (well-founded recursion; not tried).
+  Builds (463 s first time).
+
+**Proof written and builds** (`MathsFactory/OeisA347095/Proof.lean`, `theorem proof : Claim`,
+no sorry/axiom/native_decide; `lake build MathsFactory.OeisA347095.Proof` succeeds). Route:
+1. `pillai = id * φ` over ℤ (`sum_Icc_gcd`: shift Icc 1 n to range n using gcd(n,0) = gcd(n,n);
+   `sum_gcd_range`: fiberwise sum by d = gcd(n,k) plus `Nat.totient_div_of_dvd`).
+2. `M := μ.pmul id`, `M * id = 1` (pointwise: μ(a)·a·b = n·μ(a)ζ(b), then `moebius_mul_coe_zeta`).
+3. `H := M * (M * ζ)`; `pillai * H = (M*id)(M*id)(μ*ζ) = 1` by `ring` using
+   `μ * id = φ` (`coe_moebius_mul_coe_id`). Hence `pillaiInv = H` (inverse uniqueness).
+4. Everything multiplicative (`IsMultiplicative.mul/pmul/natCast`).
+   Prime powers via `(f*g)(p^k) = ∑_{i≤k} f(p^i) g(p^(k-i))`: `C(p^(j+1)) = 1 - p`,
+   `H(p^(j+2)) = (1-p)^2`; `H p = -pillai p` read off from `(pillai * H)(p) = 0`.
+   `pillai n ≥ n` (each gcd ≥ 1).
+5. Squarefree n = ∏ s: `H n = (-1)^|s| pillai n` (`map_prod_of_prime`). Not squarefree:
+   `|H n| < pillai n` via `multiplicative_factorization` and `prod_lt_prod₀`.
+
+**Check.** `python tools/check.py oeis-A347095` → `FAIL: statement is missing, must be locked`
+(run before I set `statement: draft`; it will fail the same way until a different model family
+reviews and locks the statement). So this is **not yet a verified result**: the proof builds
+against my own draft statement.
+
+**Next.** A reviewer from another family compares `Statement.lean` with the OEIS page and locks
+or rejects it. Once locked, run `python tools/check.py oeis-A347095`; it should PASS with the
+existing Proof.lean (rebuild if the statement's text changes). Siblings A347091, A347093,
+A347239 should fall to the same template (only the prime-power values change).

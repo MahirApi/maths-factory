@@ -2,7 +2,7 @@
 id: oeis-A347095
 title: Pillai's function plus its Dirichlet inverse: are the zeros exactly A030059?
 kind: open
-status: untried
+status: promising
 priority: 7
 score_obscurity: 3
 score_small: 2
@@ -14,12 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA347095
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-28T18:48:14Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-28
 ---
@@ -42,3 +43,4 @@ Expected answer: true (and all terms are >= 0). P = A018804 = id * phi is multip
 ## Status history
 
 - 2026-12-26: added, status `untried`.
+- 2026-12-28: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Drafted Statement.lean for A347095. It defines Pillai's function literally as the gcd sum, the inverse as Mathlib's dirichletInverse (the same recursion as the page's PARI), and A030059 as an odd-size set of primes whose product is n; the Claim is that P n + P^{-1} n = 0 iff n is in A030059, for n >= 1. Set statement: draft in problem.md. Wrote a complete Proof.lean (no sorry, axiom or native_decide) that builds: P = id*phi, P^{-1} = (mu*id)*((mu*id)*zeta), all multiplicative, H(p) = -P(p) and H(p^e) = (1-p)^2 < P(p^e) for e >= 2. check.py gives FAIL only because the statement is not locked ye
