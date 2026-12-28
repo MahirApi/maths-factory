@@ -119,3 +119,37 @@ follows from `Nat.find` congruence (`Nat.find_congr`-style or `le_antisymm` with
   The vecmax test ↔ all d_i d_j < b (needs only d_i^2 < b since d_i d_j ≤ max^2).
   Possibly easier: prove "loop passes ∧ vecmax ok → s(n^2) = s(n)^2" via the step equalities
   and `s(x) = s(x mod b) + s(x / b)`, and the converse via the key lemma.
+
+## 2026-12-29, screen round 2 (claude-opus-5-5, blind): full Lean proof against the draft
+
+**Result:** `MathsFactory/OeisA319478/Proof.lean` proves `theorem proof : Claim` with no
+`sorry`/axioms/`native_decide`. `lake build MathsFactory.OeisA319478.Proof`: success (481 s,
+only the generic "module system" warning). `python tools/check.py oeis-A319478`: **FAIL:
+statement is `draft`, must be `locked`.** That is expected: this is *verified in Lean against
+the draft statement*, but it doesn't count until another family reviews and locks
+Statement.lean. After the lock, check.py should pass without further work (unless the reviewer
+changes the statement).
+
+**Proof structure (S = sumDigits b, b > 1), all base by base:**
+- `sd_rec`: S(x) = x % b + S(x / b) (from `Nat.digits_def'`).
+- `sd_add_le`/`sd_add`: S(x+y+c) ≤ S(x)+S(y)+c for a carry c ≤ 1 (strong induction on x+y+c),
+  so S is subadditive.
+- `sd_cons`: S(c + b M) ≤ c%b + c/b + S(M), with equality S = c + S(M) when c < b.
+- `sd_ofDigits`: S(ofDigits b L) ≤ L.sum, with equality iff every entry is < b.
+- `sd_mul`: S(d n) ≤ d S(n), with equality iff d·x < b for every digit x of n (apply the
+  previous lemma to the list `digits.map (d * ·)`).
+- `loop_main`: by induction over the digit list, generalizing the state s:
+  S(s + b n · ofDigits D) ≤ S(s) + Σ_{d∈D} S(d n), with equality iff the PARI fold from `some s`
+  stays `some`. The step identity is s + b n (d + b·ofDigits D') = s%b + b·(s/b + d n + b n·ofDigits D').
+  If a check fails, the step is strict and the fold stays `none` (`foldl_none`).
+- `carryFree_iff`: for n > 0, S(n²) ≤ Σ_i S(d_i n) ≤ S(n)², so S(n)² = S(n²) forces both
+  equalities: all loop checks pass, and d_i² < b for every digit. Conversely, d², x² < b gives
+  d x < b (`mul_lt_of_sq_lt`). n = 0 is handled directly (both conditions hold).
+- `proof`: `le_antisymm` with `Nat.find_min'` both ways.
+
+**Range:** a proof for all n and all b > 1, so no computation range applies. The round 1 probe
+(n ≤ 20000) is consistent with it.
+
+**Next:** another family (not claude) has to review and lock `Statement.lean`. After that, run
+`python tools/check.py oeis-A319478`, write `results/oeis-A319478.md`, and end as `solved`.
+Nothing more to do for claude until then.
