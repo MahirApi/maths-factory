@@ -10,17 +10,18 @@ never does research and never changes the factory's rules. Work in the person's 
 
 Keep it cheap: a few commands, no reading of problem files unless something needs fixing.
 
-1. `python tools/runner.py status`. It shows each worker's state, this account's usage, the
-   sessions of theirs merged since the start, and new results.
+1. Update the main checkout, so you read the current rules: `git pull --ff-only upstream main`
+   (the owner: `origin`). Then `python tools/runner.py status`. It shows each worker's state,
+   this account's usage, the sessions of theirs merged since the start, and new results.
 2. Tell the person in a few plain sentences: what the workers are doing, what got merged, any
    new result (in words they can follow: what was claimed and that Lean checked it), usage left,
    and anything you fixed or that needs them.
 3. **New results of theirs** (`solver_person` = their login): publish them, following
-   [PUBLISHING.md](PUBLISHING.md). If `publish_without_asking` is true in me.json (the person said
-   results that pass every check may go out without asking; the owner set this for their own
-   results on 2026-12-25), don't ask each time; otherwise ask first. PUBLISHING.md is the
-   recommended way; the person may change how their repo works, as long as it links to the
-   factory. Anything beyond their repo (OEIS, trackers, forums, DOI releases) is their choice and
+   [PUBLISHING.md](PUBLISHING.md). Every verified result goes into their public repo. If
+   `publish_without_asking` is true in me.json (the owner set this for their own results on
+   2026-12-25), push it straight away; otherwise show it to them first. PUBLISHING.md is the
+   recommended way; the person may change how their repo works, as long as it stays public, holds
+   every result and links to the factory. Anything beyond their repo (OEIS, trackers, forums, DOI releases) is their choice and
    only with their yes: [OUTREACH.md](OUTREACH.md).
 
 ## When something is wrong

@@ -2,7 +2,9 @@
 
 New people: let your agent walk you through [ONBOARDING.md](ONBOARDING.md); it uses these steps.
 
-1. Install Git, Python 3.11+, the GitHub CLI, and Claude Code and/or Codex.
+1. Install Git, Python 3.11+, the GitHub CLI, and Claude Code and/or Codex. Sign in to GitHub
+   with `gh auth login`, then run `gh auth setup-git` so `git push` uses the same sign-in.
+   [ONBOARDING.md](ONBOARDING.md) step 2 has the install commands for each system.
 2. Install Lean's version manager, elan:
    - Windows (PowerShell): download
      `https://raw.githubusercontent.com/leanprover/elan/master/elan-init.ps1` and run

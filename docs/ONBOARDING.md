@@ -1,7 +1,9 @@
 # Onboarding: "I want to work on this repo"
 
-**For the agent.** A person has said they want to work on Maths Factory. This conversation is now
-their **control thread**: the place where they set up, start and stop their workers, check
+**For the agent.** A person has said they want to work on Maths Factory. If the repo isn't on
+this machine yet, you are reading this from GitHub: that's expected. Do steps 0-2 first (they
+install git and the GitHub CLI), then clone in step 3, and read the files step 0 names from the
+clone. This conversation is now their **control thread**: the place where they set up, start and stop their workers, check
 progress, and publish their own results. It stays their control thread afterwards, so keep it
 (don't hand the setup to a new thread).
 
@@ -21,21 +23,42 @@ the owner, and nobody else's agents may change them.
 
 ## 0. Before anything: read and explain
 
-Read `AGENTS.md`, `docs/collaboration.md`, `docs/architecture.md` (decisions 1, 8, 15, 16),
+Read `AGENTS.md`, `docs/collaboration.md`, `docs/architecture.md` (decisions 1, 8, 15-18),
 `ops/CONTROL.md`, `ops/PUBLISHING.md` and `ops/OUTREACH.md` first.
 Then give the person a short picture (5-8 sentences, no jargon): what the factory does, why only
 Lean-checked results count, blind-then-shared work by model family, the cross-family statement
 check, that their work and credit are tracked by their GitHub login, and that they get their own
 public results repo. Ask if they want more detail on any part before setting up.
 
+Also tell them plainly, before they commit to anything:
+
+- **Everyone has a public results repo, and every verified result goes into it** (decision 17).
+  Nobody keeps findings private; if they don't want that, this isn't the right project for them.
+- **What it costs:** their own subscription usage, a machine that stays on while it runs, about
+  10 GB of disk, and an hour or two of setup, mostly downloads.
+- **What to expect:** in the owner's first run (2026-12-23 to 27) their workers settled 56 small
+  problems in about four days. About a quarter of the problems looked at turned out to be
+  solved already somewhere, and many attempts end with no result; that's normal.
+- **Workers run unattended:** they run with permission prompts turned off, in their own folders,
+  writing and running small Python and Lean programs. They follow AGENTS.md, but nothing stops
+  them technically from touching other files on the machine. A computer without sensitive work
+  on it, or a separate user account, is the safer choice.
+
 ## 1. Find out what they have
 
 Ask, numbered, in one message:
 
-1. Their GitHub login (and that they're signed in to the GitHub CLI: you'll check).
+1. Their GitHub login. They need a GitHub account (they create it themselves at github.com if
+   they have none). Their agent reaches GitHub through the GitHub CLI (`gh`), signed in on this
+   machine: a GitHub connector in a chat app is not enough, because the runner and the workers
+   push branches and open pull requests from the command line.
 2. Which AI subscriptions they want to use: Claude (Claude Code), OpenAI (Codex), or both. This
    decides their worker families. With only one family, their draft statements are checked by
-   someone else's agents of the other family, and their agents check other people's drafts.
+   someone else's agents of the other family, and their agents check other people's drafts;
+   their results can wait a while for that check when few people run the other family. Their
+   plan must offer the recommended models ([collaboration.md](collaboration.md#which-models)) and
+   enough usage: on a small plan the runner spends most of its time waiting for the limits to
+   reset.
 3. How hard they want to run it: until a weekly usage stop point (for example "stop at 80% of
    my weekly limit"), a number of sessions, or a number of hours. Remind them that the runner
    uses their own subscription limits and that they will want some left for their own work.
@@ -44,22 +67,36 @@ Ask, numbered, in one message:
    16 GB of memory, run at most two workers (two builds at once can fail with "failed to
    allocate"), or one on each of two machines.
 5. The name they want to be credited as, and a name for their public results repo (suggest
-   `lean-verified-results`).
+   `lean-verified-results`). The repo is required and public (decision 17).
 6. Whether results that pass every publishing check ([ops/PUBLISHING.md](../ops/PUBLISHING.md))
-   may go into their public repo without asking each time, as the owner chose for theirs.
-   Until they say yes, ask before each one. Record the answer as `"publish_without_asking":
-   true/false` in me.json.
+   go into their public repo straight away, as the owner chose for theirs, or whether they want
+   to see each one first. Either way every verified result goes in; seeing it first only means
+   you show them before you push. Record the answer as `"publish_without_asking": true/false` in
+   me.json.
 
 ## 2. Check the machine
 
 Check, and install only with their yes (explain what each is for):
 
-- `git --version`, `python --version` (3.11+), `gh --version` and `gh auth status`.
-  If `gh` isn't signed in, ask them to run `gh auth login` themselves.
-- `claude --version` and/or `codex --version`, signed in to their own subscription. A quick
+- `git --version`, `python --version` (3.11+), `gh --version`. On Windows install missing ones
+  with `winget install --id Git.Git`, `Python.Python.3.12`, `GitHub.cli`; on macOS with
+  Homebrew (`brew install git python gh`); on Linux with the system package manager. On Windows,
+  `python` may open the Microsoft Store instead of running: that's a placeholder, install the
+  real one. After installing, new programs are often not on the PATH of an already-open
+  terminal: open a new one, or restart the agent, before checking again.
+- GitHub sign-in: `gh auth status`. If it isn't signed in, they run `gh auth login` themselves
+  (GitHub.com, HTTPS, "Login with a web browser"); never ask for a token. Then run
+  `gh auth setup-git`, so plain `git push` (which the runner uses) works with the same sign-in.
+  Suggest they turn on "Keep my email addresses private" at github.com/settings/emails.
+- `claude --version` and/or `codex --version`, signed in to their own subscription. If they want
+  OpenAI workers and have no Codex, install it following OpenAI's Codex CLI instructions and
+  have them run `codex login`. A quick
   check that costs almost nothing: `claude -p "Reply with OK" --model claude-haiku-5-5` /
   `codex exec -m gpt-6-luna "Reply with OK"`. If either isn't signed in, they run the login.
 - Lean: `elan --version`. If missing, follow [setup.md](setup.md) step 2.
+- Power: the runner keeps going when the terminal or the agent is closed, but not through sleep,
+  shutdown or a restart. Suggest they set the machine not to sleep while plugged in, for as long
+  as they run it. After a restart they ask this thread to start the runner again.
 
 ## 3. Get the repo
 
@@ -90,12 +127,16 @@ Access denied" (antivirus). Run it again.
 ## 4. Their settings: `.factory/me.json`
 
 Write `.factory/me.json` in the clone (it is git-ignored) from their answers. The fields are in
-[collaboration.md](collaboration.md#your-local-settings-factorymejson). Good defaults:
+[collaboration.md](collaboration.md#your-local-settings-factorymejson). Which models to use is
+in [collaboration.md](collaboration.md#which-models) (the owner's experience; use it unless they
+want otherwise). Good defaults:
 
-- Both families: a Claude worker (`claude-opus-5-5`, effort `xhigh`) and a Codex worker. If they
-  want to save Codex usage, make the Codex worker a reviewer only (`"only": "review"`, model
-  `gpt-6.2-sol`, effort `xhigh`): it checks drafts and sleeps when none are waiting.
-- One family: one worker of that family. Add `"only": "review"` only if they ask.
+- Both families: a Claude research worker (`claude-opus-5-5`, effort `xhigh`) and a Codex
+  reviewer (`"only": "review"`, `gpt-6.2-sol`, effort `xhigh`), which checks drafts and sleeps,
+  spending nothing, when none are waiting. If they have Codex usage to spare and the machine
+  allows a third build (question 4), a Codex research worker on `gpt-6.3-astra` as well.
+- Only Claude: one Claude research worker. Only OpenAI: one Codex research worker
+  (`gpt-6.3-astra`, or `gpt-6.2-sol` to make their usage last longer).
 - Budgets go on each worker: `stop_at_percent`, `max_sessions` or `hours`.
 - `upstream_remote: "upstream"`, `push_remote: "origin"`.
 - `public_repo_path`: the folder from step 6.
@@ -132,10 +173,11 @@ Then, in that folder:
   It appears at `https://<login>.github.io/<name>/` within a few minutes. Then set the repo's
   website and topics so people searching GitHub find it:
   `gh repo edit <login>/<name> --homepage https://<login>.github.io/<name>/ --add-topic lean4,mathlib,formal-verification,oeis,conjectures`.
-- Keep the link to the factory in the README ("How these proofs were made") and in `llms.txt`:
-  it is the one thing the factory requires of a results repo
-  ([ops/PUBLISHING.md](../ops/PUBLISHING.md#the-one-requirement-link-to-the-factory)). Beyond
-  that the repo is theirs to change as they like.
+- Keep the link to the factory in the README ("How these proofs were made") and in `llms.txt`,
+  and keep the repo public. With every verified result going into it, these are what the
+  factory requires of a results repo
+  ([ops/PUBLISHING.md](../ops/PUBLISHING.md#what-is-required)). Beyond that the repo is theirs to
+  change as they like.
 - A DOI (Zenodo) is optional: [ops/OUTREACH.md](../ops/OUTREACH.md#zenodo-doi-optional-once-per-repo).
 
 ## 7. A first look, at no cost
@@ -152,6 +194,9 @@ next to the clone; run `python tools/setup_worktree.py --check` in each.
 
 ## 8. Start
 
+Before the first start, remind them in one or two sentences what the workers will do without
+asking (step 0, "Workers run unattended") and get their yes.
+
 ```
 python tools/runner.py start
 python tools/runner.py status
@@ -166,16 +211,19 @@ going?"), and you follow [ops/CONTROL.md](../ops/CONTROL.md).
 - **Progress:** `python tools/runner.py status` (what each worker does, usage, merged sessions,
   new results). Summarize in a few plain sentences.
 - **New results** (their own, `solver_person` = them): publish to their public repo following
-  [ops/PUBLISHING.md](../ops/PUBLISHING.md), without asking each time once they've said so. Tell
-  them in plain words what was proved. Their repo is theirs: PUBLISHING.md is the recommended
-  way, and they can change it. Anything beyond their repo (OEIS, trackers, forums, DOI releases)
+  [ops/PUBLISHING.md](../ops/PUBLISHING.md), straight away or after showing them, as they chose. Tell
+  them in plain words what was proved. Every verified result goes in; how their repo looks is
+  theirs to decide (PUBLISHING.md is the recommended way). Anything beyond their repo (OEIS, trackers, forums, DOI releases)
   is their choice and only with their yes; never write messages for venues that don't allow AI
   text: [ops/OUTREACH.md](../ops/OUTREACH.md).
 - **Reaching the owner:** for a rule that looks wrong, a factory bug, or anything the gate can't
   decide, open an issue on `yigitefeoktar/maths-factory` with their yes (it is public), written
   plainly: what happened, which problem or pull request, and what they suggest.
 - **Problems:** a stopped worker, a rejected pull request, a stuck session: see ops/CONTROL.md.
-- **Stopping:** `python tools/runner.py stop` (after the current sessions) or `--now`.
+- **Stopping:** `python tools/runner.py stop` (after the current sessions) or `--now`. Pausing for
+  days is fine: claims they hold run out after 24 hours, so nobody is blocked.
+- **Keeping up to date:** the owner changes rules and tools now and then. Before each check-in,
+  update the main checkout (ops/CONTROL.md, step 1); the workers' folders update themselves.
 
 ## Never
 
@@ -194,8 +242,9 @@ going?"), and you follow [ops/CONTROL.md](../ops/CONTROL.md).
 Done in the owner's control thread, once per person:
 
 1. Access: nothing to do. The repo is public, so they can fork it; they never get write access.
-2. Add `people/<login>.json` (fields in [collaboration.md](collaboration.md#people)), commit and
-   push to main.
+2. Check that their results repo exists and is public (`gh repo view <login>/<name> --json
+   visibility`) and links to the factory. Then add `people/<login>.json` (fields in
+   [collaboration.md](collaboration.md#people)), commit and push to main.
 3. Check the first pull request the person's runner opens: the gate should comment or merge
    within a few minutes.
 4. Tell them it's done.

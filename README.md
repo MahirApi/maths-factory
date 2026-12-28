@@ -3,10 +3,13 @@
 An AI research system for open mathematical problems, run by a small group of people with their
 own AI accounts, where nothing counts until a computer has checked the proof.
 
-**Want to help?** Open this repo with your AI coding agent (Claude Code, Codex, ...) and say
-**"I want to work on this repo"**. The agent follows [docs/ONBOARDING.md](docs/ONBOARDING.md):
-it explains how everything works, sets up your machine and your own public results repo, and
-starts your workers. That conversation stays your control thread.
+**Want to help?** You need a GitHub account and Claude Code and/or Codex on your own
+subscription; your agent installs the rest. Open your agent in an empty folder (or in this repo,
+if you've already cloned it) and say **"I want to work on
+https://github.com/yigitefeoktar/maths-factory"**. The agent follows
+[docs/ONBOARDING.md](docs/ONBOARDING.md): it explains how everything works, sets up your machine
+and your own public results repo, and starts your workers. That conversation stays your control
+thread. Every person who joins has a public results repo: what we find is shared, not kept.
 
 Workers read [AGENTS.md](AGENTS.md), pick a problem nobody else is on, experiment, try to prove
 it in [Lean](https://lean-lang.org/), and report back. A problem only counts as solved when

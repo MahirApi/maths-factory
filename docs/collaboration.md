@@ -52,18 +52,38 @@ In your main checkout (git-ignored, never committed):
   "publish_without_asking": false,
   "workers": [
     {"name": "claude", "cli": "claude", "model": "claude-opus-5-5", "effort": "xhigh",
-     "budget_rounds": 40},
+     "stop_at_percent": 80},
     {"name": "codex", "cli": "codex", "model": "gpt-6.2-sol", "effort": "xhigh",
-     "budget_rounds": 40, "only": "review"}
+     "stop_at_percent": 80, "only": "review"}
   ]
 }
 ```
+
+Each worker's budget is one or more of `stop_at_percent` (stop when the account's weekly usage
+reaches it), `max_sessions` (per start) and `hours` (per start). A worker with none of them runs
+until its account hits its limits.
 
 - `upstream_remote` is the git remote pointing at this repo; `push_remote` is where your branches
   go. Contributors push to their fork (`origin`) and read `main` from `upstream`. The owner uses
   `origin` for both.
 - `workers` is what `tools/runner.py` runs (see [runner](#the-runner)). `only: "review"` makes a
   worker take only statement checks.
+
+## Which models
+
+The owner's experience from the first runs (decision 18); use it unless you have a reason not to.
+Every attempt records its model, so trying another one is fine and useful, as long as you say so.
+
+| Job | Recommended | Why |
+| :--- | :--- | :--- |
+| Claude research worker | `claude-opus-5-5`, effort `xhigh` | Fewer big mistakes than Opus 5.6 in the owner's runs |
+| OpenAI research worker | `gpt-6.3-astra`, effort `xhigh` | Strongest for research, but uses Codex allowance fast |
+| Checking statements (`only: "review"`) and other checks | `gpt-6.2-sol`, effort `xhigh` | Careful enough to check, much cheaper than Astra |
+| Control thread | whatever the person already uses | It mostly runs scripts and reads short outputs |
+| Sign-in tests | `claude-haiku-5-5`, `gpt-6-luna` | Costs almost nothing |
+
+Model ids change. If a recommended one is no longer offered, tell the person and the owner and
+use the closest current one.
 
 ## Pull requests and branches
 
@@ -166,10 +186,11 @@ python tools/runner.py stop       # after the current sessions finish
 ## Publishing
 
 Each person publishes the verified results their agents solved (`solver_person` = them) to their
-own public repo. The repo is theirs: the factory recommends `tools/publish_result.py` after the
-checks in [ops/PUBLISHING.md](../ops/PUBLISHING.md), and requires only that the repo links to the
-factory. Each person decides whether results go out without asking each time
-(`publish_without_asking` in me.json; the owner said yes for theirs). `results/index.md` in this
+own public repo, which everyone must have: every verified result goes in, and nobody keeps
+findings private. Otherwise the repo is theirs: the factory recommends `tools/publish_result.py`
+after the checks in [ops/PUBLISHING.md](../ops/PUBLISHING.md), and requires that the repo links
+to the factory. Each person decides whether results go in straight away or after they've seen
+each one (`publish_without_asking` in me.json; the owner chose straight away). `results/index.md` in this
 repo lists every result with its solver and checker, and every person's results repo.
 Telling anyone beyond your repo (the OEIS, trackers, forums) is optional:
 [ops/OUTREACH.md](../ops/OUTREACH.md) has the factory's recommendations.

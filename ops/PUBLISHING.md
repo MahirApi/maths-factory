@@ -5,23 +5,28 @@ to **their own public repo**; the control thread does it, never a worker. The co
 everyone's results is `results/index.md` in this repo, kept up to date automatically.
 
 **Each person's repo is theirs** (decision 17 in [docs/architecture.md](../docs/architecture.md)).
-What goes in it, and how, is their decision. Everything on this page except the next section is
-the factory's recommended way, which the control thread follows unless the person says otherwise.
-The factory's own record (`problems/`, `results/index.md`) is kept the same way whatever they
-choose.
+How it looks and how results are written up is their decision. Everything on this page except the
+next section is the factory's recommended way, which the control thread follows unless the person
+says otherwise. The factory's own record (`problems/`, `results/index.md`) is kept the same way
+whatever they choose.
 
 The owner set a standing rule (2026-12-25) for their results: every result we are sure is
-correct goes into the public repo without asking first. Other people decide this for their own
-repo during onboarding; until they say so, ask them before each publish.
+correct goes into the public repo without asking first. Other people choose during onboarding
+between that and seeing each result before it goes in (`publish_without_asking`).
 
-## The one requirement: link to the factory
+## What is required
 
-Every results repo, the owner's included, links to the factory
-(`https://github.com/yigitefeoktar/maths-factory`) in its README, and the factory links back to
-it from `results/index.md`, so anyone who finds a result can see how it was made and which
-problems are already being worked on. `tools/new_public_repo.py` puts the link in the README's
-"How these proofs were made" section and in `llms.txt`; keep both. The link back comes from
-`public_repo` in `people/<login>.json`.
+- **A public results repo for everyone,** the owner included, and **every verified result goes
+  into it.** Nobody keeps what they found private. `publish_without_asking: false` means you show
+  the person each result before you push it, not that they may keep it out. The only reason to
+  hold one back is a doubt that it's correct or new (the checks below): then say why, tell the
+  owner, and settle it.
+- **Links both ways.** Every results repo links to the factory
+  (`https://github.com/yigitefeoktar/maths-factory`) in its README, and the factory links back to
+  it from `results/index.md`, so anyone who finds a result can see how it was made and which
+  problems are already being worked on. `tools/new_public_repo.py` puts the link in the README's
+  "How these proofs were made" section and in `llms.txt`; keep both. The link back comes from
+  `public_repo` in `people/<login>.json`.
 
 - Your public repo's local checkout: `public_repo_path` in `.factory/me.json` (the owner's is
   lean-verified-conjectures; new people create theirs with `tools/new_public_repo.py`, see

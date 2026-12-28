@@ -172,17 +172,28 @@ Without it every gate run ends in `startup_failure`.
 *Why:* helpers need read access, which a free private personal repo can't give; the old history
 carried the owner's personal email.
 
-### 17. Publishing is each person's choice; results repos link to the factory (2026-12-28)
+### 17. Public results for everyone; the rest of publishing is each person's choice (2026-12-28)
 
-Each person's results repo is theirs. What they publish there, and whether they tell anyone
-beyond it (the OEIS, Zenodo, Epoch's tracker, the Lean Zulip, formal-conjectures), is their
-decision: `ops/PUBLISHING.md` and `ops/OUTREACH.md` are recommendations, not rules. Two things are
-fixed. Every results repo, the owner's included, links to the factory, and the factory's
-`results/index.md` links to every results repo. And agents never write messages for a venue
-that doesn't allow AI-written text (the OEIS comment boxes, the Lean Zulip), or post anything in
-a person's name without their yes.
-*Why:* the owner wants to recommend, not control, what people do with their own repos; the links
-let anyone who finds a result see how it was made and avoid repeating work.
+Everyone who works here, the owner included, has a public results repo, and every verified
+result of theirs goes into it: nobody keeps findings private. Each results repo links to the
+factory, and the factory's `results/index.md` links to every results repo. Beyond that the repo
+is theirs: how results are written up, and whether they tell anyone beyond it (the OEIS, Zenodo,
+Epoch's tracker, the Lean Zulip, formal-conjectures), is their decision; `ops/PUBLISHING.md` and
+`ops/OUTREACH.md` are recommendations. Agents never write messages for a venue that doesn't
+allow AI-written text (the OEIS comment boxes, the Lean Zulip), and never post anything in a
+person's name without their yes.
+*Why:* the owner doesn't want people hiding what they've found, but wants to recommend, not
+control, what people do with their own repos; the links let anyone who finds a result see how it
+was made and avoid repeating work.
+
+### 18. Recommended models (2026-12-28)
+
+From the owner's runs: Claude workers use Claude Opus 5.5 at xhigh, not Opus 5.6, which made more
+big mistakes; GPT-6.3 Astra is the strongest OpenAI model for research but uses Codex allowance
+fast; GPT-6.2 Sol at xhigh is the default for checking (statement reviews, re-checks). Details:
+`docs/collaboration.md`, *Which models*. Recommendations, not rules: the gate accepts any model,
+and every attempt records which model made it, so new models can be compared.
+*Why:* contributors otherwise pick the newest or the most expensive model.
 
 ### 5. Budgets in rounds, not tokens (2026-12-23)
 

@@ -1,10 +1,9 @@
 # Telling people about results
 
-For control threads. Each person's results repo is theirs: what they publish there and where
-else they tell people is their decision (decision 17 in
-[docs/architecture.md](../docs/architecture.md)). This page is the factory's **recommendations**,
-from what worked for the owner. Offer them; don't press them. The one requirement is that every
-results repo links to the factory ([PUBLISHING.md](PUBLISHING.md#the-one-requirement-link-to-the-factory)).
+For control threads. Every verified result goes into the person's public results repo
+([PUBLISHING.md](PUBLISHING.md#what-is-required)); where else they tell people is their decision
+(decision 17 in [docs/architecture.md](../docs/architecture.md)). This page is the factory's
+**recommendations**, from what worked for the owner. Offer them; don't press them.
 
 For most results the person's own repo is the only step needed: its `results.json`, website and
 `llms.txt` are how people and automated tools find out a problem is settled.
