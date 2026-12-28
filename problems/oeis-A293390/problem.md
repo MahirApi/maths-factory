@@ -2,7 +2,7 @@
 id: oeis-A293390
 title: Binary exponents distinct mod m: is a(n) = popcount(n) exactly on A100290?
 kind: open
-status: promising
+status: solved
 priority: 6
 score_obscurity: 2
 score_small: 2
@@ -20,9 +20,11 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-28T21:44:43Z
-verified_at:
+solver: claude-opus-5-5
+solver_person: MahirApi
+claimed_by:
+claimed_at:
+verified_at: 2026-12-28T22:14:41Z
 updated: 2026-12-29
 ---
 # Binary exponents distinct mod m: is a(n) = popcount(n) exactly on A100290?
@@ -46,3 +48,4 @@ Expected answer: true. Let n > 0 have w ones, with exponent set E. a(n) = w iff 
 - 2026-12-26: added, status `untried`.
 - 2026-12-28: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Drafted Statement.lean for A293390 (a(n)=popcount(n) iff n=0 or (2^popcount(n)-1)|n), with data checks by decide, and wrote a complete Proof.lean (merge argument on multisets of residues) that builds with no sorry/axiom/native_decide. check.py cannot pass yet because the statement is only a draft (it printed FAIL: statement missing, run before the draft was marked). Needs review and lock by another family.
 - 2026-12-28: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Reviewed the definitions and both directions against OEIS. Lean built the statement and its examples, and the draft was locked.
+- 2026-12-29: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
