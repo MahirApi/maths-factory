@@ -2,7 +2,7 @@
 id: oeis-A347091
 title: Sum of A332844 and its Dirichlet inverse: are the zeros exactly A030059?
 kind: open
-status: untried
+status: promising
 priority: 6
 score_obscurity: 2
 score_small: 2
@@ -14,12 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA347091
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-28T22:18:42Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -42,3 +43,4 @@ Expected answer: true. f = A332844 = 1 * id * 1_squares is multiplicative with B
 ## Status history
 
 - 2026-12-26: added, status `untried`.
+- 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `promising`. Complete Lean proof of Claim (zeros of A347091 are exactly A030059) in ClaudeAux.lean + Proof.lean; lake build MathsFactory.OeisA347091.Proof succeeds with no sorry/axiom/native_decide, but tools/check.py FAILs only because Statement.lean is still draft (needs another family's review/lock).
