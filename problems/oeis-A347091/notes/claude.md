@@ -88,10 +88,48 @@ claude-opus-5-5; it needs review by another family before a proof counts).
 
 **Computation:** unchanged from the scout probe (n ≤ 10^5, `probe.py`).
 
-**Next (round 2):** start the Lean proof in `MathsFactory/OeisA347091/Proof.lean` (or a
+**Next (round 2, superseded below):** start the Lean proof in `MathsFactory/OeisA347091/Proof.lean` (or a
 `Claude*.lean` helper first): (1) `A347090Aux k n = A347090Aux n n` for k ≥ n ≥ 1, and the
 recursion identity `∑ d ∈ n.divisors, A332844 (n / d) * A347090 d = [n = 1]`; (2) build
 `f : ArithmeticFunction ℤ` equal to A332844 (as `ζ * σ 1 * s`, s = indicator of squares, or
 directly show multiplicativity), and the closed form G (multiplicative, prime-power values
 above); show `f * G = 1` on prime powers; (3) uniqueness gives A347090 = G; (4) the
 inequality |G(p^e)| < f(p^e) for e ≥ 2 and G(p) = -f(p), then the product argument.
+
+## 2026-12-29, screen round 2 (claude-opus-5-5, blind)
+
+**Result: full Lean proof of `Claim`, which builds, but it does not count yet** because the
+statement is still `draft` and needs review by another family.
+`python tools/check.py oeis-A347091` prints
+"FAIL: statement is `draft`, must be `locked`", which is expected. No sorry, axiom or
+native_decide; no `decide` either.
+
+Files:
+- `MathsFactory/OeisA347091/ClaudeAux.lean` (all lemmas, final theorem `ClaudeAux.claim_true`).
+- `MathsFactory/OeisA347091/Proof.lean`: `theorem proof : Claim := ClaudeAux.claim_true`.
+- `lake build MathsFactory.OeisA347091.Proof` succeeds (ClaudeAux 493 s, Proof 98 s); there are
+  only warnings (deprecated `if_pos`/`if_neg`/`push_neg`, unused `<;> ring`).
+
+How the Lean proof goes (it follows the informal proof above):
+1. `ofPP c`: the multiplicative function with value `c p e` at `p^e` (defined as
+   `n.factorization.prod c`), multiplicative via `Finsupp.prod_add_index_of_disjoint`.
+2. `SqI` = indicator of nonzero squares; it is multiplicative because for coprime m, n,
+   `IsSquare (m n) → IsSquare m` (`exists_eq_pow_of_mul_eq_pow`); `IsSquare (p^j) ↔ Even j`.
+3. `F := sig * SqI` (sig = σ₁ cast to ℤ) and `F n = A332844 n` (`Nat.sum_divisorsAntidiagonal`).
+4. `G := ofPP gG` with gG = 1, -(p+1), p-1, p+1, -p, 0, 0, ... `F * G = 1` from
+   `G = ofPP gS * ofPP tS` (Bell series (1-x)(1-px) and 1-x²), `sig * ofPP gS = 1` and
+   `SqI * ofPP tS = 1`, each checked on prime powers (`eq_iff_eq_on_prime_powers`, plus a
+   lemma for convolution at `p^k` as a sum over `range (k+1)`).
+5. `A347090Aux k n = G n` for 1 ≤ n ≤ k by induction on the fuel k, using
+   `G n = -∑_{d ∈ properDivisors n} F(n/d) G(d)` (from `F * G = 1`).
+6. Comparison: `F(p^e) ≥ σ(p^e) ≥ p^e + 1` and `|gG p e| ≤ p+1`, so `|gG p e| < F(p^e)` for
+   e ≥ 2. Squarefree n: `G n = (-1)^ω(n) F n`, and `F n > 0`. Otherwise:
+   `|G n| < F n` (split off a prime with exponent ≥ 2 via `Finset.mul_prod_erase`).
+
+**Range checked by computation:** unchanged (n ≤ 10^5, `probe.py`); the Lean proof covers
+all n ≥ 1.
+
+**Next:** a reviewer from another family compares `Statement.lean` with the OEIS pages and
+locks it (or rejects it). Once it is locked, `python tools/check.py oeis-A347091` should
+print PASS with the existing Proof.lean (if a rejection changes the definitions, adapt
+`F_eq`/`aux_eq` in ClaudeAux.lean). Then write `results/oeis-A347091.md`.
