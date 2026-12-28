@@ -18,10 +18,10 @@ statement: missing
 statement_sha256:
 statement_author:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude
+claimed_at: 2026-12-28T18:48:14Z
 verified_at:
-updated: 2026-12-27
+updated: 2026-12-28
 ---
 # Pillai's function plus its Dirichlet inverse: are the zeros exactly A030059?
 
