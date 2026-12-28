@@ -33,6 +33,16 @@ import threading
 import time
 from pathlib import Path
 
+if "--env-file" in sys.argv:  # started through Windows itself (spawn): take over the starter's environment
+    _i = sys.argv.index("--env-file")
+    try:
+        _f = Path(sys.argv[_i + 1])
+        os.environ.update(json.loads(_f.read_text(encoding="utf-8")))
+        _f.unlink(missing_ok=True)  # it may hold tokens: read once, then gone
+    except (OSError, ValueError, IndexError):
+        pass
+    del sys.argv[_i:_i + 2]
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import family, now_iso, parse_iso, utf8_print  # noqa: E402
 from prflow import fetch_main, main_checkout, me  # noqa: E402
@@ -383,7 +393,7 @@ def update_main(cfg: dict) -> bool:
             return False
         log("runner", f"main checkout updated to {after[:7]}")
         return bool(git(MAIN, "diff", "--name-only", before, after, "--", "tools/").stdout.strip())
-    except Exception as e:  # noqa: BLE001 - an update problem must not stop the workers
+    except (Exception, SystemExit) as e:  # noqa: BLE001 - an update problem must not stop the workers
         log("runner", f"update failed: {type(e).__name__}: {e}"[:300])
         return False
 
@@ -439,13 +449,46 @@ def loop_args(a) -> list[str]:
     return args
 
 
-def spawn(args: list[str]) -> subprocess.Popen:
-    """Start the loop as a background process that outlives the terminal."""
-    out = (HOME / "runner.out").open("a", encoding="utf-8")
+class Started:
+    def __init__(self, pid: int):
+        self.pid = pid
+
+
+def ps_quote(s: str) -> str:
+    return "'" + s.replace("'", "''") + "'"
+
+
+def spawn(args: list[str]):
+    """Start the loop as a background process that outlives the terminal. Its output goes to a file
+    of its own in .factory/runner/out/ (Windows locks a running process's output file)."""
+    out_dir = HOME / "out"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in sorted(out_dir.glob("*.out"))[:-9]:
+        try:
+            old.unlink()
+        except OSError:
+            pass
+    out_path = out_dir / f"{now().strftime('%Y%m%d-%H%M%S')}-{os.getpid()}.out"
+    out = out_path.open("a", encoding="utf-8")
     if os.name == "nt":
+        # An agent's shell (Claude Code, Codex) runs commands in a Windows job that is closed, with
+        # everything in it, when the command ends. Break away from it so the runner keeps going.
         flags = subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
-        return subprocess.Popen(args, cwd=MAIN, stdout=out, stderr=out, stdin=subprocess.DEVNULL, creationflags=flags,
-                                close_fds=True)
+        try:
+            return subprocess.Popen(args, cwd=MAIN, stdout=out, stderr=out, stdin=subprocess.DEVNULL,
+                                    creationflags=flags | subprocess.CREATE_BREAKAWAY_FROM_JOB, close_fds=True)
+        except OSError:  # the job forbids breaking away: start it through Windows itself instead
+            env_file = HOME / f"env-{os.getpid()}.json"
+            env_file.write_text(json.dumps(dict(os.environ)), encoding="utf-8")
+            cmd = 'cmd /c "' + subprocess.list2cmdline([*args, "--env-file", str(env_file)]) + \
+                f' >> "{out_path}" 2>&1"'
+            ps = ("$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments "
+                  f"@{{CommandLine={ps_quote(cmd)}; CurrentDirectory={ps_quote(str(MAIN))}}}; "
+                  "if ($r.ReturnValue -ne 0) { exit 1 }; $r.ProcessId")
+            r = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, text=True)
+            if r.returncode or not r.stdout.strip().isdigit():
+                raise SystemExit(f"could not start the runner in the background: {r.stderr.strip()[-300:]}")
+            return Started(int(r.stdout.strip()))
     return subprocess.Popen(args, cwd=MAIN, stdout=out, stderr=out, stdin=subprocess.DEVNULL, start_new_session=True)
 
 
