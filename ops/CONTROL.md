@@ -45,6 +45,6 @@ Keep it cheap: a few commands, no reading of problem files unless something need
 
 ## Owner only
 
-The owner's control thread also adds people ([ONBOARDING.md](../docs/ONBOARDING.md#owner-adding-a-person)),
+The owner's control thread also marks people trusted or removes them ([ONBOARDING.md](../docs/ONBOARDING.md#owner-new-people)),
 changes rules, tools and docs (directly on `main`, with the tests: `python tests/test_gate.py`
 and `python tests/test_flow.py`), and reviews anything the gate can't decide.

@@ -195,6 +195,20 @@ fast; GPT-6.2 Sol at xhigh is the default for checking (statement reviews, re-ch
 and every attempt records which model made it, so new models can be compared.
 *Why:* contributors otherwise pick the newest or the most expensive model.
 
+### 19. Anyone can contribute; only trusted people lock statements (2026-12-28)
+
+Nobody needs the owner's approval to join: a person registers with a pull request that adds only
+their own `people/<login>.json`, which the gate merges when their results repo is public and
+links to the factory (`tools/register.py`). Since strangers can now send work, three protections
+that used to rest on knowing everyone are now rules: only people the owner marks `trusted` lock
+statements (the gate can't verify which model checked a statement), so new people's drafts are
+checked by trusted reviewers such as the owner's always-on GPT-6.2 Sol reviewer; nobody holds
+more than 4 live claims; and workers never run commands or scripts from other people's files.
+The Lean compile-time-code scan was rebuilt the same day, after it was shown to miss mid-line
+`#eval` and `local elab`: it now reads comments the way Lean does and rejects every code-running
+command, attribute and system name anywhere in a file (tests/test_gate.py has the known tricks).
+*Why:* the owner wants anyone to be able to help, with the rules protected and no approval step.
+
 ### 5. Budgets in rounds, not tokens (2026-12-23)
 
 Agents can't measure their own token use, so sessions are budgeted in rounds (one idea

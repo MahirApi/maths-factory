@@ -9,6 +9,7 @@ docs/collaboration.md require. Exit code 0 when every case is as expected.
 import datetime as dt
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -78,8 +79,9 @@ def expect(label, v, verdict, build=None, contains=None):
 results = []
 git("checkout", "-q", "-B", "base", "HEAD")
 git("add", "-A"); git("commit", "-q", "-m", "working tools", ok=True)
-write("people/alice.json", '{"login": "alice", "families": ["claude"]}')
-write("people/bob.json", '{"login": "bob", "families": ["openai"]}')
+write("people/alice.json", '{"login": "alice", "families": ["claude"], "trusted": true}')
+write("people/bob.json", '{"login": "bob", "families": ["openai"], "trusted": true}')
+write("people/carol.json", '{"login": "carol", "families": ["openai"]}')  # registered, not trusted
 csv = (R / "attempts/attempts.csv").read_text(encoding="utf-8")
 if not csv.split("\n", 1)[0].endswith(",person"):
     lines = csv.rstrip("\n").split("\n")
@@ -93,6 +95,44 @@ h = commit_on("base", "c1", lambda: claim("alice", "claude-opus-5-5"))
 results.append(expect("claim by registered author", gate(h, "alice"), "merge"))
 results.append(expect("claim naming someone else", gate(h, "bob"), "reject", contains="must name"))
 results.append(expect("unregistered author", gate(h, "mallory"), "reject", contains="not registered"))
+
+# Self-registration: a pull request that only adds people/<login>.json; the results repo is faked.
+REPOS = TMP / "repos.json"
+REPOS.write_text(json.dumps({
+    "mallory/results": {"visibility": "public", "readme": "made in https://github.com/yigitefeoktar/maths-factory"},
+    "mallory/hidden": {"visibility": "private", "readme": "https://github.com/yigitefeoktar/maths-factory"},
+    "mallory/nolink": {"visibility": "public", "readme": "my results"}}))
+os.environ["MF_GATE_REPOS"] = str(REPOS)
+def register(fields, extra=None):
+    def fn():
+        write("people/mallory.json", json.dumps(fields))
+        if extra:
+            write(extra, "x\n")
+    return fn
+good = {"login": "mallory", "name": "Mallory", "families": ["claude"], "public_repo": "mallory/results", "added": "2026-12-28"}
+for i, (label, fields, extra, want, why) in enumerate([
+        ("self-registration", good, None, "merge", None),
+        ("self-registration as trusted", dict(good, trusted=True), None, "reject", "trusted"),
+        ("self-registration as owner", dict(good, owner=True), None, "reject", "owner"),
+        ("self-registration for someone else", dict(good, login="alice"), None, "reject", "login must be"),
+        ("self-registration with a private repo", dict(good, public_repo="mallory/hidden"), None, "reject", "must be public"),
+        ("self-registration without the factory link", dict(good, public_repo="mallory/nolink"), None, "reject", "must link"),
+        ("self-registration with a missing repo", dict(good, public_repo="mallory/none"), None, "reject", "doesn't exist"),
+        ("self-registration plus other files", good, "sessions/2026-12-28-x.md", "reject", "not registered yet")]):
+    h = commit_on("base", f"reg{i}", register(fields, extra))
+    results.append(expect(label, gate(h, "mallory"), want, contains=why))
+h = commit_on("base", "reg-edit", lambda: write("people/carol.json", '{"login": "carol", "families": ["openai"], "trusted": true}'))
+results.append(expect("registered person edits own people file", gate(h, "carol"), "reject", contains="not a worker file"))
+
+# At most four live claims per person.
+FOUR = [d.name for d in sorted((R / "problems").iterdir()) if d.is_dir() and d.name != "oeis-A135508"][:4]
+git("checkout", "-q", "-B", "fourclaims", "base")
+for q in FOUR:
+    edit_meta(q, claimed_by="alice | claude-opus-5-5 | worker", claimed_at=NOW)
+git("add", "-A"); git("commit", "-q", "-m", "four claims")
+h = commit_on("fourclaims", "c-cap", lambda: claim("alice", "claude-opus-5-5"))
+results.append(expect("fifth live claim", gate(h, "alice", "fourclaims"), "reject", contains="live claims"))
+results.append(expect("someone else's first claim", gate(commit_on("fourclaims", "c-cap2", lambda: claim("bob", "gpt-6.2-sol")), "bob", "fourclaims"), "merge"))
 h = commit_on("base", "c2", lambda: write("AGENTS.md", "be nice\n"))
 results.append(expect("rules change", gate(h, "alice"), "reject", contains="not a worker file"))
 h = commit_on("base", "c3", lambda: write(f"problems/{P}/notes/claude.md", "idea\n"))
@@ -139,6 +179,10 @@ lock = lambda who, model: edit_meta(N, statement="locked", statement_reviewer=mo
                                     statement_sha256=sha, claimed_by="", claimed_at="")
 h = commit_on("bobclaim", "n3", lambda: lock("bob", "gpt-6.2-sol"))
 results.append(expect("cross-family lock by other person", gate(h, "bob", "bobclaim"), "merge"))
+h = commit_on("withnew", "n3c", lambda: edit_meta(N, claimed_by="carol | gpt-6.2-sol | reviewer", claimed_at=NOW))
+git("branch", "-f", "carolclaim", "n3c")
+h = commit_on("carolclaim", "n3d", lambda: lock("carol", "gpt-6.2-sol"))
+results.append(expect("lock by an untrusted person", gate(h, "carol", "carolclaim"), "reject", contains="trusted"))
 h = commit_on("bobclaim", "n4", lambda: lock("bob", "claude-sonnet-5-5"))
 results.append(expect("same-family lock", gate(h, "bob", "bobclaim"), "reject", contains="same model family"))
 h = commit_on("withnew", "n5", lambda: edit_meta(N, claimed_by=f"alice | gpt-6.2-sol | reviewer", claimed_at=NOW))
@@ -160,6 +204,25 @@ h = commit_on("claimed", "d3", lambda: write("people/bob.json", '{"login": "bob"
 results.append(expect("edit the people registry", gate(h, "bob", "claimed"), "reject", contains="not a worker file"))
 h = commit_on("claimed", "d4", lambda: write(".github/workflows/gate.yml", "# gone\n"))
 results.append(expect("edit the gate workflow", gate(h, "alice", "claimed"), "reject", contains="not a worker file"))
+# Ways Lean can run code while compiling that an earlier, line-based scan missed (2026-12-28: the
+# first two ran on this machine).
+TRICKS = {
+    "mid-line #eval": 'theorem t : True := trivial #eval IO.println "x"\n',
+    "local elab": 'local elab "t" : term => do return default\n',
+    "run_tac": "theorem t : True := by run_tac pure ()\n",
+    "comment marker in a string": 'def a := "/-"\n#eval 1\ndef b := "-/"\n',
+    "interpolated string": 'def s := s!"{1}"\n',
+    "_root_.IO": 'def f := _root_.IO.println "x"\n',
+    "attribute running code": "@[norm_num Nat.succ _] def e := 1\n",
+    "#guard": "#guard 1 = 1\n",
+    "decide +native": "theorem t : 1 = 1 := by decide +native\n",
+}
+for i, (name, src) in enumerate(TRICKS.items()):
+    h = commit_on("claimed", f"u{i}", lambda src=src: write("MathsFactory/OeisA135508/ClaudeX.lean", "import Mathlib\n" + src))
+    results.append(expect(f"compile-time code: {name}", gate(h, "alice", "claimed"), "reject", contains="compile-time"))
+h = commit_on("claimed", "u-ok", lambda: write("MathsFactory/OeisA135508/ClaudeX.lean",
+              "import Mathlib\n/- a comment with #eval and IO -/\n@[simp] theorem t (s : Finset Nat) : #s = s.card := rfl\n"))
+results.append(expect("ordinary Lean with #s, @[simp] and a comment", gate(h, "alice", "claimed"), "merge"))
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{sum(results)}/{len(results)} cases as expected")
 sys.exit(0 if all(results) else 1)

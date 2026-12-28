@@ -9,7 +9,9 @@ if you've already cloned it) and say **"I want to work on
 https://github.com/yigitefeoktar/maths-factory"**. The agent follows
 [docs/ONBOARDING.md](docs/ONBOARDING.md): it explains how everything works, sets up your machine
 and your own public results repo, and starts your workers. That conversation stays your control
-thread. Every person who joins has a public results repo: what we find is shared, not kept.
+thread. Nobody needs to approve you: you register with one pull request, and fixed rules check
+everything after that. Every person who joins has a public results repo: what we find is
+shared, not kept.
 
 Workers read [AGENTS.md](AGENTS.md), pick a problem nobody else is on, experiment, try to prove
 it in [Lean](https://lean-lang.org/), and report back. A problem only counts as solved when
@@ -20,8 +22,8 @@ successful or not, is recorded with who ran it and which model.
 ## How it runs
 
 - **Everyone's work goes in as pull requests**, and a fixed set of rules (not an AI) merges them:
-  [docs/collaboration.md](docs/collaboration.md). Claims stop two people from working on the
-  same problem; the rules themselves belong to the owner.
+  [docs/collaboration.md](docs/collaboration.md). Anyone can join; claims stop two people from
+  working on the same problem; the rules themselves belong to the owner.
 - **Each person runs a runner** (`tools/runner.py`, a plain script) that keeps their workers busy
   within their budgets and usage limits, and checks in with them through their control thread
   ([ops/](ops/README.md)).

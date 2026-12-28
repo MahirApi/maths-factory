@@ -90,6 +90,9 @@ def review_queue(fam: str, free_ps: list | None = None, login: str = "") -> list
     if not login:
         return drafts
     registry = people()
+    me = registry.get(login, {})
+    if not (me.get("owner") is True or me.get("trusted") is True):
+        return []  # only trusted people's agents lock statements (docs/collaboration.md)
 
     def mine_to_check(p) -> bool:
         author = p.get("statement_author_person")

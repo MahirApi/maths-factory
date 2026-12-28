@@ -42,11 +42,13 @@ HOME = MAIN / ".factory" / "runner"
 STATE = HOME / "state.json"
 STOP = HOME / "stop"
 PIDFILE = HOME / "pid"
+# Waits in seconds; tests/test_runner.py shortens them with MF_RUNNER_WAITS="idle,error,limit".
+_WAITS = [int(x) for x in os.environ.get("MF_RUNNER_WAITS", "").split(",") if x.strip()] or [20 * 60, 30 * 60, 30 * 60]
 SESSION_TIMEOUT = 8 * 3600  # hard cap for one session
-IDLE_WAIT = 20 * 60  # nothing to do (e.g. a reviewer with no drafts waiting): check again later
-ERROR_WAIT = 30 * 60
+IDLE_WAIT = _WAITS[0]  # nothing to do (e.g. a reviewer with no drafts waiting): check again later
+ERROR_WAIT = _WAITS[1]
 MAX_ERRORS = 3  # failed sessions in a row before a worker stops
-LIMIT_FALLBACK = 30 * 60  # usage limit hit but no reset time known
+LIMIT_FALLBACK = _WAITS[2]  # usage limit hit but no reset time known
 LIMIT_PATTERNS = re.compile(r"usage limit|rate limit|limit reached|hit your limit|limit will reset|quota|"
                             r"too many requests|\b429\b|out of (extra )?usage", re.I)
 FACTORY_LINE = re.compile(r"^FACTORY:\s*(continue|stop)\b[\s\-:]*(.*)$", re.M)
@@ -249,6 +251,12 @@ def run_session(cfg: dict, w: dict, dry: bool = False) -> dict:
 
 def reading(w: dict) -> dict | None:
     fam = family(w["model"])
+    fake = os.environ.get("MF_FAKE_USAGE")  # tests: a JSON file {family: reading}
+    if fake:
+        try:
+            return json.loads(Path(fake).read_text(encoding="utf-8")).get(fam)
+        except (OSError, ValueError):
+            return None
     return usage.codex_limits() if fam == "openai" else usage.claude_limits() if fam == "claude" else None
 
 

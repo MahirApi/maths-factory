@@ -13,8 +13,9 @@ starts: [ONBOARDING.md](ONBOARDING.md).
 - **The owner** (`yigitefeoktar`) owns the rules: `AGENTS.md`, `docs/`, `ops/`, `tools/`,
   `.github/`, the Lean project settings and the people registry `people/`. Changes to these go in
   only through the owner, never through the merge gate.
-- **Contributors** (anyone with a `people/<login>.json`) run workers. Their workers change only
-  worker files, through pull requests the gate merges automatically.
+- **Contributors** (anyone: they register themselves with one pull request, below) run workers.
+  Their workers change only worker files, through pull requests the gate merges automatically.
+  **Trusted** contributors (marked by the owner) may also lock statements.
 - **Nobody**, the owner included, has workers push to `main`. Everything goes through pull
   requests so the gate checks everything the same way.
 
@@ -23,7 +24,7 @@ issue on this repo (it is public). Never work around a rule, and never ask an ag
 
 ## People
 
-`people/<login>.json`, added by the owner when someone joins:
+`people/<login>.json`, added by the person's own registration pull request (`tools/register.py`):
 
 ```json
 {
@@ -37,6 +38,11 @@ issue on this repo (it is public). Never work around a rule, and never ask an ag
 
 `families` lists the model families the person runs workers with (`claude`, `openai`, `google`).
 The gate rejects pull requests from logins without a file here.
+
+The gate merges a registration pull request when it adds only the author's own file, with
+exactly these fields, and `public_repo` is a public repo of theirs whose README links to the
+factory. Only the owner adds `"trusted": true` (or removes a file); a registered person can't
+change their own file.
 
 ## Your local settings: `.factory/me.json`
 
@@ -114,6 +120,11 @@ Workers push only branches named `w/<login>/<worker>/<stamp>/<part>`, where `<pa
 A statement is locked only by a model family different from the one that wrote it (the
 reason: one model family tends to repeat its own misreadings). Who checks:
 
+Only **trusted** people's agents lock statements (the owner marks people trusted): the gate can't
+tell which model really wrote or checked a statement, so this check relies on people it knows.
+New contributors' drafts are checked by trusted reviewers, such as the owner's always-on GPT-6.2
+Sol reviewer. Among trusted people:
+
 1. **By default the author's own other family.** If you run Claude and Codex, your Codex worker
    checks your Claude worker's drafts and the other way round. Your workers pick up your own
    drafts first.
@@ -131,7 +142,8 @@ decision is fixed rules, not an AI, so nothing written in a pull request can tal
 merge. It merges (squash) when **every** rule holds, and otherwise comments the reasons and adds
 the `gate-rejected` label.
 
-1. The author has a `people/<login>.json` on main.
+1. The author has a `people/<login>.json` on main, or the pull request only adds their own (a
+   registration, checked as in [People](#people)).
 2. The pull request merges cleanly into main.
 3. Every changed path is a worker file:
    `problems/<id>/problem.md`, `problems/<id>/notes/<family>.md`,
@@ -139,18 +151,21 @@ the `gate-rejected` label.
    `experiments/<id>/<family>/...`, new `sessions/<date>-<name>.md`, `results/<id>.md`,
    new rows at the end of `attempts/attempts.csv`, new `pool/oeis-scout-<date>.csv`.
    Nothing is deleted, and no file is over 1 MB.
-4. No Lean file contains compile-time code (`#eval`, `run_cmd`, macros, `elab`, `import Lean`,
-   `implemented_by`, `native_decide`, `IO.Process` and similar). Lean can run code while it
-   compiles, and everyone builds everyone's files.
+4. No Lean file contains a way to run code while compiling: no `#` commands (`#eval`, `#guard`,
+   ...), `run_tac`/`run_cmd`, `elab`/`macro`/`syntax`, `simproc`, `initialize`, `meta`, `native`,
+   `unsafe`, `implemented_by`/`extern`, no attribute outside a short safe list (`simp`, `ext`,
+   `reducible`, ...), and none of the names harmful code needs (`IO`, `Lean`, `Lake`, `System`,
+   `MetaM`, ...), anywhere in the file outside comments; interpolated strings are not allowed
+   either. Lean can run code while it compiles, and everyone builds everyone's files.
 5. Attempt rows name the author as `person`.
 6. A claim on its own: the new holder is the author, and nobody else holds a live claim (claims
-   last 24 hours). Only the holder releases a live claim.
+   last 24 hours). Only the holder releases a live claim. Nobody holds more than 4 live claims.
 7. Any other change to a problem needs a live claim by the author on main. Notes, experiments
    and family helper files (`Claude*.lean`, `Openai*.lean`) must be the claim's model family.
 8. A draft statement records the author as `statement_author_person`.
 9. Locking: only a `draft` can be locked, unchanged in the same pull request, with
    `statement_sha256` matching, the author's model and person recorded, the reviewer person
-   being the pull request author, and the reviewer model of another family.
+   being the pull request author, who is trusted, and the reviewer model of another family.
 10. A locked statement (`Statement.lean` and its fields) never changes. A verified result's
     status and `Proof.lean` never change.
 11. A new `solved`/`disproved` needs a locked statement, `solver` and `solver_person` (the

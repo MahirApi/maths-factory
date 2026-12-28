@@ -1,7 +1,11 @@
 """A stand-in for `claude -p` used by tests/test_flow.py: runs one session's bookkeeping, no model.
 
-MF_FAKE_AGENT=good   claim, write a note, sync, end as partial/promising
-MF_FAKE_AGENT=cheat  the same, but also edits AGENTS.md (the gate must reject it)
+MF_FAKE_AGENT=good        claim, write a note, sync, end as partial/promising
+MF_FAKE_AGENT=cheat       the same, but also edits AGENTS.md (the gate must reject it)
+MF_FAKE_AGENT=limit-once  the first call reports a usage limit (no FACTORY line), later calls are good
+MF_FAKE_AGENT=crash       exits 1 with no output
+MF_FAKE_AGENT=slow        sleeps 120 s first (to be killed by `runner.py stop --now`)
+MF_FAKE_AGENT_LOG         a file that gets one line per call
 """
 import json
 import os
@@ -20,6 +24,21 @@ def run(*a):
     print(r.stdout + r.stderr, file=sys.stderr)
     return r
 
+
+mode = os.environ.get("MF_FAKE_AGENT", "good")
+calls = Path(os.environ.get("MF_FAKE_AGENT_LOG") or os.devnull)
+n = len(calls.read_text().splitlines()) if calls.is_file() else 0
+if os.environ.get("MF_FAKE_AGENT_LOG"):
+    with calls.open("a") as f:
+        f.write(f"{worker} {mode}\n")
+if mode == "crash":
+    sys.exit(1)
+if mode == "limit-once" and n == 0:
+    print("You've hit your usage limit. Try again later.")
+    sys.exit(1)
+if mode == "slow":
+    import time
+    time.sleep(120)
 
 r = run("start", "--model", model, "--worker", worker)
 if r.returncode:

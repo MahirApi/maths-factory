@@ -29,7 +29,7 @@ from common import (  # noqa: E402
     ALLOWED_AXIOMS, ROOT, Problem, all_problems, has_bom, lake_exe, load_problem,
     read_text, run, sha256_normalized, utf8_print,
 )
-from gate import unsafe_lean  # noqa: E402
+from gate import lean_code, unsafe_lean  # noqa: E402
 
 FORBIDDEN = [
     (r"\bsorry\b", "sorry"),
@@ -55,8 +55,9 @@ def fail(msg: str) -> bool:
 
 
 def strip_comments(src: str) -> str:
-    src = re.sub(r"/-.*?-/", "", src, flags=re.S)
-    return re.sub(r"--[^\n]*", "", src)
+    # Same reading as the gate (nested comments, markers inside strings); unreadable files were
+    # already reported by unsafe_lean.
+    return lean_code(src) or src
 
 
 def check_files(p: Problem) -> bool:
