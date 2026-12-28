@@ -75,3 +75,47 @@ agree. (n = 0: both least bases are 2.)
   n^2 + 1 (or any b > n^2) gives s_b(n) = n, s_b(n^2) = n^2. Define them with `Nat.find` on
   `∃ b, 1 < b ∧ ...`.
 - `Claim := ∀ n, a n = leastDigitSumBase n`. Check a(0..78) against the data.
+
+## 2026-12-29, screen round 1 (claude-opus-5-5, blind): statement drafted
+
+**Freshness (re-checked).** https://oeis.org/A319478 still has the "Apparently" comment with no
+proof (internal format shows `%I #44 Dec 01 2018`). Web search ("A319478", carry-free squaring
+digit sum) found only OEIS pages. Related: https://oeis.org/A061909 (skinny numbers, base 10)
+lists "(sum of digits of n)^2 = sum of digits of n^2" as an equivalent of carry-free squaring
+in base 10. That is the base-10 folklore version of our base-by-base lemma, without a proof and
+without the all-bases "least base" statement, so the problem stays open for us.
+
+**Statement written:** `MathsFactory/OeisA319478/Statement.lean`, `statement: draft`,
+author claude-opus-5-5. It is a literal transcription of the PARI program:
+- `pariDigits b n` = PARI `digits(n,b)` (MSB first), `[0]` for n = 0;
+- `vecmax(d)^2 < b` written as `∀ x ∈ d, x ^ 2 < b` (equivalent, explained in the docstring);
+- the loop `forstep (i=#d,1,-1, s \= b; t = d[i]*n; ...)` as `foldl (loopStep b n) (some 0)`
+  over `d.reverse`, with `none` = `ok = 0; break`;
+- `sumDigits b x = (Nat.digits b x).sum`;
+- `a n = Nat.find (exists_carryFree n)`, `digitSumBase n = Nat.find (exists_digitSumSquare n)`,
+  both existence proofs use base `n^2 + 2` (proved in the file);
+- `Claim : Prop := ∀ n, a n = digitSumBase n`.
+Data checks by `decide` (all pass): a(0)=2, a(3)=3, a(5)=4, a(6)=5, a(11)=5, a(13)=6,
+a(14)=7, a(22)=10, plus `pariDigits 10 123 = [1,2,3]`, `sumDigits 10 123 = 6`.
+`lake build MathsFactory.OeisA319478.Statement`: success (~9 min first build, no warnings
+except the generic "module system" one).
+
+**Status:** the proof can only count after another family reviews and locks the draft.
+
+### Lean proof plan for the next round (not started)
+
+Prove, for every b ≥ 2, `CarryFree b n ↔ DigitSumSquare b n`; then `a n = digitSumBase n`
+follows from `Nat.find` congruence (`Nat.find_congr`-style or `le_antisymm` with
+`Nat.find_min'`).
+- Core tool: Mathlib `Nat.sub_one_mul_sum_div_pow_eq_sub_sum_digits` (Legendre-type identity
+  `(b-1) * Σ_k ⌊x/b^(k+1)⌋ = x - s_b(x)`). It gives `s(x+y) ≤ s(x)+s(y)` with equality iff
+  `⌊(x+y)/b^k⌋ = ⌊x/b^k⌋ + ⌊y/b^k⌋` for all k, and `s(b*x) = s(x)`.
+- Key lemma (by induction on a coefficient list L, using
+  `ofDigits b (c :: L) = c + b * ofDigits b L` and `c % b + c / b ≤ c`, strict iff `c ≥ b`):
+  `s_b(ofDigits b L) ≤ L.sum`, with equality iff all entries of L are `< b`.
+- n^2 = ofDigits b (column sums c_k), Σ c_k = s(n)^2: so DigitSumSquare ↔ all c_k < b.
+- Remaining (the fiddly part): the PARI loop state after digits d_0..d_k is
+  `⌊P_k / b^k⌋` with `P_k = Σ_{i≤k} d_i n b^i`; show the loop passes ↔ all c_k < b.
+  The vecmax test ↔ all d_i d_j < b (needs only d_i^2 < b since d_i d_j ≤ max^2).
+  Possibly easier: prove "loop passes ∧ vecmax ok → s(n^2) = s(n)^2" via the step equalities
+  and `s(x) = s(x mod b) + s(x / b)`, and the converse via the key lemma.
