@@ -23,15 +23,25 @@ repo during onboarding; until they say so, ask them before each publish.
    `solver_person` is you.
 2. You re-ran `python tools/check.py <id>` yourself in your main checkout, on the newest `main`,
    and it printed `PASS`.
-3. The source is still open: re-fetch the OEIS entry (`https://oeis.org/search?q=id:A......&fmt=json`)
-   or the problem page, and the conjecture is still stated as open (no proof or counterexample
-   added since).
+3. Nobody settled it before us. Re-fetch the OEIS entry (`https://oeis.org/search?q=id:A......&fmt=json`)
+   or the problem page and its history page (`oeis.org/history?seq=A......`: a proof is often
+   added only as a Links line while the comment still says "Apparently"), and redo the checks in
+   [docs/problem-selection.md](../docs/problem-selection.md#scout-sessions), step 1: Left to
+   Solve, TrureTuring, aiXiv, agentic-conjectures and a GitHub code search for the A-number.
+   During the first runs about a quarter of the problems we worked on (21 of 87) turned out to be settled already,
+   most of them in those places and not on the OEIS page. If someone settled it before the
+   problem was added here, don't publish it as new: set the problem `already-solved` (a short
+   session, or tell the owner), cite the URL in the notes, and tell the person. Our proof then is
+   a second, independent proof, which is not a new result.
 4. The statement matches the source: read `Statement.lean`'s docstring quote against the live
    source text. Any doubt means do not publish; name it in the summary for the owner.
+5. Credit what came before: if the entry's history, a paper or a forum post already had part of
+   the argument (a sketch, a special case), name it in the proof document. The owner's A372313
+   write-up credits a 2024 sketch found in the entry's edit history.
 
 ## How to publish one result
 
-**Shortcut:** do checks 3 and 4 above and write `proofs/<name>.md` (step 4 below) yourself, then
+**Shortcut:** do checks 3-5 above and write `proofs/<name>.md` (step 4 below) yourself, then
 run `python tools/publish_result.py <id> --quote "<the observation, quoted from the source>"`.
 It does checks 1-2 and steps 1-3 and 5-7, and restores the public checkout if anything fails.
 The manual steps below are what it does.
@@ -59,6 +69,9 @@ The manual steps below are what it does.
    must be exactly `propext`, `Classical.choice`, `Quot.sound`. If the build fails, publish nothing.
 7. Commit (`[<id>] add result`, ending with the Co-Authored-By line) and push.
 8. Tell the person in your next reply, in plain words.
+
+Nothing else is needed. Telling anyone beyond the repo (OEIS, Zenodo releases, trackers, forums)
+is optional and needs the person's yes each time: [OUTREACH.md](OUTREACH.md).
 
 If a published result ever turns out wrong (a disputed statement, an OEIS correction), remove it
 from the public repo at once, with a commit that says why, and tell the person and the owner.

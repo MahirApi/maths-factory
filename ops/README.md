@@ -11,7 +11,9 @@ How the factory runs day to day. Research sessions don't need this folder.
   want to work on this repo ([docs/ONBOARDING.md](../docs/ONBOARDING.md)).
 - **Everything reaches `main` through pull requests** decided by the merge gate
   (`.github/workflows/gate.yml`, rules in docs/collaboration.md).
-- **Publishing:** [PUBLISHING.md](PUBLISHING.md).
+- **Publishing** a verified result to the person's own public repo: [PUBLISHING.md](PUBLISHING.md).
+- **Telling people beyond that repo** (OEIS, DOI, trackers, forums; optional, always with the
+  person's yes): [OUTREACH.md](OUTREACH.md).
 
 ## History
 

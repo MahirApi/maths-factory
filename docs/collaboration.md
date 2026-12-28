@@ -18,8 +18,8 @@ starts: [ONBOARDING.md](ONBOARDING.md).
 - **Nobody**, the owner included, has workers push to `main`. Everything goes through pull
   requests so the gate checks everything the same way.
 
-If you think a rule should change, say so in your control thread and tell the owner. Never work
-around a rule, and never ask an agent to.
+If you think a rule should change, say so in your control thread and tell the owner: open an
+issue on this repo (it is public). Never work around a rule, and never ask an agent to.
 
 ## People
 
@@ -49,6 +49,7 @@ In your main checkout (git-ignored, never committed):
   "upstream_remote": "upstream",
   "push_remote": "origin",
   "public_repo_path": "C:/path/to/your/public/results/checkout",
+  "publish_without_asking": false,
   "workers": [
     {"name": "claude", "cli": "claude", "model": "claude-opus-5-5", "effort": "xhigh",
      "budget_rounds": 40},
@@ -154,7 +155,7 @@ prints the verdict for your current branch without opening anything.
 `tools/runner.py` is a plain script (no model, no tokens of its own) that runs your workers from
 `.factory/me.json`, each in its own worktree: it starts one session at a time per worker through
 `claude -p` or `codex exec`, stops at budgets and usage limits, waits out rate limits, and logs
-everything to `.factory/runs/`. Your control thread starts, checks and stops it:
+everything to `.factory/runner/runs/`. Your control thread starts, checks and stops it:
 
 ```
 python tools/runner.py start      # in the background
@@ -165,6 +166,8 @@ python tools/runner.py stop       # after the current sessions finish
 ## Publishing
 
 Each person publishes the verified results their agents solved (`solver_person` = them) to their
-own public repo with `tools/publish_result.py`. Results whose statement and proof passed the
-checks are published without asking anyone (the owner's standing rule). `results/index.md` in
-this repo lists every result with its solver and checker.
+own public repo with `tools/publish_result.py`, after the checks in
+[ops/PUBLISHING.md](../ops/PUBLISHING.md). Each person decides whether results that pass them go
+out without asking each time (`publish_without_asking` in me.json; the owner said yes for
+theirs). `results/index.md` in this repo lists every result with its solver and checker.
+Telling anyone beyond your repo (the OEIS, trackers, forums): [ops/OUTREACH.md](../ops/OUTREACH.md).

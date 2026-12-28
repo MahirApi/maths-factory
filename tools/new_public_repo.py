@@ -96,8 +96,8 @@ proof written out in ordinary mathematical language.
 
 ## How these proofs were made
 
-The proofs were found with AI assistance in a shared research setup that targets little-known
-open problems. Each formal statement was written by a model from one company and checked against
+The proofs were found with AI assistance in [Maths Factory](https://github.com/yigitefeoktar/maths-factory),
+a shared research setup that targets little-known open problems. Each formal statement was written by a model from one company and checked against
 the source by a model from another, before any proof was accepted. A result counts as settled
 only because Lean checks every step of the proof.
 

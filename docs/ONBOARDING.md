@@ -21,7 +21,8 @@ the owner, and nobody else's agents may change them.
 
 ## 0. Before anything: read and explain
 
-Read `AGENTS.md`, `docs/collaboration.md` and `docs/architecture.md` (decisions 1, 8, 15) first.
+Read `AGENTS.md`, `docs/collaboration.md`, `docs/architecture.md` (decisions 1, 8, 15, 16),
+`ops/CONTROL.md`, `ops/PUBLISHING.md` and `ops/OUTREACH.md` first.
 Then give the person a short picture (5-8 sentences, no jargon): what the factory does, why only
 Lean-checked results count, blind-then-shared work by model family, the cross-family statement
 check, that their work and credit are tracked by their GitHub login, and that they get their own
@@ -39,9 +40,15 @@ Ask, numbered, in one message:
    my weekly limit"), a number of sessions, or a number of hours. Remind them that the runner
    uses their own subscription limits and that they will want some left for their own work.
 4. Which machine (this one?) and how much free disk space it has: Lean's Mathlib needs about
-   6 GB once, plus about 1 GB per worker.
+   6 GB once, plus about 1 GB per worker. Lean builds are heavy: on a laptop with 4 cores and
+   16 GB of memory, run at most two workers (two builds at once can fail with "failed to
+   allocate"), or one on each of two machines.
 5. The name they want to be credited as, and a name for their public results repo (suggest
    `lean-verified-results`).
+6. Whether results that pass every publishing check ([ops/PUBLISHING.md](../ops/PUBLISHING.md))
+   may go into their public repo without asking each time, as the owner chose for theirs.
+   Until they say yes, ask before each one. Record the answer as `"publish_without_asking":
+   true/false` in me.json.
 
 ## 2. Check the machine
 
@@ -92,6 +99,7 @@ Write `.factory/me.json` in the clone (it is git-ignored) from their answers. Th
 - Budgets go on each worker: `stop_at_percent`, `max_sessions` or `hours`.
 - `upstream_remote: "upstream"`, `push_remote: "origin"`.
 - `public_repo_path`: the folder from step 6.
+- `publish_without_asking`: their answer to question 6.
 
 Show them the file and explain each line in one sentence.
 
@@ -100,7 +108,8 @@ Show them the file and explain each line in one sentence.
 The owner adds `people/<login>.json`; the merge gate rejects pull requests from anyone who isn't
 registered. Check: `git fetch upstream && git show upstream/main:people/<login>.json`. If it's
 missing, they ask the owner (give them a ready-to-send message with their login, credit name,
-families and public repo name).
+families and public repo name; with their yes you can open it as an issue on
+`yigitefeoktar/maths-factory` titled "Add <login>").
 
 ## 6. Their public results repo
 
@@ -118,7 +127,12 @@ Then, in that folder:
   `cmd /c mklink /J .lake\packages <clone>\.lake\packages`, elsewhere `ln -s`.
 - `git add -A && git commit -m "Start"`.
 - **With their yes** (it becomes public): `gh repo create <login>/<name> --public --source . --push`.
-  Offer to turn on GitHub Pages (Settings → Pages → main branch) for the website.
+- Turn on the website (GitHub Pages from the `main` branch, root folder):
+  `gh api -X POST repos/<login>/<name>/pages -f "source[branch]=main" -f "source[path]=/"`.
+  It appears at `https://<login>.github.io/<name>/` within a few minutes. Then set the repo's
+  website and topics so people searching GitHub find it:
+  `gh repo edit <login>/<name> --homepage https://<login>.github.io/<name>/ --add-topic lean4,mathlib,formal-verification,oeis,conjectures`.
+- A DOI (Zenodo) is optional: [ops/OUTREACH.md](../ops/OUTREACH.md#zenodo-doi-optional-once-per-repo).
 
 ## 7. A first look, at no cost
 
@@ -149,7 +163,11 @@ going?"), and you follow [ops/CONTROL.md](../ops/CONTROL.md).
   new results). Summarize in a few plain sentences.
 - **New results** (their own, `solver_person` = them): publish to their public repo following
   [ops/PUBLISHING.md](../ops/PUBLISHING.md), without asking each time once they've said so. Tell
-  them in plain words what was proved.
+  them in plain words what was proved. Anything beyond their repo (OEIS, trackers, forums, DOI
+  releases) only with their yes: [ops/OUTREACH.md](../ops/OUTREACH.md).
+- **Reaching the owner:** for a rule that looks wrong, a factory bug, or anything the gate can't
+  decide, open an issue on `yigitefeoktar/maths-factory` with their yes (it is public), written
+  plainly: what happened, which problem or pull request, and what they suggest.
 - **Problems:** a stopped worker, a rejected pull request, a stuck session: see ops/CONTROL.md.
 - **Stopping:** `python tools/runner.py stop` (after the current sessions) or `--now`.
 

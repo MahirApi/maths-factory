@@ -193,7 +193,7 @@ before running it**, and don't run it if it does anything but compute.
 | `results/<id>.md` | Write-ups of verified results |
 | `pool/` | Candidate problems (formal-conjectures open list, OEIS scout lists) |
 | `people/` | Who works here: one file per person (owner only) |
-| `ops/` | Control-thread instructions: runner, publishing (not for research sessions) |
+| `ops/` | Control-thread instructions: runner, publishing, outreach (not for research sessions) |
 | `docs/` | Architecture decisions, collaboration rules, onboarding, problem selection, Lean tips, setup |
 | `tools/`, `tests/`, `.github/` | Scripts, their tests and the merge gate (owner only) |
 

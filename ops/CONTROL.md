@@ -16,9 +16,10 @@ Keep it cheap: a few commands, no reading of problem files unless something need
    new result (in words they can follow: what was claimed and that Lean checked it), usage left,
    and anything you fixed or that needs them.
 3. **New results of theirs** (`solver_person` = their login): publish them, following
-   [PUBLISHING.md](PUBLISHING.md). Once the person has said results that pass every check may be
-   published without asking (the owner set this standing rule for their own results on 2026-12-25), don't
-   ask each time.
+   [PUBLISHING.md](PUBLISHING.md). If `publish_without_asking` is true in me.json (the person said
+   results that pass every check may go out without asking; the owner set this for their own
+   results on 2026-12-25), don't ask each time; otherwise ask first. Anything beyond their repo
+   (OEIS, trackers, forums, DOI releases) only with their yes: [OUTREACH.md](OUTREACH.md).
 
 ## When something is wrong
 
@@ -26,7 +27,7 @@ Keep it cheap: a few commands, no reading of problem files unless something need
 | :--- | :--- |
 | `stopped: the worker reported: gate rejected: ...` | Read the reasons (`.factory/runner/runs/<worker>/<latest>/final.md`). If a fix within the rules is clear, run one session by hand in that worktree: `claude -p` / `codex exec` with a prompt to fix exactly those points and `python tools/session.py resubmit`; or, if the work is not worth saving, `python tools/session.py abort` there. Then `runner.py start` again. If the rule itself looks wrong, tell the person and help them write it up for the owner. |
 | `stopped: N failed sessions in a row` | Read the last `output.jsonl`/`final.md` for that worker. Typical causes: not signed in (the person logs in again), a session left open (`python tools/session.py abort` in the worktree), a stuck rebase (`git rebase --abort` in the worktree), disk full. Fix, then `runner.py start`. |
-| `stopped: the worker reported: <tooling broken>` | Check the claim; if it is a factory bug (tools, gate, Lean setup), don't patch it: tell the person and the owner. |
+| `stopped: the worker reported: <tooling broken>` | Check the claim; if it is a factory bug (tools, gate, Lean setup), don't patch it: tell the person, and with their yes open an issue on `yigitefeoktar/maths-factory` for the owner. |
 | `waiting: usage limit ...` | Normal; it resumes by itself after the reset. |
 | `finished: <budget>` | Normal. Tell the person; start again only when they want. |
 | a worker `running` for many hours | `--now` stop kills it; its claim expires after 24 hours, or the next session finishes it. Prefer waiting up to the 8-hour cap. |
