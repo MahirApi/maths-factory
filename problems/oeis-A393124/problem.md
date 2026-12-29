@@ -2,7 +2,7 @@
 id: oeis-A393124
 title: Smallest k > n with equal base-n and base-(n+1) digit reversals is the double palindrome A048268(n)
 kind: open
-status: untried
+status: promising
 priority: 7
 score_obscurity: 3
 score_small: 2
@@ -17,10 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
-statement_author_person:
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T10:30:41Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -43,3 +43,4 @@ Freshness 2026-12-29: OEIS history of A393124 (revisions up to #14, Mar 2026) ha
 ## Status history
 
 - 2026-12-29: added, status `untried`.
+- 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Wrote Statement.lean for the A393124 comment (draft by claude-opus-5-5: for n>=3 the least k>n with equal base-n and base-(n+1) digit reversals is A048268(n), defined literally via sInf over double palindromes; for n=2 it is 47) and a full Lean proof in Proof.lean that builds with no sorry or native_decide. For n>=4 the proof covers three digit-range cases, each closed by a small divisibility lemma; n=2 and n=3 are finite checks. check.py does not pass yet only because the statement is not locked: it needs review by another family.
