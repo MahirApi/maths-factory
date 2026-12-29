@@ -2,7 +2,7 @@
 id: oeis-A391734
 title: Right edge of A240673: is a(n) = A245458(n) - 2 for n >= 3 (Wilson + CRT)?
 kind: open
-status: promising
+status: solved
 priority: 5
 score_obscurity: 2
 score_small: 2
@@ -20,9 +20,11 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T07:58:43Z
-verified_at:
+solver: claude-opus-5-5
+solver_person: MahirApi
+claimed_by:
+claimed_at:
+verified_at: 2026-12-29T08:26:14Z
 updated: 2026-12-29
 ---
 # Right edge of A240673: is a(n) = A245458(n) - 2 for n >= 3 (Wilson + CRT)?
@@ -46,3 +48,4 @@ Expected answer: true. Let p = p_n, n >= 3. Every prime p_i with i < n is <= p -
 - 2026-12-26: added, status `untried`.
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. I wrote the draft Statement.lean for OEIS A391734 and a complete Lean proof of Karttunen's formula a(n) = A245458(n) - 2 for n >= 3. The proof uses Wilson's theorem and the Chinese remainder theorem. `lake build MathsFactory.OeisA391734.Proof` succeeds with no sorry, axiom or native_decide. The problem is not solved yet: `python tools/check.py oeis-A391734` fails because the statement is not locked. It printed "FAIL: statement is `missing`, must be `locked`", since I ran it before changing problem.md to `statement: draft` with `statement_author: claude-opus-5-5`. On 2026-12-29 the OEIS page st
 - 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. The OEIS formula, offsets, and arithmetic match the draft. Lean built the statement and its examples, and the statement is locked.
+- 2026-12-29: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
