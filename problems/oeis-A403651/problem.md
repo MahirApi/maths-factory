@@ -2,7 +2,7 @@
 id: oeis-A403651
 title: Greedy sequence avoiding -2a(k)+2a(k+1)+2a(k+2): count formula 9*2^m - F(m)
 kind: open
-status: untried
+status: already-solved
 priority: 7
 score_obscurity: 3
 score_small: 2
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T14:42:49Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -43,3 +43,4 @@ Every odd number is a term (the forbidden values 2*(a(k+1)+a(k+2)-a(k)) are even
 ## Status history
 
 - 2026-12-29: added, status `untried`.
+- 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. A403651's count formula was already proved in Lean before this problem was added, so it is marked already solved. The proof is the public repo github.com/fstyou/oeis-a403651-proof, one commit (d662294) dated 2026-12-24. Its theorem `counting` proves #{a(n) <= 12*2^m - 1} = 9*2^m - fib(m) for all m, using a literal definition of the earliest such sequence. No sorry, admit, axiom or native_decide appears in Solution.lean, but I did not build that repo locally. I wrote no Statement.lean and did no new computation.
