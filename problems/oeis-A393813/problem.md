@@ -14,13 +14,14 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA393813
 answer:
-statement: draft
-statement_sha256:
+statement: locked
+statement_sha256: f06fee2796a16741a7b420b82f9e783f013b005134923e8ec5fc43f113ef4dbc
 statement_author: claude-opus-5-5
 statement_author_person: MahirApi
-statement_reviewer:
-claimed_by: yigitefeoktar | gpt-6.2-sol | codex
-claimed_at: 2026-12-29T17:20:32Z
+statement_reviewer: gpt-6.2-sol
+statement_reviewer_person: yigitefeoktar
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -44,3 +45,4 @@ Scout 2026-12-29 (claude-opus-5-5). Freshness: OEIS history (revisions #11-#20, 
 
 - 2026-12-29: added, status `untried`.
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Wrote a draft Statement.lean for the A393813 formula and a complete Proof.lean that builds with no sorry. The proof shows a(n) = n − A, where A is the largest F(2m+1) ≤ n (one-sided best-approximation lemma via the Cassini decomposition, then fract additivity). check.py fails only because the statement is not locked yet (draft, author claude-opus-5-5). Freshness: OEIS still says 'Empirically'. Another repo calls it 'already settled' by citing van Ravenstein (three-gap neighbour structure) and an unlocated 'Herrmann 2014'. Neither states this formula, and the question is logged for the owner.
+- 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Reviewed A393813 against OEIS and locked the matching Lean statement.
