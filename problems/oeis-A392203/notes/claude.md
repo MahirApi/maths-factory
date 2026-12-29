@@ -90,3 +90,39 @@ counts after another family locks the statement.
 
 Next: a different family reviews the draft statement. Meanwhile (round 2) start
 `MathsFactory/OeisA392203/ClaudeLemmas.lean` with lemma L (step 1), which is the crux.
+
+## 2026-12-29, screen round 2 (claude-opus-5-5, blind)
+
+Wrote `MathsFactory/OeisA392203/ClaudeLemmas.lean` (namespace `MathsFactory.OeisA392203.Claude`,
+~215 lines). It **builds with no sorry** (`lake build MathsFactory.OeisA392203.ClaudeLemmas`,
+~490 s per build on this PC; the only warnings are deprecations and unused-tactic linter
+messages). Proved in Lean, over an arbitrary commutative ring `R`, with `Φ A := A.subst (X - A)`:
+* `X_pow_dvd_subst_sub`: if `X^m ∣ u - v` (u, v with constant term 0) then
+  `X^m ∣ f.subst u - f.subst v`. Proof: split `f = trunc m f + X^m g`; polynomial part via
+  `Polynomial.sub_dvd_eval_sub`, tail via `X ∣ u`, `X ∣ v`.
+* `key` (a cleaner form of lemma L): if `X^2 ∣ A`, `X^2 ∣ B`, `X^n ∣ A - B` (any n, including 0),
+  then `X^(n+1) ∣ Φ A - Φ B - (A - B)`. Proof: `A = X^2 C + X^n E`, `B = X^2 C`; write
+  `X - A = X(1 - X A')`, then an explicit `ring` identity splits the difference into three terms,
+  each divisible by `X^(n+1)`.
+* `unique`: two solutions of `Φ A = X^2 + X*A` that are both divisible by `X^2` are equal.
+* Existence: `seq : ℕ → R` by well-founded recursion
+  (`seq n = [n=2] + seq (n-1) - coeff n (Φ (∑_{i<n} seq i X^i))`, with `seq 0 = seq 1 = 0`) and
+  `Φ_mk : Φ (mk seq) = X^2 + X * mk seq`, with `X_sq_dvd_mk : X^2 ∣ mk seq`.
+
+So steps 1–3 of the round-1 plan are fully done in Lean. What's left is only step 4 (mod 8):
+1. Over `ZMod 8`: define `Rm := mk (fun n => if n < 2 then 0 else if Even n then 1 else 3)`, prove
+   `Rm * (1 - X^2) = X^2 + 3*X^3` (coefficients, via `coeff_mul_X_pow'`), then
+   `Φ Rm = X^2 + X*Rm`. Plan: put `u = X - Rm` and `D = 1 - X^2`. Then `D*(X^2+X*Rm) = X^2+X^3+2X^4` and
+   `D*u = X - X^2 - 4X^3` (`linear_combination` from hRm). `Rm.subst u * (1 - u^2) = u^2 + 3u^3`
+   by applying `substAlgHom` to hRm. The polynomial identity
+   `(X^2+X^3+2X^4)(D^2 - Nu^2) = Nu^2 (D + 3 Nu) (mod 8)` closes with `linear_combination k * h8`,
+   where `h8 : (8 : (ZMod 8)⟦X⟧) = 0`. Then cancel the units `D^3` and `1 - u^2`
+   (`isUnit_iff_constantCoeff`).
+2. Transfer: for `A : ℤ⟦X⟧` with `IsGF A`, `map (Int.castRingHom (ZMod 8)) A` solves the equation
+   (`map_subst`, `map_sub`, `map_X`), and it is divisible by `X^2`, so `unique` gives it equals
+   `Rm`. Read off the coefficients with `ZMod.intCast_eq_intCast_iff'`.
+3. `Proof.lean`: `theorem proof : Claim := ⟨⟨mk seq, ...⟩, ...⟩` (`IsGF` needs coeff 0/1 = 0 from
+   `X_sq_dvd_mk`).
+Range checked: no new computation this round (pattern previously checked for 2 ≤ n < 120).
+Reminder: the statement is still a draft, so even a finished proof only counts after another
+family locks it.
