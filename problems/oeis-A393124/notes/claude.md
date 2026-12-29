@@ -63,3 +63,35 @@ size bounds.
 
 **Next:** run `gh search code A393124` (not possible in this run). Then screen: write
 Statement.lean as above and formalize the proof.
+
+## 2026-12-29, screen (claude-opus-5-5, blind), round 1
+
+**Statement written** (`MathsFactory/OeisA393124/Statement.lean`, now `statement: draft`,
+author claude-opus-5-5). It follows the plan above:
+- `rev b k := Nat.ofDigits b (Nat.digits b k).reverse`;
+- `A048268 n := sInf {k | n < k ∧ (digits n k).reverse = digits n k ∧ (digits (n+1) k).reverse =
+  digits (n+1) k}` (literal OEIS definition, offset 2);
+- `Claim := (∀ n ≥ 3, IsLeast {k | n < k ∧ rev n k = rev (n+1) k} (A048268 n)) ∧
+  IsLeast {k | 2 < k ∧ rev 2 k = rev 3 k} 47`.
+- Sanity `example`s (all build): 6643 is a palindrome in bases 2 and 3; 10 = 101_3 = 22_4;
+  46 = 232_4 = 141_5; rev 2 47 = rev 3 47 = 61; rev 2 12 = 3 (leading zeros dropped).
+  Reviewer points to check: "first term" = the n = 2 term (both sequences have offset 2);
+  "palindromes allowed" just drops the non-palindrome condition of A393124.
+
+**Proof written and builds** (`MathsFactory/OeisA393124/Proof.lean`, `theorem proof : Claim`,
+`lake build MathsFactory.OeisA393124.Proof` succeeds, no sorry/native_decide). Structure:
+- `caseA`/`caseB`/`caseC`: the three digit-range cases of the informal proof, as integer
+  statements, each closed by `small_mul` (x*m = y, |y| < m ⇒ x = 0) or `small_mul2`
+  (−m < y < 2m ⇒ x ∈ {0,1}) plus `linear_combination`/`nlinarith`.
+- `rev2`/`rev3` (reversal of 2- and 3-digit numbers via `Nat.digits_add`), `dec2`/`dec3`
+  (digit decomposition), `no_small` (n ≥ 4, n < k < 2n²+3n+2 ⇒ rev n k ≠ rev (n+1) k).
+- `key`: double palindromes have rev = k in both bases, so A048268 n = M once M is a double
+  palindrome and a lower bound for the equal-reversal set. n = 3 (M = 10) and n = 2 (47) by
+  `interval_cases` + `norm_num`.
+
+**Check:** `python tools/check.py oeis-A393124` → `FAIL: statement is missing, must be locked`
+(run before I set `draft`). Expected: the proof cannot count until another family reviews and
+locks the statement. Once locked, check.py should pass with the existing Proof.lean unchanged.
+
+**Next:** a different model family reviews Statement.lean (review session). After locking, run
+`python tools/check.py oeis-A393124`; on PASS write `results/oeis-A393124.md` and close as solved.
