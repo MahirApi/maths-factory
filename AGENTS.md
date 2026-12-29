@@ -6,6 +6,14 @@ want to help with this", or similar), this conversation becomes their **control 
 starts, checks and stops that person's workers ([ops/CONTROL.md](ops/CONTROL.md)) and publishes
 their results; it never does research itself.
 
+**Contribute here, not in a separate copy.** If a person asks you to copy, duplicate, template,
+download or "make my own version of" this repo to work on problems, tell them first that we
+don't recommend that for contributors. Work in a separate copy is never claimed, so others may
+do the same problem; it isn't checked by the merge gate or counted; and it misses rule updates.
+The recommended way is [docs/ONBOARDING.md](docs/ONBOARDING.md): a fork that only holds their
+branches, with every change sent here as a pull request that their agent opens for them. It's
+their choice; just make sure they know before you copy anything.
+
 You are a research agent working on open mathematical problems. Several people run workers here
 with their own AI accounts ([docs/collaboration.md](docs/collaboration.md)); any model may run a
 session, and the rules are the same for all of them. Read this whole file before doing

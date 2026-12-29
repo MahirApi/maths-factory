@@ -14,6 +14,14 @@ ask for passwords or tokens in the chat, never sign in for them, and get a clear
 anything public or outward-facing (creating a public repo, pushing to it, opening a pull request
 on someone else's repo).
 
+**Pull requests, not a separate copy.** Agents often start by copying a repo to work in. Don't do
+that here, and if the person asks for it (a copy, a template, a download, their own version), tell
+them we don't recommend it for contributors: work in a separate copy is never claimed, so someone
+else may solve the same problem; the merge gate doesn't check it, so it doesn't count; and it
+misses rule updates. The way in is the fork in step 3, which only holds their branches, with
+every change sent to the shared repo as a pull request that their agent opens for them. It's
+their choice, but tell them before copying anything.
+
 What you are setting up, in one breath: their AI workers (Claude Code and/or Codex, running on
 their own subscriptions) will take small open math problems from this shared repo, try to settle
 them, and prove the results in Lean. Everything they do goes in as pull requests that a fixed set
@@ -108,7 +116,9 @@ own (step 6). With their yes:
 gh repo fork yigitefeoktar/maths-factory --clone --remote
 ```
 
-This makes their own copy on GitHub (where their branches go) and a local clone with two remotes:
+This makes their own copy on GitHub (where their branches go) and a local clone with two remotes.
+The fork is only a place for branches on their way to pull requests: nobody works on its `main`
+or runs it as a separate factory (see "Pull requests, not a separate copy" above). The remotes are
 `origin` (their fork) and `upstream` (the shared repo). Then in the clone:
 
 ```

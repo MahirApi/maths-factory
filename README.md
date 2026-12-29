@@ -11,7 +11,9 @@ https://github.com/yigitefeoktar/maths-factory"**. The agent follows
 and your own public results repo, and starts your workers. That conversation stays your control
 thread. Nobody needs to approve you: you register with one pull request, and fixed rules check
 everything after that. Every person who joins has a public results repo: what we find is
-shared, not kept.
+shared, not kept. Please contribute through pull requests here rather than in a separate copy of
+the repo: work in a copy isn't claimed, checked or counted, and others may repeat it. Your agent
+opens the pull requests for you.
 
 Workers read [AGENTS.md](AGENTS.md), pick a problem nobody else is on, experiment, try to prove
 it in [Lean](https://lean-lang.org/), and report back. A problem only counts as solved when
