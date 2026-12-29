@@ -42,6 +42,9 @@ ALLOWED = [  # (pattern, kind); every changed path must match one
 ]
 MAX_BYTES = 1_000_000
 MAX_LIVE_CLAIMS = 4  # per person, so nobody can hold back the problem list
+# Every new result comes with its write-up, results/<id>.md, with these sections (AGENTS.md step 6).
+RESULT_SECTIONS = ("## The statement in plain English", "## The idea", "## What the AI did",
+                   "## How it was checked")
 FACTORY_URL = "github.com/yigitefeoktar/maths-factory"
 PERSON_FIELDS = {"login", "name", "families", "public_repo", "added"}
 FAMILIES = {"claude", "openai", "google"}
@@ -444,6 +447,14 @@ class Gate:
                 self.no(f"{pid}: a new result must record solver (model) and solver_person `{self.author}`")
             if pr.get("statement") != "locked":
                 self.no(f"{pid}: a result needs a locked statement")
+            page = show(self.R, f"results/{pid}.md") or ""
+            lines = {line.rstrip() for line in page.splitlines()}
+            missing = [s for s in RESULT_SECTIONS if s not in lines]
+            if not page.strip():
+                self.no(f"{pid}: a new result needs its write-up `results/{pid}.md` in the same pull request "
+                        f"(AGENTS.md step 6), with the sections: " + "; ".join(f"`{s}`" for s in RESULT_SECTIONS))
+            elif missing:
+                self.no(f"{pid}: `results/{pid}.md` is missing the section(s) " + "; ".join(f"`{s}`" for s in missing))
             self.build.append(pid)
         if "result" in kinds and pr.get("status") not in ("solved", "disproved"):
             self.no(f"{pid}: results/{pid}.md is only for a verified result")

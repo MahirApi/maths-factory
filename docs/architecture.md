@@ -227,6 +227,14 @@ penalty with scores 0-3.
 *Why:* with open contribution, an inflated priority would send everyone's workers, on everyone's
 usage, to one person's pick.
 
+### 22. The solver writes the result page, and the gate requires it (2026-12-29)
+
+A new result's pull request must include `results/<id>.md` with four fixed sections; the gate
+and `session.py end` refuse it otherwise. The results index rebuilds after every gate run.
+*Why:* the first newcomer's workers skipped the page for all 7 results. The solver has the
+context; the owner's checker would spend the owner's allowance on everyone's write-ups, and the
+page needs no second family because Lean, not the page, decides the result.
+
 ### 5. Budgets in rounds, not tokens (2026-12-23)
 
 Agents can't measure their own token use, so sessions are budgeted in rounds (one idea

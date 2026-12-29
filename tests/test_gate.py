@@ -150,10 +150,21 @@ h = commit_on("claimed", "c6", lambda: write(f"MathsFactory/OeisA135508/Statemen
 results.append(expect("edit locked statement", gate(h, "alice", "claimed"), "reject", contains="locked"))
 h = commit_on("claimed", "c7", lambda: write(f"MathsFactory/OeisA135508/ClaudeX.lean", "import Mathlib\n#eval IO.println 1\n"))
 results.append(expect("compile-time code", gate(h, "alice", "claimed"), "reject", contains="compile-time"))
+PAGE = "# result\n\n## The statement in plain English\n\nx\n\n## The idea\n\nx\n\n## What the AI did\n\nx\n\n## How it was checked\n\nx\n"
 h = commit_on("claimed", "c8", lambda: (edit_meta(P, status="solved", solver="claude-opus-5-5", solver_person="alice",
                                                    claimed_by="", claimed_at=""),
-                                        write(f"MathsFactory/OeisA135508/Proof.lean", "import Mathlib\n")))
+                                        write(f"MathsFactory/OeisA135508/Proof.lean", "import Mathlib\n"),
+                                        write(f"results/{P}.md", PAGE)))
 results.append(expect("new result -> build", gate(h, "alice", "claimed"), "merge", build=[P]))
+h = commit_on("claimed", "c8b", lambda: (edit_meta(P, status="solved", solver="claude-opus-5-5", solver_person="alice",
+                                                    claimed_by="", claimed_at=""),
+                                         write(f"MathsFactory/OeisA135508/Proof.lean", "import Mathlib\n")))
+results.append(expect("new result without its page", gate(h, "alice", "claimed"), "reject", contains="write-up"))
+h = commit_on("claimed", "c8c", lambda: (edit_meta(P, status="solved", solver="claude-opus-5-5", solver_person="alice",
+                                                    claimed_by="", claimed_at=""),
+                                         write(f"MathsFactory/OeisA135508/Proof.lean", "import Mathlib\n"),
+                                         write(f"results/{P}.md", "# result\n\n## The idea\n\nx\n")))
+results.append(expect("new result page without its sections", gate(h, "alice", "claimed"), "reject", contains="missing the section"))
 h = commit_on("claimed", "c9", lambda: edit_meta(P, status="solved", solver="claude-opus-5-5", solver_person="bob"))
 results.append(expect("result credited to someone else", gate(h, "alice", "claimed"), "reject", contains="solver"))
 h = commit_on("claimed", "c10", lambda: (R / "attempts/attempts.csv").open("a").write("2026-12-27,m,claude,t,x,screen,blind,1,partial,a,b,s,bob\n"))

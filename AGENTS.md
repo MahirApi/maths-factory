@@ -119,9 +119,11 @@ models found what.
 4. **Think.** Write proof ideas in your notes. Prefer simple, checkable arguments.
 5. **Formalize** in Lean, and build with `lake build MathsFactory.<LeanName>.Proof`. True partial
    results (special cases, lemmas) are welcome as fully proved theorems in your helper files.
-6. **Verify:** `python tools/check.py <id>`. On `PASS`: write `results/<id>.md` (plain-English
-   statement, idea, what the AI did, how it was checked), end with `--status solved` or
-   `disproved` (the script re-runs the check), and stop to report.
+6. **Verify:** `python tools/check.py <id>`. On `PASS`: write `results/<id>.md` with exactly
+   these section headings: `## The statement in plain English`, `## The idea`,
+   `## What the AI did`, `## How it was checked` (follow an existing page in `results/`). Then end
+   with `--status solved` or `disproved` (the script re-runs the check, and it and the merge
+   gate refuse a new result without its page), and stop to report.
 7. **Re-score** what you learned: `python tools/score.py <id> ... --why "..."`.
 
 ## Statements

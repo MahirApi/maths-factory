@@ -293,6 +293,14 @@ def cmd_end(a) -> int:
         from check import check_problem
         if not check_problem(load_problem(pid)):
             raise SystemExit("tools/check.py does not pass: the status cannot be solved/disproved.")
+        if st["status_before"] not in ("solved", "disproved"):
+            from gate import RESULT_SECTIONS
+            page = ROOT / "results" / f"{pid}.md"
+            lines = {line.rstrip() for line in page.read_text(encoding="utf-8").splitlines()} if page.exists() else set()
+            missing = [s for s in RESULT_SECTIONS if s not in lines]
+            if missing:
+                raise SystemExit(f"Write the result's page results/{pid}.md first (AGENTS.md step 6); the merge gate "
+                                 f"rejects a new result without it. Missing: {'; '.join(missing)}. Then run `end` again.")
     if pid:
         p = load_problem(pid)
         p.meta["status"] = a.status

@@ -180,8 +180,10 @@ the `gate-rejected` label.
 10. A locked statement (`Statement.lean` and its fields) never changes. A verified result's
     status and `Proof.lean` never change.
 11. A new `solved`/`disproved` needs a locked statement, `solver` and `solver_person` (the
-    author), and then `tools/check.py` must pass on the merged files: Lean builds it, the
-    statement hash matches, no `sorry`/new axioms, only the standard axioms.
+    author), its write-up `results/<id>.md` in the same pull request with the four sections
+    `## The statement in plain English`, `## The idea`, `## What the AI did` and
+    `## How it was checked`, and then `tools/check.py` must pass on the merged files: Lean
+    builds it, the statement hash matches, no `sorry`/new axioms, only the standard axioms.
 12. A new problem starts `untried`, with its statement missing or a draft by the author, and can
     only be claimed by its author.
 13. Scores are whole numbers 0-3 and `priority` is exactly obscurity + small + speed − penalty,
