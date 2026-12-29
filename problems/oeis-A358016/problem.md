@@ -2,7 +2,7 @@
 id: oeis-A358016
 title: Terms > 1 of A358016 (largest k <= n-2 with k^2 == 1 mod n) comprise A277777
 kind: open
-status: untried
+status: promising
 priority: 6
 score_obscurity: 2
 score_small: 2
@@ -14,13 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA358016
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T15:12:43Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -43,3 +43,4 @@ Scout 2026-12-29 (claude-opus-5-5). Freshness: OEIS history (56 revisions, last 
 ## Status history
 
 - 2026-12-29: added, status `untried`.
+- 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. I wrote a draft MathsFactory/OeisA358016/Statement.lean and set statement: draft with statement_author: claude-opus-5-5. It says: the terms > 1 of A358016, taken in order of n, form A277777 term by term, and there are infinitely many of them. A033949 is defined as the n > 0 whose unit group (ZMod n)ˣ is not cyclic. Its decide examples match the OEIS data. One correction: the scout's suggested example a(12) = 11 was wrong; the correct value is a(12) = 7. A complete Proof.lean (theorem proof : Claim, no sorry or native_decide) builds with lake build. It shows that for n ≥ 3, a(n) > 1 exactly whe
