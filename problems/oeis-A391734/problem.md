@@ -18,10 +18,10 @@ statement: missing
 statement_sha256:
 statement_author:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude
+claimed_at: 2026-12-29T06:20:42Z
 verified_at:
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 # Right edge of A240673: is a(n) = A245458(n) - 2 for n >= 3 (Wilson + CRT)?
 
