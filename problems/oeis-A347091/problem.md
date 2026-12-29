@@ -14,13 +14,14 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA347091
 answer:
-statement: draft
-statement_sha256:
+statement: locked
+statement_sha256: e4a11ab7e1a0da948d416ffcad03056353b1863623a79fd60bc17618dedfd0ba
 statement_author: claude-opus-5-5
 statement_author_person: MahirApi
-statement_reviewer:
-claimed_by: yigitefeoktar | gpt-6.2-sol | codex
-claimed_at: 2026-12-29T03:58:30Z
+statement_reviewer: gpt-6.2-sol
+statement_reviewer_person: yigitefeoktar
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -44,3 +45,4 @@ Expected answer: true. f = A332844 = 1 * id * 1_squares is multiplicative with B
 
 - 2026-12-26: added, status `untried`.
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `promising`. Complete Lean proof of Claim (zeros of A347091 are exactly A030059) in ClaudeAux.lean + Proof.lean; lake build MathsFactory.OeisA347091.Proof succeeds with no sorry/axiom/native_decide, but tools/check.py FAILs only because Statement.lean is still draft (needs another family's review/lock).
+- 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the draft to the four OEIS entries, verified the statement builds in Lean, and locked it for proof verification in a later session.
