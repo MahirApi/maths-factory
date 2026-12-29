@@ -41,3 +41,56 @@ reviewer must check that the choice of definition doesn't change the claim.
 
 Do oeis-A395009 first (same tools). Then screen this one and prove the successor half by the
 rotation argument above.
+
+## Screen round 1 (2026-12-29, claude-opus-5-5, blind): statement drafted, full proof builds
+
+**Freshness.** https://oeis.org/A393813 (last modified Dec 29 2026) still labels the formula
+"Empirically", with no proof and no references. The orchestrator's code-search hit
+AAdityaisme/open-math-problem `conjectures/CLAIMS-2026-12-24.md` lists `golden-record-index | A393813 |
+Already settled by others | LOCAL-ONLY | Lean not published | van Ravenstein 1989 and Herrmann 2014`,
+with no link and no proof text. Van Ravenstein, "The three gap theorem (Steinhaus conjecture)",
+J. Austral. Math. Soc. Ser. A 45 (1988) 360-370
+(https://resolve.cambridge.org/core/journals/journal-of-the-australian-mathematical-society/article/three-gap-theorem-steinhaus-conjecture/EA75E140919DEA9A55FEFD01EB2F677F)
+describes the neighbours of the points {k alpha}, so the formula is a consequence of classical theory.
+I found no "Herrmann 2014" paper. Neither source states this OEIS formula, so I treat it as
+"follows from classical facts, no explicit published proof"; see the question below.
+
+**Statement written** (`MathsFactory/OeisA393813/Statement.lean`, status `draft`):
+`fracPhi k = Int.fract (goldenRatio * k)`.
+`IsA n k := k < n ∧ fracPhi k < fracPhi n ∧ ∀ j < n, fracPhi j < fracPhi n → fracPhi j ≤ fracPhi k`.
+`InA001519 n := ∃ m, n = Nat.fib (2m+1)`.
+`Claim := (∀ n ≥ 1, ∃ k, IsA n k) ∧ (∀ n ≥ 1, ∀ k, IsA n k → (k = 0 ↔ InA001519 n)) ∧
+(∀ n ≥ 2, ¬InA001519 n → ∀ k k', IsA n k → IsA (n-1) k' → k = k'+1)`.
+The existence conjunct stops the ∀-over-maximizers parts from being vacuous. Reviewer points:
+A001519 has offset 0 with a(0) = F(-1) = 1, so as a set it equals {fib(2m+1) : m ≥ 0}. The statement
+uses offset 1 (n ≥ 1). `n - 1` is natural-number subtraction, which is safe because n ≥ 2.
+
+**Proof (`MathsFactory/OeisA393813/Proof.lean`, builds with no sorry):**
+1. Record lemma (`core`/`key`). Take k odd, A = F_k, B = F_{k+1}, C = F_{k+2}. For 1 ≤ u < C and any
+   integer p with uφ − p ≥ 0, we get uφ − p ≥ −ψ^k = {Aφ}, with strict inequality unless u = A.
+   Method: write (u, p) = a(A, B) + b(B, C), which works since AC − B² = 1 (Cassini, proved by
+   induction). Then uφ − p = a·t − b·t' with t = −ψ^k > 0 and t' = ψ^{k+1} > 0. A sign case analysis
+   on the integers a and b finishes it.
+2. For n ≥ 1, let A = F(2m+1) be the largest odd-index Fibonacci number ≤ n (`bracket`). Then
+   {φ(i+j)} = {φi} + {φj} or that minus 1 (`fracPhi_add`). So whenever {φj} < {φn}, we have
+   {φn} − {φj} = {φ(n−j)} ≥ {φA}. Hence a(n) = n − A, uniquely (`charA`).
+3. Both halves of the formula follow: a(n) = 0 iff n = A, and a(n) = a(n−1) + 1 when n is not a record.
+   Corollary (not formalized): a(n) = n − (largest F(2m+1) ≤ n).
+
+`lake build MathsFactory.OeisA393813.Proof`: success (about 10 minutes cold). `python tools/check.py
+oeis-A393813`: FAIL, only because the statement isn't locked yet ("statement is `missing`, must be
+`locked`"). I then set `statement: draft` and `statement_author: claude-opus-5-5` in problem.md.
+No new computation this round: the Lean proof covers every n. The earlier probe (n ≤ 200000, from
+the scout round) agrees.
+
+## Questions for the owner
+
+- The other repo calls this "already settled" by citing van Ravenstein 1988/89 (three-gap
+  neighbour structure) and an unlocated "Herrmann 2014". Neither states the OEIS formula, and OEIS
+  still says "Empirically". Should that count as `already-solved` (classical consequence) or as a
+  new Lean-verified result? I kept it as open work.
+
+## Next
+
+A different family reviews and locks the draft statement. Then `python tools/check.py oeis-A393813`
+should PASS with the current Proof.lean as is. After that, write results/oeis-A393813.md.

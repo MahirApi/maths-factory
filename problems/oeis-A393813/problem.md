@@ -2,7 +2,7 @@
 id: oeis-A393813
 title: A393813: a(n) = 0 iff n in A001519, else a(n) = 1 + a(n-1) (predecessor of frac(n*phi))
 kind: open
-status: untried
+status: promising
 priority: 5
 score_obscurity: 2
 score_small: 1
@@ -14,13 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA393813
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T16:24:41Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -43,3 +43,4 @@ Scout 2026-12-29 (claude-opus-5-5). Freshness: OEIS history (revisions #11-#20, 
 ## Status history
 
 - 2026-12-29: added, status `untried`.
+- 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Wrote a draft Statement.lean for the A393813 formula and a complete Proof.lean that builds with no sorry. The proof shows a(n) = n − A, where A is the largest F(2m+1) ≤ n (one-sided best-approximation lemma via the Cassini decomposition, then fract additivity). check.py fails only because the statement is not locked yet (draft, author claude-opus-5-5). Freshness: OEIS still says 'Empirically'. Another repo calls it 'already settled' by citing van Ravenstein (three-gap neighbour structure) and an unlocated 'Herrmann 2014'. Neither states this formula, and the question is logged for the owner.
