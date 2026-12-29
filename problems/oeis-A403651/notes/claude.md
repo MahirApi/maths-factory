@@ -50,3 +50,34 @@ count of the defect. Then the count formula follows by induction on m.
 by its membership predicate on ℕ computed below a bound). Then try to prove the cluster
 description. Start from the excluded/included lists above. They come from the probe's last two
 output lines (`python experiments/oeis-A403651/claude/probe.py 8`).
+
+## 2026-12-29 screen (claude-opus-5-5, blind), round 1: already solved
+
+**Freshness check.** I checked the orchestrator's GitHub code-search hits. One of them points to a
+public Lean 4 formalization that already proves the target formula:
+
+- Repo: https://github.com/fstyou/oeis-a403651-proof (Fengshi Zhan, Apache-2.0). It has one commit,
+  `d662294ed30c0cd926f7077a62379202af38a479`, dated **2026-12-24T00:50:47Z**, with the message
+  "Prove Fibonacci counts and sharp discrepancy bounds for OEIS A403651". That is five days
+  before this problem was added (2026-12-29).
+- Catalogued at https://github.com/ricfulop/mit-cba-gigalean/blob/main/directory/by-repo/fstyou__oeis-a403651-proof.md
+  ("Palomar Registry verified Lean 4 formalization", toolchain v4.35.0).
+- `Challenge.lean` defines `Legal a` (a 1 = 1, a 2 = 2, positive, strictly increasing,
+  a i ≠ -2 a k + 2 a(k+1) + 2 a(k+2) for all k, i ≥ 1) and `First a` (lexicographically earliest
+  legal sequence). Its theorem `counting` states that a First sequence exists and is unique, that
+  every odd number is a term, and
+  `∀ m, ((termsThrough a (12*2^m-1)).ncard : ℤ) = 9*2^m - Nat.fib m`, plus real discrepancy bounds
+  x^α/96 ≤ 3x/4 - A(x) ≤ x^α for x ≥ 384.
+- `Solution.lean` proves `counting` (`exact ⟨⟨model, model_first⟩, ..., conjectured_count ha, ...⟩`).
+  According to the fetch tool, the words sorry/admit/axiom/native_decide do not appear in it. The
+  README says the Comparator-checked theorems use only propext, Classical.choice and Quot.sound
+  (from a local macOS run).
+
+I did not build that repo myself: the allowed commands don't include it, and it uses a different
+toolchain. Its definitions follow the OEIS wording literally, and its count statement is exactly
+our target, so I treat the problem as already solved (proved, and formalized in Lean) before it was
+added here. No Statement.lean was written. No further computation was done beyond the scout's
+m ≤ 18.
+
+**Next.** Nothing on this problem. If the owner wants a local Lean certificate, porting the
+external proof is a separate task (it is about 21 files on Lean v4.35.0).
