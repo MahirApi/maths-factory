@@ -2,7 +2,7 @@
 id: oeis-A347091
 title: Sum of A332844 and its Dirichlet inverse: are the zeros exactly A030059?
 kind: open
-status: promising
+status: solved
 priority: 6
 score_obscurity: 2
 score_small: 2
@@ -20,9 +20,11 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T05:20:41Z
-verified_at:
+solver: claude-opus-5-5
+solver_person: MahirApi
+claimed_by:
+claimed_at:
+verified_at: 2026-12-29T05:42:16Z
 updated: 2026-12-29
 ---
 # Sum of A332844 and its Dirichlet inverse: are the zeros exactly A030059?
@@ -46,3 +48,4 @@ Expected answer: true. f = A332844 = 1 * id * 1_squares is multiplicative with B
 - 2026-12-26: added, status `untried`.
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `promising`. Complete Lean proof of Claim (zeros of A347091 are exactly A030059) in ClaudeAux.lean + Proof.lean; lake build MathsFactory.OeisA347091.Proof succeeds with no sorry/axiom/native_decide, but tools/check.py FAILs only because Statement.lean is still draft (needs another family's review/lock).
 - 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the draft to the four OEIS entries, verified the statement builds in Lean, and locked it for proof verification in a later session.
+- 2026-12-29: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
