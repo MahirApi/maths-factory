@@ -14,13 +14,14 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA393124
 answer:
-statement: draft
-statement_sha256:
+statement: locked
+statement_sha256: 0b72ecf2bce1f56030ae46dd8dd8158492867df278490a2da4b9fd824c275a6e
 statement_author: claude-opus-5-5
 statement_author_person: MahirApi
-statement_reviewer:
-claimed_by: yigitefeoktar | gpt-6.2-sol | codex
-claimed_at: 2026-12-29T11:26:29Z
+statement_reviewer: gpt-6.2-sol
+statement_reviewer_person: yigitefeoktar
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -44,3 +45,4 @@ Freshness 2026-12-29: OEIS history of A393124 (revisions up to #14, Mar 2026) ha
 
 - 2026-12-29: added, status `untried`.
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Wrote Statement.lean for the A393124 comment (draft by claude-opus-5-5: for n>=3 the least k>n with equal base-n and base-(n+1) digit reversals is A048268(n), defined literally via sInf over double palindromes; for n=2 it is 47) and a full Lean proof in Proof.lean that builds with no sorry or native_decide. For n>=4 the proof covers three digit-range cases, each closed by a small divisibility lemma; n=2 and n=3 are finite checks. check.py does not pass yet only because the statement is not locked: it needs review by another family.
+- 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the Lean draft to the A393124 comment and A048268 definition, checked the index-2 exception, and locked the statement after a successful Lean build.
