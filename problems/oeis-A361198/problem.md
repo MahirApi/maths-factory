@@ -14,13 +14,14 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA361198
 answer:
-statement: draft
-statement_sha256:
+statement: locked
+statement_sha256: 4fd2e473d8eb89078e1c64e0bba0dfc710cf5d5231aba66ff48639a7ab9d0666
 statement_author: claude-opus-5-5
 statement_author_person: MahirApi
-statement_reviewer:
-claimed_by: yigitefeoktar | gpt-6.2-sol | codex
-claimed_at: 2026-12-29T20:40:32Z
+statement_reviewer: gpt-6.2-sol
+statement_reviewer_person: yigitefeoktar
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -44,3 +45,4 @@ Data: 2, 1, 6, 5, 4, 3, 14, 9, 8, 13, 12, 11, 10, 7, 30, 17, 16, 21, 20, 19. Pro
 
 - 2026-12-29: added, status `untried`.
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. A361198: Wrote a draft Statement.lean from scratch: S(m), A082850, the sibling map via Nat.nth/Nat.count with xor 1, and canonical skew-binary digits. The claim covers existence of an expansion plus Sigrist's rule. A complete Lean proof (ClaudeLemmas.lean plus Proof.lean) builds with lake and has no sorry, axiom or native_decide. tools/check.py fails only because the statement is still a draft, not locked, so this is not yet a verified result. A different family needs to review the statement.
+- 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Compared the draft with OEIS A361198 and A082850, checked the indexing and skew-binary digit rule, and locked the statement after Lean built it.
