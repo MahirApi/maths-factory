@@ -2,7 +2,7 @@
 id: fc-writtenonthewallii-graphconjecture84
 title: Written on the Wall II - Conjecture 84
 kind: open
-status: untried
+status: already-solved
 priority: 5
 score_obscurity: 2
 score_small: 1
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T08:52:41Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -53,3 +53,4 @@ HTML, rendered as `<font face="Symbol">d</font>`), not the average distance.
 ## Status history
 
 - 2026-12-29: added, status `untried`.
+- 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. The freshness check shows WOWII Conjecture 84 is already solved, even though the upstream file is still tagged 'research open'. A written proof by J. J. Gebendorfer is in formal-conjectures issue #7663 (2026-10-28); it proves tree(G) >= 2 rad(G) for graphs with a cut vertex, which covers the only open case, a graph with a leaf. formal-conjectures PR #8494 (approved 2026-11-29, not yet merged) marks it solved and links Lean proofs of the unchanged statement that are reported sorry-free; there is also a separate formalization by Yixing Zhang and a rewrite at Matt-17/lean-graphs-wowii84. I did no
