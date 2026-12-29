@@ -41,3 +41,52 @@ denominators). Feasible but laborious, hence speed 1.
 Scores: obscurity 2 (two references, Hanna-style congruence, a known genre), small 2 (a
 congruence for an explicitly defined series; the proof above is algebra), speed 1 (Lean
 power-series composition support is thin).
+
+## 2026-12-29, screen round 1 (claude-opus-5-5, blind)
+
+Freshness (2026-12-29): https://oeis.org/A392203 still gives the mod-8 pattern only as
+"It appears that ...", with no references, and nothing says it is proved. Web searches
+("A392203" with proof/congruence/lean/github) found nothing beyond OEIS. I skimmed the first
+100k characters of arXiv 2608.11941 ("OEIS Open", Epoch LeanOpenProblems); A392203 isn't
+mentioned there (the only Hanna entry I saw was A386660). Still open as far as I can tell.
+
+Statement: wrote `MathsFactory/OeisA392203/Statement.lean` (draft, author claude-opus-5-5) and
+set `statement: draft` in problem.md. It builds (`lake build MathsFactory.OeisA392203.Statement`,
+first build 506 s). Design:
+* `IsGF A := coeff 0 A = 0 ∧ coeff 1 A = 0 ∧ A.subst (X - A) = X^2 + X*A` over `ℤ`
+  (offset 2, so a(0) = a(1) = 0; note a(1) = 1 would also satisfy the x^1 equation, which is
+  why the coeff-1 hypothesis is needed and faithful).
+* `Claim := (∃ A, IsGF A) ∧ ∀ A, IsGF A → ∀ n ≥ 1, coeff (2n) A % 8 = 1 ∧ coeff (2n+1) A % 8 = 3`.
+  I included existence so the claim can't hold vacuously because of a convention slip.
+* There's a proved `example` checking the orientation of `subst` ((x^2).subst(x - x^2) = (x-x^2)^2).
+  I didn't add data checks of a(2..5): the series isn't computable, so `decide` can't reach it.
+  The proof must derive a(2) = 1 etc. anyway.
+
+Lean proof plan (useful Mathlib names, all in Mathlib/RingTheory/PowerSeries/Substitution.lean:
+`coeff_subst'`, `subst_add/sub/mul/pow`, `subst_X`, `subst_coe` (polynomial ↦ aeval),
+`map_subst` ((f.subst a).map h = (f.map h).subst (a.map h)),
+`constantCoeff_subst_of_constantCoeff_zero`, `HasSubst.of_constantCoeff_zero'`; template for a
+coefficient recursion: `substInvFun` / `coeff_subst_sum_C_substInvFun_mul_X_pow_sub_X`):
+1. Key lemma L (any comm ring): if coeff 0 A = coeff 1 A = 0 and T = trunc n A, then
+   coeff n (A.subst (X - A)) = coeff n A + coeff n ((T:R⟦X⟧).subst (X - T)).
+   Proof: A = T + X^n E. (X^n E).subst u = u^n E(u), with u = X - A = X(1 - X S), so its
+   x^n coefficient is coeff 0 E = a_n. T(X - A) - T(X - T): write T = Y^2 S(Y) (polynomial);
+   with v - w = -X^n E, v^2 S(v) - w^2 S(w) = (v-w)[(v+w) S(v) + w^2 Q], and the bracket has zero
+   constant term, so X^(n+1) divides it and the x^n coefficient is 0.
+2. Uniqueness: two IsGF-type solutions (over any ring) that agree below n agree at n, since
+   coeff n RHS = [n=2] + coeff (n-1) A. Strong induction gives equality.
+3. Existence over ℤ: define a(n) by strong recursion,
+   a(n) = [n=2] + a(n-1) - coeff n (T_n.subst (X - T_n)), with a(0) = a(1) = 0 and
+   T_n = Σ_{i<n} a(i) X^i, then use L at each n.
+4. Mod 8: map with `Int.castRingHom (ZMod 8)` and use `map_subst`. R := mk (0,0,1,3,1,3,...)
+   satisfies R*(1 - X^2) = X^2 + 3X^3 (check by coefficients). Show
+   (X^2 + X R)(1 - u^2) = u^2 + 3u^3 with u = X - R: multiply by the unit (1-X^2)^3 and use
+   `linear_combination e * hR + f * h8` with h8 : (8 : (ZMod 8)⟦X⟧) = 0. Then R.subst u * (1-u^2)
+   = u^2 + 3u^3 (subst is a ring hom), cancel the unit 1 - u^2, giving R.subst u = X^2 + X R.
+   Uniqueness gives map A = R, and reading off coefficients gives the residues
+   (`ZMod.intCast_cast`, `Int.emod_emod_of_dvd`, or `ZMod.intCast_eq_intCast_iff'`).
+Estimate: 200–400 lines, mostly in L and the existence recursion. That's deep-session work, and a proof only
+counts after another family locks the statement.
+
+Next: a different family reviews the draft statement. Meanwhile (round 2) start
+`MathsFactory/OeisA392203/ClaudeLemmas.lean` with lemma L (step 1), which is the crux.
