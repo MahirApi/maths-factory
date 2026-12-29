@@ -66,8 +66,50 @@ a 15 = 11.
   A404027, A400947, A402105, A403226, A402609, A401148, A402716 (AI-assisted paper already
   linked), A392776 (bound in the definition unclear), WOWII 137 (proof submitted 2026-11-24).
 
+## Screen round 1 (2026-12-29, claude-opus-5-5, blind): statement drafted, proof builds
+
+**Freshness.** OEIS A358016 page re-read 2026-12-29: still only the unsigned "It appears" comment, no
+proof link. The orchestrator's GitHub code search found only programs computing the sequence
+(daedalus/MyOEIS README, Radcliffe/OEIS-Python, gfis/OEIS-prog), no proof.
+
+**Correction to the scout advice.** a(12) = 7, not 11 (the roots mod 12 are 1, 5, 7, 11, and 11 > 10).
+`experiments/oeis-A358016/claude/first_terms.py` (under 1 s) prints a(3..20) and the first values
+of the largest nontrivial root. The A277777 values agree with https://oeis.org/A277777/list
+(5, 7, 11, 9, 11, 13, 19, ...).
+
+**Statement (draft)** `MathsFactory/OeisA358016/Statement.lean`:
+- `a n := Nat.findGreatest (fun k => k^2 % n = 1) (n - 2)` (A358016, offset 3).
+- `NoPrimitiveRoot n := 0 < n ∧ ¬ IsCyclic (ZMod n)ˣ`, `A033949 m := Nat.nth NoPrimitiveRoot (m-1)`.
+- `largestNontrivialSqrtOne N := Nat.findGreatest (x^2 % N = 1 ∧ x ≠ 1 ∧ x ≠ N-1) (N-1)`,
+  `A277777 m := largestNontrivialSqrtOne (A033949 m)` (offset 1).
+- `BigIndex n := 3 ≤ n ∧ 1 < a n`. `Claim := {n | BigIndex n}.Infinite ∧
+  ∀ m ≥ 1, a (Nat.nth BigIndex (m-1)) = A277777 m`. "The terms > 1 comprise A277777" is read as:
+  the subsequence of terms > 1, in order of n, equals A277777 term by term.
+- `decide` examples: a(3,7,8,9,12,15,16,20) and the largest nontrivial root for 8, 12, 15, 16, 24,
+  plus `NoPrimitiveRoot 8`.
+Reviewer points to check: the "primitive root" ⇔ "cyclic unit group" reading (A033948's own
+wording), and that a "nontrivial" root means x ≢ ±1 (mod N).
+
+**Proof** `MathsFactory/OeisA358016/Proof.lean`: `lake build MathsFactory.OeisA358016.Proof`
+succeeds (only style warnings, no sorry, no native_decide). Steps:
+1. For n ≥ 3, `1 < a n` ⇔ there is x : ZMod n with x² = 1, x ≠ ±1.
+2. Such an x makes three distinct units 1, -1, x with square 1, which contradicts
+   `IsCyclic.card_pow_eq_one_le`.
+3. Not cyclic ⇒ root, via `ZMod.isCyclic_units_iff`. If 4 ∣ n (n = 4c, c ≥ 2), take 2c+1.
+   Otherwise n = 2^k·m with m odd and m ≠ 1. Take p = minFac m, A = p^v_p(n), B = n/A, with B ∉ {0,1,2}.
+   The CRT root `(chineseRemainder).symm (1, -1)` works.
+4. BigIndex = NoPrimitiveRoot. The set is infinite (4(b+2), `isCyclic_units_four_mul_iff`).
+   For n in the set, `a n = largestNontrivialSqrtOne n` (two `findGreatest` bounds).
+`python tools/check.py oeis-A358016` gives FAIL only because the statement is not locked
+(it said `missing` before I set `statement: draft`). The proof can't count until another family
+reviews and locks the statement.
+
 ## Next
 
-Screen: freshness re-check, write Statement.lean as advised above (statement: draft), then prove
+After another family locks the statement: run `python tools/check.py oeis-A358016`, write
+results/oeis-A358016.md, and close as solved. If the reviewer rejects the statement, adjust
+Statement.lean and the proof (the proof is modular: `one_lt_a_iff_not_cyclic` is the core).
+
+(Old scout plan, now done:) Screen: freshness re-check, write Statement.lean as advised above (statement: draft), then prove
 both directions in a helper file. It should be a short proof using `ZMod.isCyclic_units_iff`,
 `IsCyclic.card_pow_eq_one_le` and the Chinese remainder theorem (`ZMod.chineseRemainder`).
