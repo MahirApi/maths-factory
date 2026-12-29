@@ -66,3 +66,39 @@ Let n >= 3, p = p_n, Q = p_{n-1}# (product of the primes below p), so p_n# = Q p
 - Data checks: a(1..9) and A245458(1..9) by `decide`/`norm_num` may be slow with `Nat.nth`;
   rewrite `Nat.nth Nat.Prime i` for small i with `Nat.nth_count` (Mathlib has `Nat.nth_prime_zero_eq_two`,
   ...) or prove a small table first.
+
+## 2026-12-29, screen round 1 (claude-opus-5-5, blind)
+
+**Freshness.** https://oeis.org/A391734 fetched 2026-12-29: the formula is still "Apparently,
+for n >= 3, a(n) = A245458(n) - 2", no comments, no proof or reference. (The scout's wider
+search on 2026-12-26 found nothing elsewhere.)
+
+**Statement.** Wrote `MathsFactory/OeisA391734/Statement.lean` (status `draft`, author
+claude-opus-5-5). Definitions, offset 1 as on OEIS:
+- `prime n = Nat.nth Nat.Prime (n - 1)`;
+- `A002110 m = ∏ i ∈ range m, Nat.nth Nat.Prime i` (A002110(0) = 1);
+- `A079276 n = ((A002110 (n-1) : ZMod (prime n))⁻¹).val` (PARI `lift` of the inverse; the
+  PARI product of the inverses `1/prime(i)` equals the inverse of the product);
+- `A245458 n = ((prime n - 2)! + 2) % A002110 n`;
+- `A391734 n = A002110 (n-1) * A079276 n`;
+- `Claim : ∀ n, 3 ≤ n → A391734 n = A245458 n - 2` (literal natural subtraction).
+Data checks (all proved): A002110(0..5), A245458(1..5) = 1, 3, 8, 122, 212, A079276(1..5) =
+1, 2, 1, 4, 1, A391734(1..5) = 1, 4, 6, 120, 210. The kernel cannot evaluate the `ZMod`
+inverse (`decide +kernel` got stuck), so the file contains a small proved helper
+`A079276_eq_of` (if `A002110(n-1) * b % prime n = 1` and `b < prime n` then `A079276 n = b`)
+used only by the data checks.
+
+**Proof.** `MathsFactory/OeisA391734/Proof.lean`, `theorem proof : Claim`, the informal proof
+above made formal: coprimality of Q with p (`Nat.Coprime.prod_left`, `Nat.coprime_primes`),
+Q ∣ (p-2)! by induction over the primes below p (each ≤ p - 2 by an odd/odd parity argument),
+Wilson (`ZMod.wilsons_lemma`), CRT (`Nat.modEq_and_modEq_iff_modEq_mul`), then the size bound
+Qk + 2 < Qp from k < p and 6 ∣ Q. **`lake build MathsFactory.OeisA391734.Proof` succeeds**
+(no sorry/axiom/native_decide). `python tools/check.py oeis-A391734` prints
+`FAIL: statement is 'missing', must be 'locked'` (run before I set `statement: draft`); it
+cannot pass until another family reviews and locks the statement.
+
+**Range checked by computation:** 3 <= n <= 300 (scout probe), identity holds; fails at n = 1, 2.
+
+**Next.** A different model family reviews `Statement.lean` (compare with the four OEIS
+pages). Once locked, `python tools/check.py oeis-A391734` should pass with the existing proof;
+then write `results/oeis-A391734.md`.
