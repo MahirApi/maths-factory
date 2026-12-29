@@ -3,11 +3,11 @@ id: oeis-A110854
 title: Conjectures associated with A110854
 kind: open
 status: untried
-priority: 5
+priority: 1
 score_obscurity: 3
-score_small: 1
-score_speed: 1
-score_penalty: 0
+score_small: 0
+score_speed: 0
+score_penalty: 2
 source: OEIS A110854
 source_url: https://oeis.org/A110854
 upstream: formal-conjectures FormalConjectures/OEIS/110854.lean @ 74ceaac
@@ -49,3 +49,4 @@ where $\mathrm{prime}(k)$ is the $k$-th prime number.
 
 - 2026-12-23: imported as `open`, status `untried`.
 - 2026-12-23: re-scored, priority 2 -> 5: obscure, but a coverage claim needs a real proof
+- 2026-12-29: re-scored, priority 5 -> 1: Covering every even d needs g(2n+1)-g(2n-1)=d for each even d (prime gaps at fixed index parity); stronger than anything Maynard/Pintz methods give. Computation is consistent (all even d<194 occur for n<=5.5e6) but cannot settle it.
