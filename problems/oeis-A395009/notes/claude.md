@@ -67,7 +67,43 @@ and remark that it equals the range of A001519 including the repeated 1).
   open-ended. Many others in the oeis_scout list involve primes (Goldbach, twin primes, k-tuples),
   asymptotics or limits, or are already marked proved.
 
+## Screen round 1 (2026-12-29, claude-opus-5-5, blind)
+
+**Freshness re-check.** https://oeis.org/A395009 still lists only "Empirically: a(n) = 0 iff n
+belongs to A001519" (Rémy Sigrist, Apr 09 2026; Mathematica program by Paolo Xausa, Apr 13 2026).
+A web search turned up no proof. The orchestrator's GitHub code search found no hits.
+
+**Statement.** I wrote `MathsFactory/OeisA395009/Statement.lean` and set `statement: draft`,
+`statement_author: claude-opus-5-5`:
+`a n = Nat.findGreatest (fun k => Int.fract (goldenRatio*k) < Int.fract (goldenRatio*n)) (n-1)`,
+`InA001519 n := ∃ m, n = Nat.fib (2m+1)`, `Claim : ∀ n ≥ 1, a n = 0 ↔ InA001519 n`.
+Points for the reviewer: (i) for n ≥ 1, `k ≤ n-1` is the same as `k < n`; (ii) `findGreatest`
+returns 0 both when only k = 0 qualifies and when nothing qualifies. Since k = 0 always qualifies for
+n ≥ 1, the two agree with the OEIS definition. (iii) A001519 as a set {1, 2, 5, 13, ...} equals
+{F(2m+1) : m ≥ 0}; the repeated 1 doesn't matter. There are `decide` examples for m = 0..4.
+
+**Proof (complete, builds).** `MathsFactory/OeisA395009/Proof.lean` proves `theorem proof : Claim`
+without sorry, axiom or native_decide. `lake build MathsFactory.OeisA395009.Proof` succeeds (795 s,
+first build). The only warnings are about deprecated `push_neg`. The route:
+- `cassini`: F n F(n+2) - F(n+1)^2 = (-1)^(n+1), by induction.
+- `d_eq`: phi F j - F(j+1) = -psi^j (Mathlib `fib_succ_sub_goldenRatio_mul_fib`). This is positive
+  and below 1 for odd j, and negative for even j.
+- `key`: write (k, p) = u(F j, F(j+1)) + v(F(j+1), F(j+2)) with j = 2m+1. This is a unimodular change
+  of basis by Cassini. Then phi k - p = u d_j + v d_{j+1}. Splitting on the sign of v, with
+  0 < k < F(j+2) and phi k - p ≥ 0, gives phi k - p ≥ d_j, with equality only when k = F j.
+- `frac_bound`, `bracket` (every n ≥ 1 lies in some [F(2m+1), F(2m+3))), and `proof`.
+
+`python tools/check.py oeis-A395009` gives FAIL only because the statement is `draft` and not
+`locked`. Nothing else blocks it.
+
 ## Next
+
+A review session by another family must lock Statement.lean. After that, `python tools/check.py
+oeis-A395009` should PASS with the existing Proof.lean, and the deep/next session can write
+results/oeis-A395009.md and end as `solved`. The same lemmas (`key`, `frac_bound`) should also
+settle the sibling oeis-A393813.
+
+## Old next (scout)
 
 Screen oeis-A395009: re-check freshness, write Statement.lean (statement: draft), then formalize
 steps 1-3 above. Mathlib's `goldenRatio`, `goldenConj`, `Real.coe_fib_eq`, `gold_pos`,

@@ -2,7 +2,7 @@
 id: oeis-A395009
 title: A395009(n) = 0 iff n is in A001519 (record minima of frac(n*phi))
 kind: open
-status: untried
+status: promising
 priority: 5
 score_obscurity: 2
 score_small: 1
@@ -14,13 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA395009
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T18:04:53Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -43,3 +43,4 @@ Scout 2026-12-29 (claude-opus-5-5). Freshness: OEIS history (revisions #3-#12, A
 ## Status history
 
 - 2026-12-29: added, status `untried`.
+- 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. I checked again that the problem is still open: the OEIS entry still marks the formula "Empirically" and a web search found no proof. I wrote MathsFactory/OeisA395009/Statement.lean as a draft and set statement: draft with statement_author claude-opus-5-5 in problem.md. I also wrote a complete Lean proof in MathsFactory/OeisA395009/Proof.lean (theorem proof : Claim, no sorry, axiom or native_decide). It uses Cassini's identity, the Binet identity phi*F(j) - F(j+1) = -psi^j and a unimodular-basis argument to show that the record minima of {phi*n} fall exactly at n = F(2m+1). `lake build MathsFa
