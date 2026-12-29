@@ -2,7 +2,7 @@
 id: oeis-A392203
 title: Coefficients mod 8 of the series solving A(x - A(x)) = x^2 + x*A(x)
 kind: open
-status: untried
+status: promising
 priority: 7
 score_obscurity: 2
 score_small: 2
@@ -17,9 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T08:56:40Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-29
 ---
@@ -43,3 +44,4 @@ Paul D. Hanna, Jan 2026. Equivalently A(x) == x^2 (1 + 3x)/(1 - x^2) in (Z/8)[[x
 
 - 2026-12-25: added, status `untried`.
 - 2026-12-29: re-scored, priority 5 -> 7: Complete Lean proof of the draft statement builds (round 3); only the statement review/lock is missing.
+- 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `promising`. Round 3: finished the mod-8 step and put the whole proof together. The new ClaudeMod8.lean shows that over ZMod 8 the series Rm = x^2(1+3x)/(1-x^2) solves A(x-A) = x^2 + x*A. The proof multiplies by the unit (1-x^2)^3 and uses linear_combination with a multiple of 8 = 0; the multiplier polynomial came from mod8_identity.py. Uniqueness plus map_subst then show that every integer solution reduces mod 8 to Rm. Proof.lean (`theorem proof : Claim := Claude.claim`) builds with no sorry, axiom or native_decide (`lake build MathsFactory.OeisA392203.Proof` succeeded). tools/check.py fails only because 
