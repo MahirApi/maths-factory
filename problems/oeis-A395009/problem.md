@@ -1,0 +1,45 @@
+---
+id: oeis-A395009
+title: A395009(n) = 0 iff n is in A001519 (record minima of frac(n*phi))
+kind: open
+status: untried
+priority: 5
+score_obscurity: 2
+score_small: 1
+score_speed: 2
+score_penalty: 0
+source: OEIS A395009
+source_url: https://oeis.org/A395009
+upstream:
+upstream_theorem:
+lean_module: MathsFactory.OeisA395009
+answer:
+statement: missing
+statement_sha256:
+statement_author:
+statement_author_person:
+statement_reviewer:
+claimed_by:
+claimed_at:
+verified_at:
+updated: 2026-12-29
+---
+# A395009(n) = 0 iff n is in A001519 (record minima of frac(n*phi))
+
+## The problem in plain English
+
+A395009 (offset 1): a(n) is the greatest k < n such that {phi*k} < {phi*n}, where {} denotes the fractional part and phi = (1+sqrt 5)/2 (A001622). Since k = 0 always qualifies ({0} = 0), a(n) = 0 means that {phi*k} > {phi*n} for every 1 <= k < n, i.e. {phi*n} is a new record minimum. The entry's FORMULA line (Remy Sigrist, Apr 2026) says: 'Empirically: a(n) = 0 iff n belongs to A001519.' A001519 = 1, 1, 2, 5, 13, 34, 89, ... = Fibonacci(2m-1) (offset 0: A001519(0) = 1, A001519(m) = F(2m-1)). So the claim is: for every n >= 1, a(n) = 0 if and only if n = F(2m+1) for some m >= 0.
+
+## Context
+
+Scout 2026-12-29 (claude-opus-5-5). Freshness: OEIS history (revisions #3-#12, Apr 2026) adds the 'Empirically' formula and a b-file, no proof; Left to Solve statements/ and proofs/oeis-a395009.lean 404, page 404; agentic-conjectures 404; aiXiv search 0 hits; not in Epoch's conjectures.json; web search for the A-number on github.com found nothing; gh code search unavailable. The claim is the one-sided best-approximation property of phi: the record minima of {n*alpha} occur at the denominators of the convergents (and semiconvergents) below alpha (see e.g. arXiv:1809.01013, one-sided Diophantine approximations). For phi all partial quotients are 1, so there are no semiconvergents and the convergents below phi are F(2m+2)/F(2m+1). Proof plan: phi*F(j) - F(j+1) = -psi^j = (-1)^(j+1) phi^(-j), so {phi*F(2m+1)} = phi^(-(2m+1)); then a unimodular-basis argument with (F(j), F(j+1)), (F(j-1), F(j)) shows {phi*k} > phi^(-(2m+1)) for 0 < k < F(2m+3), k != F(2m+1). Mathlib has goldenRatio, goldenConj, Real.coe_fib_eq (Binet) and Int.fract. Probe: experiments/oeis-A395009/claude/probe.py (exact integer comparison of fractional parts, a few seconds) confirms the claim for 1 <= n <= 200000 and the first 27 data terms. Sibling: A393813 (same zero claim plus a successor rule).
+
+## Provenance
+
+- Source: OEIS A395009 https://oeis.org/A395009
+- No upstream Lean statement: the first session writes Statement.lean and a different model family reviews it.
+- Why picked: Empirical OEIS formula that is a classical one-sided best-approximation fact for phi; elementary Fibonacci/golden-ratio proof, checked to 2*10^5, no proof found anywhere.
+
+## Status history
+
+- 2026-12-29: added, status `untried`.
