@@ -3,10 +3,10 @@ id: oeis-A392203
 title: Coefficients mod 8 of the series solving A(x - A(x)) = x^2 + x*A(x)
 kind: open
 status: untried
-priority: 5
+priority: 7
 score_obscurity: 2
 score_small: 2
-score_speed: 1
+score_speed: 3
 score_penalty: 0
 source: OEIS A392203
 source_url: https://oeis.org/A392203
@@ -42,3 +42,4 @@ Paul D. Hanna, Jan 2026. Equivalently A(x) == x^2 (1 + 3x)/(1 - x^2) in (Z/8)[[x
 ## Status history
 
 - 2026-12-25: added, status `untried`.
+- 2026-12-29: re-scored, priority 5 -> 7: Complete Lean proof of the draft statement builds (round 3); only the statement review/lock is missing.

@@ -126,3 +126,36 @@ So steps 1–3 of the round-1 plan are fully done in Lean. What's left is only s
 Range checked: no new computation this round (pattern previously checked for 2 ≤ n < 120).
 Reminder: the statement is still a draft, so even a finished proof only counts after another
 family locks it.
+
+## 2026-12-29, screen round 3 (claude-opus-5-5, blind)
+
+Did step 4 (mod 8) and assembled the full proof. **A complete proof of `Claim` now builds**:
+`lake build MathsFactory.OeisA392203.Proof` succeeded (ClaudeMod8 447 s, Proof 43 s). The only
+warnings are deprecations, unused tactics and the `module` hint. No sorry, axiom, native_decide.
+* `MathsFactory/OeisA392203/ClaudeMod8.lean` (namespace `...Claude`):
+  - `Rm := mk (n ↦ if n < 2 then 0 else if n % 2 = 0 then 1 else 3)` over `ZMod 8` (I used `% 2` and
+    not `Even`, so `omega` handles the cases);
+  - `Rm_eq : Rm = X^2 + X^3 + X^3 + X^3 + X^2 * Rm`, proved coefficientwise (`split_ifs`, then
+    `omega`/`decide`). I wrote it without constants so `subst_add/mul/pow/X` apply directly (Mathlib has
+    no `subst_one`);
+  - `Φ_Rm : Φ Rm = X^2 + X*Rm`: multiply by the unit `(1-X^2)^3`, reduce to the polynomial identity
+    with `linear_combination k * (8 = 0)`, where
+    k = 2X^4 + 2X^5 - 11X^6 - 12X^7 + 19X^8 + 20X^9 - 4X^10. k comes from
+    [mod8_identity.py](../../../experiments/oeis-A392203/claude/mod8_identity.py) (<1 s). Then
+    cancel the unit `1 - u^2`;
+  - `map_eq`: for `IsGF A`, `map (Int.castRingHom (ZMod 8)) A = Rm` (`map_subst` + `unique`);
+  - `claim : Claim`: existence from `Φ_mk` and `seq_zero/one`; residues from `map_eq` via
+    `ZMod.intCast_zmod_eq_zero_iff_dvd` + `omega`.
+* `MathsFactory/OeisA392203/Proof.lean`: `theorem proof : Claim := Claude.claim`.
+
+`python tools/check.py oeis-A392203` → `FAIL: statement is draft, must be locked`. That's the only
+blocker. The statement is still my own draft, so it isn't solved yet.
+
+Range: no new numerical search this round. Pattern checked for 2 ≤ n < 120 earlier; the Lean proof
+covers all n.
+
+Next: a different family reviews and locks `Statement.lean` (compare `IsGF`/`Claim` with OEIS A392203:
+offset 2, `subst` orientation, `% 8` residues, existence clause). After that, `tools/check.py`
+should pass unchanged, and the next session can end with `solved` and write `results/oeis-A392203.md`.
+If the reviewer rejects the statement, the proof structure (generic uniqueness/existence over any
+commutative ring, plus the mod-8 identity) should adapt easily.
