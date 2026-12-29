@@ -1,11 +1,15 @@
 name: Results index
 
 # Keeps results/index.md (every result, its solver and its checker) up to date after merges.
-# Runs only main's own code. Pushes made with the workflow token don't start other workflows.
+# Runs only main's own code. Pushes made with the workflow token (the gate's merges) don't start
+# workflows, so it also runs when a merge-gate run finishes.
 on:
   push:
     branches: [main]
-    paths: ["problems/**", "people/**", "tools/results_index.py"]
+    paths: ["problems/**", "people/**", "results/**", "tools/results_index.py"]
+  workflow_run:
+    workflows: ["Merge gate"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
