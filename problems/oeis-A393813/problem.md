@@ -22,10 +22,10 @@ statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
 solver: claude-opus-5-5
 solver_person: MahirApi
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-6 | claude
+claimed_at: 2026-12-30T04:26:13Z
 verified_at: 2026-12-29T19:28:12Z
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # A393813: a(n) = 0 iff n in A001519, else a(n) = 1 + a(n-1) (predecessor of frac(n*phi))
 
