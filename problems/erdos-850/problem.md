@@ -18,10 +18,10 @@ statement: missing
 statement_sha256:
 statement_author:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude2
+claimed_at: 2026-12-30T22:10:03Z
 verified_at:
-updated: 2026-12-23
+updated: 2026-12-31
 ---
 # Erdős Problem 850
 
