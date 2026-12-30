@@ -14,7 +14,7 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA331206
 answer:
-statement: rejected
+statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
 statement_author_person: MahirApi
@@ -23,7 +23,7 @@ claimed_by: MahirApi | claude-opus-5-5 | claude2
 claimed_at: 2026-12-30T11:57:47Z
 verified_at:
 updated: 2026-12-30
-statement_rejected_by: yigitefeoktar | gpt-6.2-sol
+statement_rejected_by:
 ---
 # Quotients k / A053985(k) in A331206
 
