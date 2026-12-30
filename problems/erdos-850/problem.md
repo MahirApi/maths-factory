@@ -3,9 +3,9 @@ id: erdos-850
 title: Erdős Problem 850
 kind: open
 status: untried
-priority: 4
-score_obscurity: 2
-score_small: 2
+priority: 2
+score_obscurity: 1
+score_small: 1
 score_speed: 1
 score_penalty: 1
 source: Erdős problem #850
@@ -14,9 +14,9 @@ upstream: formal-conjectures FormalConjectures/ErdosProblems/850.lean @ 74ceaac
 upstream_theorem: erdos_850
 lean_module: MathsFactory.Erdos850
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude2
 claimed_at: 2026-12-30T22:10:03Z
@@ -45,3 +45,4 @@ Can there exist two distinct integers $x$ and $y$ such that $x,y$ have the same 
 
 - 2026-12-23: imported as `open`, status `untried`.
 - 2026-12-23: re-scored, priority 2 -> 4: one example settles it, but such searches were done before (Erdos-Woods style)
+- 2026-12-31: re-scored, priority 4 -> 2: Famous Erdos-Woods k=3 question; open, only conditional (explicit abc) disproof known; searches to 1e12+ already done; no one-session route
