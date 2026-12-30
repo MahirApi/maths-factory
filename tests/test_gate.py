@@ -284,6 +284,61 @@ for label, author, fn, want, why in [
     h = commit_on("board", "b-" + label.replace(" ", "-"), board(fn))
     results.append(expect("message board: " + label, gate(h, author, "board"), want, contains=why))
 
+# Message board options: one-off jobs are taken once; standing rules and person questions close only properly.
+TODAY = dt.datetime.now(dt.timezone.utc).date().isoformat()
+BOARD2 = ("# Message board\n\nIntro.\n\n"
+          "## M-001 · 2026-12-30 · to: carol · open\nA one-off job.\n\n"
+          "## M-002 · 2026-12-30 · to: carol · open\noptions: standing\nA standing rule.\n\n"
+          "## M-003 · 2026-12-30 · to: carol/person · open\nA question for Carol herself?\n\n"
+          f"## M-004 · 2026-12-30 · to: carol · open\nTaken already.\n> taken by carol/codex, {TODAY}\n\n"
+          "## M-005 · 2026-12-30 · to: everyone · open\nFor all.\n")
+commit_on("base", "board2", lambda: write("ops/MESSAGES.md", BOARD2))
+def board2(fn):
+    return lambda: write("ops/MESSAGES.md", fn(BOARD2))
+for label, author, fn, want, why in [
+        ("take a one-off job", "carol", lambda b: b.replace("A one-off job.\n", f"A one-off job.\n> taken by carol/claude, {TODAY}\n"), "merge", None),
+        ("take a job someone holds", "carol", lambda b: b.replace(f"carol/codex, {TODAY}\n", f"carol/codex, {TODAY}\n> taken by carol/claude, {TODAY}\n"), "reject", "already taken"),
+        ("take a standing rule", "carol", lambda b: b.replace("A standing rule.\n", f"A standing rule.\n> taken by carol/claude, {TODAY}\n"), "reject", "one-off message to you"),
+        ("take a message to everyone", "carol", lambda b: b.replace("For all.\n", f"For all.\n> taken by carol/claude, {TODAY}\n"), "reject", "one-off message to you"),
+        ("take someone else's job", "bob", lambda b: b.replace("A one-off job.\n", f"A one-off job.\n> taken by bob/claude, {TODAY}\n"), "reject", "one-off message to you"),
+        ("close a standing rule", "carol", lambda b: b.replace("to: carol · open\noptions: standing", "to: carol · done\noptions: standing"), "reject", "standing rule"),
+        ("close a person question without their answer", "carol",
+         lambda b: b.replace("to: carol/person · open\nA question for Carol herself?\n", "to: carol/person · done\nA question for Carol herself?\n> reply from carol, 2026-12-31: probably yes\n"), "reject", "record their answer"),
+        ("close a person question with their answer", "carol",
+         lambda b: b.replace("to: carol/person · open\nA question for Carol herself?\n", "to: carol/person · done\nA question for Carol herself?\n> reply from carol, 2026-12-31: Person's answer: yes\n"), "merge", None),
+        ("change a message's options", "carol", lambda b: b.replace("options: standing", "options: standing, until 2026-12-31"), "reject", "only the owner edits")]:
+    h = commit_on("board2", "b2-" + label.replace(" ", "-").replace("'", ""), board2(fn))
+    results.append(expect("message board: " + label, gate(h, author, "board2"), want, contains=why))
+
+# The owner's controls (people/<login>.json, assignments in problem.md), enforced on claims.
+def person_file(login, **extra):
+    d = json.loads((R / f"people/{login}.json").read_text(encoding="utf-8"))
+    d.update(extra)
+    write(f"people/{login}.json", json.dumps(d))
+for label, extra, want, why in [
+        ("paused person claims", {"paused": "testing"}, "reject", "paused by the owner"),
+        ("review-only person claims a screen", {"allowed_types": ["review"]}, "reject", "may take only review"),
+        ("erdos-only person claims an OEIS problem", {"allowed_sources": ["erdos"]}, "reject", "may work only on erdos"),
+        ("person with allowed screens claims", {"allowed_types": ["screen", "deep"], "allowed_sources": ["oeis"]}, "merge", None),
+        ("person at a lowered claim limit claims", {"max_claims": 0}, "reject", "at most 0")]:
+    base = "ctl-" + label.replace(" ", "-")
+    commit_on("base", base, lambda: person_file("alice", **extra))
+    h = commit_on(base, base + "-c", lambda: claim("alice", "claude-opus-5-5"))
+    results.append(expect("controls: " + label, gate(h, "alice", base), want, contains=why))
+commit_on("base", "assigned-bob", lambda: edit_meta(P, assigned_to="bob", assigned_until="2099-01-01"))
+h = commit_on("assigned-bob", "as1", lambda: claim("alice", "claude-opus-5-5"))
+results.append(expect("controls: claim a problem assigned to someone else", gate(h, "alice", "assigned-bob"), "reject", contains="assigned to `bob`"))
+h = commit_on("assigned-bob", "as2", lambda: claim("bob", "gpt-6.2-sol"))
+results.append(expect("controls: assignee claims", gate(h, "bob", "assigned-bob"), "merge"))
+commit_on("base", "assigned-old", lambda: edit_meta(P, assigned_to="bob", assigned_until="2020-01-01"))
+h = commit_on("assigned-old", "as3", lambda: claim("alice", "claude-opus-5-5"))
+results.append(expect("controls: an expired assignment is ignored", gate(h, "alice", "assigned-old"), "merge"))
+h = commit_on("base", "as4", lambda: (claim("alice", "claude-opus-5-5"), edit_meta(P, assigned_to="alice", assigned_until="2099-01-01")))
+results.append(expect("controls: a worker assigns itself", gate(h, "alice"), "reject", contains="only the owner assigns"))
+commit_on("base", "ctl-noscout", lambda: person_file("alice", allowed_types=["review"]))
+h = commit_on("ctl-noscout", "ns1", new_problem)
+results.append(expect("controls: review-only person adds a problem", gate(h, "alice", "ctl-noscout"), "reject", contains="may take only review"))
+
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{sum(results)}/{len(results)} cases as expected")
 sys.exit(0 if all(results) else 1)

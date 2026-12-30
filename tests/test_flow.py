@@ -72,7 +72,8 @@ r = sh(sys.executable, "tools/runner.py", "once", "--worker", "fake", cwd=main, 
 out = json.loads(r.stdout.strip().splitlines()[-1])
 log = remote_log()
 expect("good session: runner sees FACTORY: continue", out["outcome"] == "continue", r.stdout + r.stderr)
-expect("claim and session merged into main", len(log) == before + 2 and "claim" in log[1] and "partial" in log[0], log[:3])
+expect("one-off message taken, then claim and session merged into main",
+       len(log) == before + 3 and "take M-900" in log[2] and "claim" in log[1] and "partial" in log[0], log[:4])
 wt = TMP / "workers" / "fake"
 pid = log[0].split("]")[0].lstrip("[")
 sh("git", "fetch", "-q", "origin", cwd=wt)
@@ -101,6 +102,7 @@ mb = sh("git", "show", "origin/main:ops/MESSAGES.md", cwd=wt).stdout
 expect("session.py reply answers and closes a message through the gate",
        "to: yigitefeoktar · done" in mb and "> reply from yigitefeoktar, " in mb and ": the answer" in mb,
        r.stdout + r.stderr + mb[-400:])
+expect("the take was recorded before the reply", "> taken by yigitefeoktar/" in mb, mb[-400:])
 
 shutil.rmtree(TMP, ignore_errors=True)
 print("\nall as expected" if ok_all else "\nSOME CASES FAILED")

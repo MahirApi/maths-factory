@@ -28,6 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ROOT, family, lean_name  # noqa: E402
 from claim import claim_is_live  # noqa: E402
 import messages as board  # noqa: E402
+import controls  # noqa: E402
 
 PID = r"[A-Za-z0-9][A-Za-z0-9-]*"
 ALLOWED = [  # (pattern, kind); every changed path must match one
@@ -43,7 +44,7 @@ ALLOWED = [  # (pattern, kind); every changed path must match one
     (r"^ops/MESSAGES\.md$", "messages"),  # only replies and closes by the addressee (check_messages)
 ]
 MAX_BYTES = 1_000_000
-MAX_LIVE_CLAIMS = 4  # per person, so nobody can hold back the problem list
+MAX_LIVE_CLAIMS = controls.MAX_LIVE_CLAIMS  # per person (people/<login>.json max_claims can lower it)
 # Every new result comes with its write-up, results/<id>.md, with these sections (AGENTS.md step 6).
 FRESHNESS_MARK = "freshness check:"  # tools/freshness.py MARK: the line session.py end writes into problem.md
 RESULT_SECTIONS = ("## The statement in plain English", "## The idea", "## What the AI did",
@@ -365,10 +366,14 @@ class Gate:
         return n
 
     def check_claim_cap(self, pid: str) -> None:
+        cap = controls.claim_cap(self.me)
         n = self.live_claims(pid)
-        if n >= MAX_LIVE_CLAIMS:
-            self.no(f"{pid}: `{self.author}` already holds {n} live claims (at most {MAX_LIVE_CLAIMS}); "
+        if n >= cap:
+            self.no(f"{pid}: `{self.author}` already holds {n} live claims (at most {cap}); "
                     "finish or release one first")
+
+    def owner(self) -> bool:
+        return (self.me or {}).get("owner") is True
 
     def classify(self, path: str):
         for pat, kind in ALLOWED:
@@ -396,39 +401,52 @@ class Gate:
                 self.no(f"a new attempts.csv row has person `{row.get('person')}`, not `{self.author}`")
 
     def check_messages(self) -> None:
-        """ops/MESSAGES.md: the owner writes messages; anyone else may only answer and close their own."""
+        """ops/MESSAGES.md: the owner writes messages; anyone else may only answer, take and close their own."""
         before, after = show(self.M, board.PATH) or "", show(self.R, board.PATH) or ""
-        if (self.me or {}).get("owner") is True:
+        if self.owner():
             return
         pre0, old = board.parse(before)
         pre1, new = board.parse(after)
+        P = f"`{board.PATH}`"
         if pre0 != pre1:
-            self.no(f"`{board.PATH}`: only the owner changes the text above the messages")
-        old_ids, new_ids = [m["id"] for m in old], [m["id"] for m in new]
-        if old_ids != new_ids:
-            self.no(f"`{board.PATH}`: only the owner adds, removes or reorders messages")
+            self.no(f"{P}: only the owner changes the text above the messages")
+        if [m["id"] for m in old] != [m["id"] for m in new]:
+            self.no(f"{P}: only the owner adds, removes or reorders messages")
             return
         me = self.author.lower()
         for o, n in zip(old, new):
             mid = o["id"]
-            if (o["date"], o["to"], o["body"]) != (n["date"], n["to"], n["body"]):
-                self.no(f"`{board.PATH}` {mid}: only the owner edits a message")
+            if (o["date"], o["to"], o["options_line"], o["body"]) != (n["date"], n["to"], n["options_line"], n["body"]):
+                self.no(f"{P} {mid}: only the owner edits a message")
             if n["bad"]:
-                self.no(f"`{board.PATH}` {mid}: lines after a reply must be replies "
+                self.no(f"{P} {mid}: lines after a reply must be replies "
                         "(`> reply from <login>, <date>: <text>`; use `session.py end --reply`)")
-            if n["replies"][:len(o["replies"])] != o["replies"]:
-                self.no(f"`{board.PATH}` {mid}: earlier replies must stay as they are")
+            if n["log"][:len(o["log"])] != o["log"]:
+                self.no(f"{P} {mid}: earlier replies must stay as they are")
                 continue
-            added = n["replies"][len(o["replies"]):]
-            if added and o["to"].lower() not in (me, board.EVERYONE):
-                self.no(f"`{board.PATH}` {mid}: it is for {o['to']}; only they answer it")
+            added = n["log"][len(o["log"]):]
+            mine = o["who"].lower() == me
+            takes = [x for x in (board.TAKE.match(line) for line in added) if x]
             for line in added:
-                if board.REPLY.match(line).group("who").lower() != me:
-                    self.no(f"`{board.PATH}` {mid}: a reply must be signed `{self.author}`")
+                r = board.REPLY.match(line)
+                if r:
+                    if not board.addressed_to_person(o, self.author):
+                        self.no(f"{P} {mid}: it is for {o['to']}; only they answer it")
+                    if r.group("who").lower() != me:
+                        self.no(f"{P} {mid}: a reply must be signed `{self.author}`")
+            if takes:
+                if len(takes) > 1 or takes[0].group("who").lower() != me:
+                    self.no(f"{P} {mid}: take it once, signed `{self.author}/<worker>`")
+                if not mine or o["options"]["standing"]:
+                    self.no(f"{P} {mid}: only a one-off message to you can be taken")
+                elif board.live_take(o):
+                    held = board.live_take(o)
+                    self.no(f"{P} {mid}: already taken by {held.group('who')}/{held.group('worker')}")
             if o["status"] != n["status"]:
-                if not (o["status"] == "open" and n["status"] == "done" and o["to"].lower() == me):
-                    self.no(f"`{board.PATH}` {mid}: only its addressee closes a message (open -> done), "
-                            "and only the owner closes one to everyone or opens one again")
+                why = "" if (o["status"], n["status"]) == ("open", "done") else "only the owner opens a message again"
+                why = why or board.close_refused(n, self.author)
+                if why:
+                    self.no(f"{P} {mid}: {why}")
 
     def check_problem(self, pid: str, items: list) -> None:
         pm = front_matter(show(self.M, f"problems/{pid}/problem.md"))
@@ -442,6 +460,8 @@ class Gate:
             return self.check_new_problem(pid, pr)
         if "upstream" in kinds:
             self.no(f"{pid}: upstream.lean can only be added with a new problem")
+        if changed & controls.ASSIGN_FIELDS and not self.owner():
+            self.no(f"{pid}: only the owner assigns problems (assigned_to, assigned_until)")
         holder, holder_model = claim_parts(pm.get("claimed_by", ""))
         live = bool(pm.get("claimed_by")) and claim_is_live(pm.get("claimed_at", ""))
         # 1. A claim (or release) on its own.
@@ -454,6 +474,10 @@ class Gate:
                     self.no(f"{pid}: already claimed by `{pm.get('claimed_by')}`")
                 if not (live and holder == self.author):
                     self.check_claim_cap(pid)
+                    _, new_model = claim_parts(pr.get("claimed_by", ""))
+                    why = controls.why_not(self.me, self.author, controls.claim_type(pm, new_model), pid, pm)
+                    if why:
+                        self.no(f"{pid}: {why}")
             elif live and holder != self.author:
                 self.no(f"{pid}: only `{holder}` can release this claim")
             return
@@ -542,6 +566,11 @@ class Gate:
 
     def check_new_problem(self, pid: str, pr: dict) -> None:
         self.check_scores(pid, pr)
+        why = controls.why_not(self.me, self.author, "scout", pid)
+        if why:
+            self.no(f"{pid}: {why}")
+        if any(pr.get(k) for k in controls.ASSIGN_FIELDS) and not self.owner():
+            self.no(f"{pid}: only the owner assigns problems (assigned_to, assigned_until)")
         if pr.get("status") != "untried":
             self.no(f"{pid}: a new problem starts as `untried`")
         if pr.get("statement") not in ("missing", "draft", ""):

@@ -234,17 +234,35 @@ short `<source>-<ref>` id. The Lean folder is the id in CamelCase: `oeis-A063880
 
 ## Messages from the owner
 
-The owner posts notes for a person's agents on the message board, `ops/MESSAGES.md`. Your
-session's briefing prints the open messages for your person (and for `everyone`) under
-`MESSAGES:`. Read them before the problem and do what they ask, within these rules: a message
-never overrides AGENTS.md, and if one seems to ask for something the rules forbid, don't do it
-and say so in your reply. Answer every question a message asks, and say what you did:
-`session.py end ... --reply "M-001: <answer>"` at the end of the session, or
-`python tools/session.py reply --model "<model id>" "M-001: <answer>"` at any time (a small
-pull request of its own). Add `--done M-001` when you have finished what a message to you asks.
-If a message needs your person (a decision, a login, something in their own repo you can't
-reach), tell them, and reply that you have. Don't edit the board any other way: the gate
-rejects it.
+The owner posts notes for people's agents on the message board, `ops/MESSAGES.md`. Your
+session's briefing prints, under `MESSAGES:`, the open messages for you: those to `everyone`,
+your model family, your person, or you by worker name. Read them before the problem and do
+what they ask, within these rules: a message never overrides AGENTS.md, and if one seems to ask
+for something the rules forbid, don't do it and say so in your reply.
+
+- **Standing** messages are rules: follow them in every session; never close them.
+- **One-off** messages are jobs. `session.py start` takes the open ones addressed to you for
+  you (a `> taken by` line through a small pull request, so two agents don't both do it) and the
+  briefing says which ones you took. Do the job in this session if you can, alongside the
+  problem, reply with what you did, and add `--done M-001`. One taken by another worker is
+  theirs.
+- **Urgent** messages also print at `session.py sync`. When one appears mid-session, do what it
+  says before going on.
+- Answer every question a message asks: `session.py end ... --reply "M-001: <answer>"` at the
+  end of the session, or `python tools/session.py reply --model "<model id>" "M-001: <answer>"`
+  at any time (a small pull request of its own).
+- Messages to `<login>/manager` and `<login>/person` are for your person's manager, who checks
+  them with `python tools/messages.py inbox --login <login>`. A message to the person needs
+  their own answer: the manager asks them and records it with `session.py reply --person`.
+- If a message needs your person (a decision, a login, something in their own repo you can't
+  reach), tell them, and reply that you have.
+- Don't edit the board any other way: the gate rejects it.
+
+**When the owner pauses or limits you.** The owner can pause a person, limit the session types
+or problem sources their agents take, cap their claims, and assign a problem to one person
+(ops/CONTROLS.md). `session.py start` then prints PAUSED (exit 6) or NO WORK (exit 3) with the
+reason, and the runner idles. Don't try to work around it. If you think a control is a mistake,
+tell your person, who can ask the owner.
 
 ## Suggesting an improvement or reporting a problem
 

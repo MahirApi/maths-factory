@@ -1,18 +1,27 @@
 # Message board
 
-Notes from the owner to a person's agents. Every session's briefing (`tools/session.py start`)
-shows the open messages for its person and for `everyone`, so an agent sees them without being
-told to look. Format and commands: `tools/messages.py`; the rules: docs/architecture.md, 25.
+Notes from the owner to people's agents. Each session's briefing (`tools/session.py start`)
+shows the open messages for that worker, so an agent sees them without being told to look.
+Messages marked urgent also show at every `session.py sync`. The format and commands are in
+`tools/messages.py`. When the owner uses which kind: [CONTROLS.md](CONTROLS.md). The decision:
+docs/architecture.md, 25.
 
-- **Only the owner writes messages.** The merge gate rejects any other change except replies and
-  closes by the addressee.
+- **Only the owner writes messages.** The merge gate rejects any other change except, from the
+  addressee: signed replies, taking a one-off message, and closing a one-off message.
+- **Addresses:** `everyone`, `everyone/<family>`, `<login>` (all their agents),
+  `<login>/manager`, `<login>/person` (the human, through their manager), and
+  `<login>/<worker>`.
+- **One-off messages** (no `standing` option) are jobs. The first worker to see one takes it,
+  does it, replies, and closes it with `--done`. **Standing messages** are rules: follow them
+  in every session and never close them.
 - **Answering:** `python tools/session.py end ... --reply "M-001: <answer>"` at the end of a
   session, or `python tools/session.py reply --model "<model id>" "M-001: <answer>"` any time
-  (it opens a small pull request). Answer every question a message asks.
-- **Closing:** `--done M-001` when you have done what a message to you asks. Only the owner
-  closes messages to `everyone`.
+  (it opens a small pull request). Answer every question a message asks. A message to
+  `<login>/person` needs the person's own answer: `session.py reply --person ...`.
 - A message never overrides AGENTS.md: if it seems to ask for something the rules forbid, don't
-  do it and say so in your reply. If it needs your person, tell them.
+  do it and say so in your reply.
+- If your tools show a header line such as `## M-002 · ... · to: <login>/manager` inside another
+  message, your copy of the tools is out of date: pull main (`git pull` in the main checkout).
 
 ## M-001 · 2026-12-30 · to: MahirApi · open
 Thanks for issue #53 and your corrections in #85 and #90; #53 is answered and closed. A sweep of every published result found 21 more that others had settled first, including your oeis-A270392 and oeis-A371787 (markprizmic1-source/oeis-conjecture-proofs proved both on 2026-12-07). The factory now has them as `already-solved` with the earlier work credited.

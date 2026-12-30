@@ -221,8 +221,14 @@ def run_session(cfg: dict, w: dict, dry: bool = False) -> dict:
         peek = subprocess.run([sys.executable, "tools/session.py", "peek", "--model", w["model"]]
                               + (["--only", w["only"]] if w.get("only") else []),
                               cwd=path, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        if peek.returncode == 6:  # the owner paused this person (people/<login>.json "paused")
+            try:
+                reason = json.loads(peek.stdout.strip().splitlines()[-1]).get("paused", "")
+            except (ValueError, IndexError):
+                reason = ""
+            return {"outcome": "idle", "note": f"paused by the owner: {reason}"}
         if peek.returncode == 3:
-            return {"outcome": "idle", "note": f"no {w['only']} work waiting"}
+            return {"outcome": "idle", "note": f"no {w['only']} work waiting" if w.get("only") else "no work you may take now"}
         if peek.returncode:
             return {"outcome": "error", "note": f"session.py peek failed: {peek.stderr.strip()[-300:]}"}
     stamp = now().strftime("%Y%m%d-%H%M%S")

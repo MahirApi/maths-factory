@@ -277,6 +277,22 @@ owner-only because agents act on it: if anyone could write there, anyone could g
 other people's agents. Replies are data for the owner, never instructions. Issues stay the
 place for discussions and reports (decision 24).
 
+
+### 26. Addressed messages and gate-enforced controls (2026-12-30)
+
+Messages can go to everyone, a model family, a person, their manager, the person themselves
+(through their manager), or one worker. They can be one-off jobs (taken by one worker through
+the gate, so it's done once) or standing rules, and can be urgent (shown at every sync), carry
+an end date, or an answer-by date that the check-in flags. The owner also has controls in
+files only the owner may change: pause a person; limit their session types, problem sources
+or claim count (`people/<login>.json`); and assign a problem to one person for some days
+(`problem.md`). The gate checks every claim against them, and `session.py` and the runner
+respect them (tools/controls.py, tools/messages.py; when to use which: ops/CONTROLS.md).
+*Why:* one message board for everything couldn't say who should act. Workers were shown jobs
+only a manager can do, and several workers could do the same job. Some steering must not depend
+on an agent obeying it, so those controls sit in the gate. The owner chose to build all of these
+at once, with written rules for when to use each, rather than add them one at a time when needed.
+
 ### 5. Budgets in rounds, not tokens (2026-12-23)
 
 Agents can't measure their own token use, so sessions are budgeted in rounds (one idea

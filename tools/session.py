@@ -8,7 +8,8 @@ Nobody pushes to main: claims and work go in as pull requests that the merge gat
       request (waits until the gate merges it), and prints the briefing: what to do, blind or
       informed, which files you may read.
   python tools/session.py peek --model "<model id>" [--only review]
-      Print what `start` would pick, without claiming (exit 3 if it isn't the --only type).
+      Print what `start` would pick, without claiming (exit 3 if there is no work you may take or
+      it isn't the --only type; exit 6 if the owner has paused you).
   python tools/session.py sync -m "<what happened>"
       Commit everything and push your session branch (a backup; nothing is merged).
   python tools/session.py end --outcome <outcome> --status <new status> --rounds <n> --summary "<one line>" [--freshness-ok "<why>"]
@@ -17,9 +18,10 @@ Nobody pushes to main: claims and work go in as pull requests that the merge gat
       waits for the gate. If the gate rejects it, the reasons are printed: fix them and run
       `session.py resubmit`. --reply answers a message from the owner (ops/MESSAGES.md), --done
       closes one addressed to you; both may be repeated.
-  python tools/session.py reply --model "<model id>" "M-001: <answer>" [--done M-001]
+  python tools/session.py reply --model "<model id>" "M-001: <answer>" [--done M-001] [--person]
       Answer (or close) a message from the owner outside a session, through its own small pull
-      request. Use it when a message asks a question.
+      request. Use it when a message asks a question. --person records your person's own answer
+      (needed to close a message to <login>/person).
   python tools/session.py resubmit
       Commit, rebase onto main, push again and wait for the gate (after a rejection or a timeout).
   python tools/session.py abort
@@ -45,7 +47,8 @@ from claim import claim_is_live  # noqa: E402
 from common import (  # noqa: E402
     ROOT, STATUSES, all_problems, family, lean_name, load_problem, now_iso, parse_iso, today, utf8_print,
 )
-from messages import briefing_lines, reply as message_reply  # noqa: E402
+import controls  # noqa: E402
+import messages as board  # noqa: E402
 from prflow import close_pr, fetch_main, me, open_pr, people, push_branch, wait_pr  # noqa: E402
 
 STATE = ROOT / ".session.json"
@@ -114,9 +117,19 @@ def review_queue(fam: str, free_ps: list | None = None, login: str = "") -> list
 
 
 def pick(model: str, login: str) -> tuple[str, str]:
-    """Return (problem_id or '', session type) following AGENTS.md *Choosing work*."""
+    """Return (problem_id or '', session type) following AGENTS.md *Choosing work*.
+
+    The owner's controls (tools/controls.py) apply: a problem assigned to this person comes
+    first, problems assigned to others and sources not allowed are skipped, and only allowed
+    session types are picked. ('', '') means no work this person may take.
+    """
     fam = family(model)
-    ps = [p for p in all_problems() if p.get("kind") == "open"]
+    person = people().get(login, {})
+    if controls.paused(person):
+        return "", ""
+    ps = [p for p in all_problems() if p.get("kind") == "open" and controls.source_allowed(person, p.id)
+          and controls.assignee(p.meta).lower() in ("", login.lower())]
+    ok = lambda typ: controls.type_allowed(person, typ)  # noqa: E731
 
     def free(p) -> bool:
         return not p.get("claimed_by") or not claim_is_live(p.get("claimed_at"))
@@ -128,7 +141,13 @@ def pick(model: str, login: str) -> tuple[str, str]:
             return 0
 
     free_ps = [p for p in ps if free(p)]
-    reviews = review_queue(fam, free_ps, login)
+    for p in sorted((p for p in free_ps if controls.assignee(p.meta)), key=prio, reverse=True):
+        typ = controls.claim_type(p.meta, model)
+        if typ == "review" and not review_queue(fam, [p], login):
+            continue  # not this person's to review (untrusted, or their own family's draft)
+        if p.get("status") in ("untried", "promising", "stuck") and ok(typ):
+            return p.id, typ
+    reviews = review_queue(fam, free_ps, login) if ok("review") else []
     if reviews:
         own = [p for p in reviews if p.get("statement_author_person") == login]
         return max(own or reviews, key=prio).id, "review"
@@ -136,18 +155,18 @@ def pick(model: str, login: str) -> tuple[str, str]:
     promising = [p for p in free_ps if p.get("status") == "promising"
                  and not (p.get("statement") == "draft" and p.get("statement_author")
                           and family(p.get("statement_author")) == fam)]
-    if promising:
+    if promising and ok("deep"):
         return max(promising, key=prio).id, "deep"
     untried = [p for p in free_ps if p.get("status") == "untried"]
-    if len(untried) < MIN_OPEN_QUEUE:
+    if len(untried) < MIN_OPEN_QUEUE and ok("scout"):
         return "", "scout"
     fresh = [p for p in untried if not tried_by_family(p.id, fam)]
-    if fresh:
+    if fresh and ok("screen"):
         return max(fresh, key=prio).id, "screen"
     stuck = [p for p in free_ps if p.get("status") == "stuck" and not tried_by_family(p.id, fam)]
-    if stuck:
+    if stuck and ok("screen"):
         return max(stuck, key=prio).id, "screen"
-    return "", "scout"
+    return ("", "scout") if ok("scout") else ("", "")
 
 
 def commit(message: str, st: dict) -> None:
@@ -175,7 +194,7 @@ def save_state(st: dict) -> None:
 def briefing(st: dict) -> str:
     pid, fam, mode, typ = st["problem"], st["family"], st["mode"], st["type"]
     out = [f"SESSION: {typ} | {st['person']} / model {st['model']} (family {fam}) | budget {BUDGET[typ]} rounds"]
-    out += briefing_lines(st["person"])
+    out += board.briefing_lines(st["person"], st["worker"], st["family"], st.get("took"))
     if typ == "scout":
         out += ["Find new least-known problems: follow docs/problem-selection.md (scoring, sources, quick probe).",
                 "Add each good one with tools/new_problem.py, with scores. Probe each candidate before adding it.",
@@ -250,7 +269,22 @@ def cmd_start(a) -> int:
     base_branch = f"w/{cfg['login']}/{worker}/{stamp()}"
     to_main(cfg, base_branch + "/work")
     fam = family(a.model)
+    person = people().get(cfg["login"], {})
+    if controls.paused(person):
+        utf8_print(f"PAUSED by the owner: {controls.paused(person)}\nNothing was claimed. Don't start work; "
+                   "end now and report `FACTORY: continue` (the runner waits and tries again later).")
+        utf8_print("\n".join(board.briefing_lines(cfg["login"], worker, fam)))
+        return 6
     pid, typ = (a.problem, a.type or "screen") if a.problem else pick(a.model, cfg["login"])
+    if a.type and not a.problem:
+        typ = a.type
+    if not typ:
+        utf8_print("NO WORK you may take now (the owner's limits on your sessions: tools/controls.py show). "
+                   "Nothing was claimed. End now and report `FACTORY: continue`.")
+        return 3
+    why = controls.why_not(person, cfg["login"], typ, pid, load_problem(pid).meta if pid else None)
+    if why:
+        raise SystemExit(f"Not allowed: {why}. Nothing was claimed.")
     if a.only and not a.problem and typ != a.only:
         utf8_print(f"NO {a.only.upper()} WORK: nothing of this type is waiting for your model family. "
                    f"Nothing was claimed. End now and report `FACTORY: continue`.")
@@ -260,7 +294,9 @@ def cmd_start(a) -> int:
     mode = ""
     st = {"problem": pid, "type": typ, "mode": "", "model": a.model, "family": fam, "thread": worker,
           "worker": worker, "person": cfg["login"], "branch": base_branch + "/work", "started": now_iso(),
-          "status_before": "", "claim_pr": 0, "end_pr": 0}
+          "status_before": "", "claim_pr": 0, "end_pr": 0, "took": [], "urgent_seen": []}
+    st["took"] = take_messages(cfg, base_branch, st)
+    st["urgent_seen"] = [m["id"] for m in board.open_for_worker(cfg["login"], worker, fam) if m["options"]["urgent"]]
     if pid:
         p = load_problem(pid)
         holder = p.get("claimed_by")
@@ -291,18 +327,57 @@ def cmd_start(a) -> int:
     return 0
 
 
+def take_messages(cfg: dict, base_branch: str, st: dict) -> list[str]:
+    """Take the one-off messages for this worker that nobody holds, through one small pull request."""
+    ids = board.to_take(cfg["login"], st["worker"], st["family"])
+    if not ids:
+        return []
+    branch = base_branch + "/take"
+    git("checkout", "-q", "-B", branch)
+    for mid in ids:
+        board.take(mid, cfg["login"], st["worker"])
+    commit(f"[messages] {', '.join(ids)}: taken by {cfg['login']}/{st['worker']}", st)
+    number, verdict, why = submit(cfg, branch, f"[messages] take {', '.join(ids)} ({cfg['login']}/{st['worker']})",
+                                  "Taking one-off messages from the owner's board (ops/MESSAGES.md).", CLAIM_WAIT_S)
+    if verdict == "open":
+        close_pr(cfg, number, "Take timed out; withdrawn.")
+    to_main(cfg, st["branch"])
+    if verdict != "merged":
+        utf8_print(f"Could not take {', '.join(ids)} (pull request #{number}: {verdict}); another worker may have. {why}")
+        return []
+    utf8_print(f"Took {', '.join(ids)} (pull request #{number} merged).")
+    return ids
+
+
 def cmd_peek(a) -> int:
     """What `start` would pick now, without claiming anything (the runner uses it to save tokens)."""
-    pid, typ = pick(a.model, me()["login"])
+    login = me()["login"]
+    reason = controls.paused(people().get(login, {}))
+    if reason:
+        utf8_print(json.dumps({"problem": "", "type": "", "paused": reason}))
+        return 6
+    pid, typ = pick(a.model, login)
     utf8_print(json.dumps({"problem": pid, "type": typ}))
-    return 3 if a.only and typ != a.only else 0
+    return 3 if not typ or (a.only and typ != a.only) else 0
 
 
 def cmd_sync(a) -> int:
     st = load_state()
+    cfg = me()
     commit(a.m, st)
-    push_branch(me(), st["branch"])
+    push_branch(cfg, st["branch"])
     utf8_print(f"Saved to your branch {st['branch']} (not merged until the session ends).")
+    try:  # urgent messages posted since the session started
+        base = fetch_main(cfg)
+        text = git("show", f"{base}:{board.PATH}", check=False).stdout
+    except (SystemExit, Exception):  # noqa: BLE001  (offline: the next sync tries again)
+        text = ""
+    if text:
+        lines, ids = board.urgent_lines(text, st["person"], st["worker"], st["family"], st.get("urgent_seen", []))
+        if ids:
+            utf8_print("\n".join(lines))
+            st["urgent_seen"] = st.get("urgent_seen", []) + ids
+            save_state(st)
     return 0
 
 
@@ -371,7 +446,7 @@ def cmd_end(a) -> int:
     return finish(st)
 
 
-def apply_replies(person: str, replies: list[str], done: list[str]) -> None:
+def apply_replies(person: str, replies: list[str], done: list[str], person_answer: bool = False) -> None:
     """Write --reply answers and --done closes into ops/MESSAGES.md (the gate checks they are yours)."""
     closed = set(done)
     for r in replies:
@@ -379,10 +454,10 @@ def apply_replies(person: str, replies: list[str], done: list[str]) -> None:
         if not sep or not text.strip():
             raise SystemExit(f'--reply needs the form "M-001: <answer>", not {r!r}')
         msg_id = msg_id.strip()
-        message_reply(msg_id, person, text.strip(), done=msg_id in closed)
+        board.reply(msg_id, person, text.strip(), done=msg_id in closed, person=person_answer)
         closed.discard(msg_id)
     for msg_id in closed:
-        message_reply(msg_id.strip(), person, "", done=True)
+        board.reply(msg_id.strip(), person, "", done=True)
 
 
 def cmd_reply(a) -> int:
@@ -397,7 +472,7 @@ def cmd_reply(a) -> int:
     branch = f"w/{cfg['login']}/reply/{stamp()}"
     back = git("symbolic-ref", "-q", "--short", "HEAD", check=False).stdout.strip()  # e.g. main
     to_main(cfg, branch)
-    apply_replies(cfg["login"], a.text, a.done or [])
+    apply_replies(cfg["login"], a.text, a.done or [], person_answer=a.person)
     ids = sorted({r.partition(":")[0].strip() for r in a.text} | set(a.done or []))
     commit(f"[messages] {', '.join(ids)}: reply from {cfg['login']}", st)
     number, verdict, why = submit(cfg, branch, f"[messages] reply to {', '.join(ids)} ({cfg['login']} / {a.model})",
@@ -517,6 +592,8 @@ def main() -> int:
     q.add_argument("--model", required=True)
     q.add_argument("text", nargs="*", help='"M-001: <answer>" (one or more)')
     q.add_argument("--done", action="append", help="close a message addressed to you, e.g. M-001")
+    q.add_argument("--person", action="store_true",
+                   help="the answer is your person's own words (for messages to <login>/person)")
     q.set_defaults(fn=cmd_reply)
     r = sub.add_parser("resubmit")
     r.set_defaults(fn=cmd_resubmit)
