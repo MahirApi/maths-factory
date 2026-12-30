@@ -3,11 +3,11 @@ id: oeis-A394183
 title: Longest halting run of a 2-state 2-symbol Turing machine on an n-cell circular tape
 kind: open
 status: untried
-priority: 5
+priority: 4
 score_obscurity: 3
 score_small: 1
 score_speed: 1
-score_penalty: 0
+score_penalty: 1
 source: OEIS A394183 (Reed Silverstein, May 2026; empirical formulas by Joshua Trommel, Oct 28 2026)
 source_url: https://oeis.org/A394183
 upstream:
@@ -44,3 +44,4 @@ Data a(1..27) = 4, 7, 11, 13, 21, 23, 36, 35, 55, 47, 78, 59, 105, 81, 136, 108,
 
 - 2026-12-30: added, status `untried`.
 - 2026-12-30: freshness check: GitHub code search for A394183 found 14 file(s) in colonial-heritage/integration-data, lefttosolve2/open-math-agents, nulljosh/ergot; reviewed: nulljosh/ergot: computes a(20..27) only and calls both formulas 'observed, not proved' (docs/oeis/A394183.md, cs/circular.json, ledger files, landing pages, roadmap, LOOP-HANDOFF, README all read); lefttosolve2/open-math-agents proofs/oeis-a224480...lean: a Lean file about A224480 polynomial irreducibility, unrelated numeric match; colonial-heritage/integration-data: museum RDF data, unrelated numeric match
+- 2026-12-30: re-scored, priority 5 -> 4: Screen round 2: up to mirror/complement/halt-rule symmetry there are 625 machine classes; only 2 grow quadratically (n<=21), the other 623 look linear (slope <= 6) through n=16. The upper bound still needs a for-all-n linear bound for each of 623 classes: a large case analysis, far beyond one Lean proof.
