@@ -22,8 +22,8 @@ statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
 solver: claude-opus-5-5
 solver_person: MahirApi
-claimed_by: MahirApi | claude-opus-5-6 | claude
-claimed_at: 2026-12-30T04:26:13Z
+claimed_by:
+claimed_at:
 verified_at: 2026-12-29T19:28:12Z
 updated: 2026-12-30
 ---
@@ -49,3 +49,4 @@ Scout 2026-12-29 (claude-opus-5-5). Freshness: OEIS history (revisions #11-#20, 
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Wrote a draft Statement.lean for the A393813 formula and a complete Proof.lean that builds with no sorry. The proof shows a(n) = n − A, where A is the largest F(2m+1) ≤ n (one-sided best-approximation lemma via the Cassini decomposition, then fract additivity). check.py fails only because the statement is not locked yet (draft, author claude-opus-5-5). Freshness: OEIS still says 'Empirically'. Another repo calls it 'already settled' by citing van Ravenstein (three-gap neighbour structure) and an unlocated 'Herrmann 2014'. Neither states this formula, and the question is logged for the owner.
 - 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Reviewed A393813 against OEIS and locked the matching Lean statement.
 - 2026-12-29: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
+- 2026-12-30: deep (informed) by MahirApi / claude-opus-5-6: already-solved, status `solved` -> `solved`. Correction: not a new result. Settled by van Ravenstein (Fibonacci Quarterly 1989, eq. 4) and Herrmann (2014, Theorem 2.3a). Results page and notes now credit both.
