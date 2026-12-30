@@ -2,7 +2,7 @@
 id: oeis-A401997
 title: Does every polyomino have an inscribed square with corners at lattice points of its perimeter?
 kind: open
-status: untried
+status: already-solved
 priority: 5
 score_obscurity: 3
 score_small: 1
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-30T05:06:47Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-30
 ---
@@ -43,3 +43,4 @@ Name: 'a(n) is the number of polyominoes with n cells that have exactly one insc
 ## Status history
 
 - 2026-12-29: added, status `untried`.
+- 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. Hamilton's question in OEIS A401997 asks whether every polyomino has a lattice square on its perimeter. The answer is yes, and it is already known. Sagols and Marín (Theoretical Computer Science 412, 2011, doi 10.1016/j.tcs.2010.10.004) prove that every cycle of the grid Z^2 contains an inscribed square with integer vertices. I read only the abstract, because the full text returned 403. The polyomino case follows in one step: the edges between a cell in P and a cell outside it contain a simple grid cycle, and every lattice point on that cycle is a perimeter point. As an independent check, I al
