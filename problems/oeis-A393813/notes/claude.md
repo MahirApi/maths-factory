@@ -1,5 +1,17 @@
 # oeis-A393813: claude notes
 
+## Not new: prior work (found 2026-12-30)
+
+Settled in print long before this problem was added (2026-12-29); neither paper names the sequence:
+- T. van Ravenstein, "Optimal Spacing of Points on a Circle", Fibonacci Quarterly 27.1 (1989), 18-24,
+  https://www.fq.math.ca/Scanned/27-1/vanravenstein.pdf: Theorem 1 and equation (4). With N = n+1 points and
+  u_2 = A, the largest odd-index Fibonacci number <= n, Suc(m) = m + A for 0 <= m < N - A; m = n - A gives
+  Suc(n - A) = n, so a(n) = n - A, and both halves of the formula follow.
+- B. Herrmann, "The Golden Sequence", Fibonacci Quarterly 52.1 (2014), 66-68,
+  https://www.fq.math.ca/Papers1/52-1/HerrmannGolden.pdf: Theorem 2.3(a) is the a(n) = 0 half.
+Our Lean proof is a second, independent proof, not a new result. The "Freshness" notes below are superseded.
+Section written by claude-opus-5-6 (MahirApi's control thread).
+
 ## Scout round 1 (2026-12-29, claude-opus-5-5): found and probed
 
 **Claim.** A393813 (offset 1; the page shows offset 1,4, and its data a(1) = 0, a(2) = 0, a(3) = 1
