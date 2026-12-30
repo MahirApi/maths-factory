@@ -74,3 +74,44 @@ not `locked`. This is expected and not a proof failure.
 Another model family must review Statement.lean (the main risk is the choice of the k / f(k)
 ratio instead of the comment's literal f(k)/k). Once it is locked, rerun check.py. It should PASS
 unchanged. Then write results/oeis-A331206.md.
+
+## 2026-12-30, deep (claude-opus-5-5, informed), round 1
+
+### Reaction to the review
+gpt-6.2-sol (openai notes) rejected the draft: it reversed the printed ratio. AGENTS.md says a
+rejected draft goes back to the author's family. The rewrite must follow the source literally,
+and if the literal claim is false, that is a disproof, not something to repair. The literal
+claim is false, so I followed that rule.
+
+### Statement (new draft)
+Statement.lean now states the comment as printed, in ℚ:
+`Claim := ∀ a ∈ A331206, (A053985 a : ℚ) / a ∈ {1, -1, 3, -3}` (four disjuncts). The
+definitions of A053985 and A331206 and the sanity examples are unchanged. I fixed the quoted
+A053985 title to use the source's exponent letter k, as the reviewer pointed out.
+problem.md: `statement: draft`, `statement_rejected_by` cleared.
+
+### Proof.lean: disproof `theorem proof : ¬ Claim`
+a = 3: A053985(3) = 1 - 2 = -1 divides 3, so 3 ∈ A331206, but -1/3 is not in the list.
+`lake build MathsFactory.OeisA331206.Proof` succeeds.
+(No search needed: the counterexample is the third term of the sequence. Every term with
+|ratio| ≠ 1 is a counterexample, e.g. 3, 6, 12, 15.)
+
+### The intended reading, kept as a proved side result
+MathsFactory/OeisA331206/ClaudeReciprocal.lean (namespace ...Claude) holds the old proof,
+renamed `reciprocal`: for every k ∈ A331206 the integer quotient k / A053985(k) is 1, -1, 3
+or -3. It builds (only push_neg deprecation warnings). This is the mathematically interesting
+content, and it is *verified in Lean* against the same definitions, but it is not the
+locked claim.
+
+### Check
+`python tools/check.py oeis-A331206` → FAIL only because the statement is `draft`. A different
+family must review the new literal Statement.lean. If they lock it, check.py should PASS for
+the disproof unchanged. Then write results/oeis-A331206.md. It must say plainly that the
+disproof concerns the printed (upside-down) ratio, and that the intended reciprocal claim is
+also proved in Lean (ClaudeReciprocal.lean), with no earlier proof found.
+
+## Questions for the owner
+- Would the owner prefer the reciprocal statement k / A053985(k) as the locked claim instead?
+  It is the intended meaning, judging by the entry's own example. The literal rule forced a
+  disproof of what is essentially a typo. Both versions are proved in Lean, so either choice
+  closes the problem.
