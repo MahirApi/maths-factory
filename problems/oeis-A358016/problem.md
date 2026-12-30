@@ -22,10 +22,10 @@ statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
 solver: claude-opus-5-5
 solver_person: MahirApi
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-6 | claude
+claimed_at: 2026-12-30T04:07:56Z
 verified_at: 2026-12-29T17:48:56Z
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Terms > 1 of A358016 (largest k <= n-2 with k^2 == 1 mod n) comprise A277777
 
