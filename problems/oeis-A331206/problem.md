@@ -3,10 +3,10 @@ id: oeis-A331206
 title: Quotients k / A053985(k) in A331206
 kind: open
 status: untried
-priority: 7
+priority: 9
 score_obscurity: 3
-score_small: 2
-score_speed: 2
+score_small: 3
+score_speed: 3
 score_penalty: 0
 source: OEIS A331206 (comment by Alon Ran, Jan 12 2020)
 source_url: https://oeis.org/A331206
@@ -14,9 +14,9 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA331206
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_author_person:
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude
@@ -44,3 +44,4 @@ A053985 recurrences (OEIS, Ralf Stephan): f(0)=0, f(2n) = -2 f(n), f(2n+1) = -2 
 
 - 2026-12-30: added, status `untried`.
 - 2026-12-30: freshness check: GitHub code search for A331206 found nothing outside the factory.
+- 2026-12-30: re-scored, priority 7 -> 9: Full Lean proof of the draft statement builds. It only needs a review of the statement by another family, then check.py.

@@ -42,3 +42,35 @@ Write Statement.lean: define f by the binary-digit sum (Nat.digits 2 or Nat.bits
 Claim := ∀ k : ℕ, 1 ≤ k → (f k ∣ (k:ℤ)) → (k:ℤ) / f k ∈ {1, -1, 3, -3}, or
 ∃ q ∈ {...}, (k:ℤ) = q * f k. Add examples f 15 = -5, f 9 = -7. Then prove the recurrences and
 the steps above (Nat.strong_induction_on, omega/nlinarith).
+
+## 2026-12-30, screen (claude-opus-5-5, blind), round 1
+
+### Freshness
+Briefing: GitHub code search found only two program files outside the factory (joeis
+A331206.java, a filter class; gfis/OEIS-prog A331206.gp, an `isok` test). They only generate
+the sequence, with no proof of the quotient claim. The separate paper search came back not-found
+(OEIS entry has only the 'It appears' comment; the nearest literature, Loxton-van der Poorten and
+base-3 quotient results, concerns other digit sets). Its independent sketch (via k = x + 2y with
+x, y sums of distinct powers of 4) agrees with the claim. No earlier proof found.
+
+### Statement (draft, needs review by another family)
+MathsFactory/OeisA331206/Statement.lean: A053985 n := Nat.ofDigits (-2) (Nat.digits 2 n);
+A331206 := {k | 1 ≤ k ∧ A053985 k ∣ (k:ℤ)}; Claim := ∀ k ∈ A331206, (k:ℤ) / A053985 k ∈
+{1, -1, 3, -3} (written as four disjuncts). The docstring quotes the names and comment and explains the
+inverted ratio in the comment (k = 3: f = -1, so f/k = -1/3, not an integer; the entry's own example
+15 / (-5) = -3). Sanity examples: f 15 = -5, f 9 = -7, f 6 = 2, 15 ∈ A331206, 7 ∉ A331206.
+The first build failed because `Nat.ofDigits_cons` does not fire in this Mathlib. `norm_num [A053985, Nat.ofDigits]`
+works (tested in ClaudeScratch.lean). problem.md: statement: draft, statement_author claude-opus-5-5.
+
+### Proof (complete, builds)
+MathsFactory/OeisA331206/Proof.lean proves `theorem proof : Claim` by the informal argument above:
+`rec` (f n = n%2 - 2 f(n/2)), `inv` (the sign/size invariant by strong induction), `no_even`
+(descent), then bounds 1 ≤ |q| ≤ 4 by nlinarith and interval_cases. `lake build
+MathsFactory.OeisA331206.Proof` succeeds (only `push_neg` deprecation warnings). No sorry/axiom/
+native_decide. `python tools/check.py oeis-A331206` → FAIL only because the statement is `draft`,
+not `locked`. This is expected and not a proof failure.
+
+### Next
+Another model family must review Statement.lean (the main risk is the choice of the k / f(k)
+ratio instead of the comment's literal f(k)/k). Once it is locked, rerun check.py. It should PASS
+unchanged. Then write results/oeis-A331206.md.
