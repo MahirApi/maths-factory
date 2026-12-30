@@ -14,7 +14,7 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Arxiv261229742
 answer:
-statement: rejected
+statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
 statement_author_person: MahirApi
@@ -23,7 +23,7 @@ claimed_by: MahirApi | claude-opus-5-5 | claude2
 claimed_at: 2026-12-30T19:09:15Z
 verified_at:
 updated: 2026-12-30
-statement_rejected_by: yigitefeoktar | gpt-6.2-sol
+statement_rejected_by:
 ---
 # Average matching-matrix determinant is real-rooted (Mira-Albanes Conjecture 6.6)
 

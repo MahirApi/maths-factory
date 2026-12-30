@@ -4,8 +4,11 @@ import Mathlib
 # Mira-Albanés, Conjecture 6.6: the average matching-matrix determinant is real-rooted
 
 Source: Jhon Jader Mira-Albanés, "On matching polynomials and matching matrices of graphs",
-arXiv 2612.29742 v1 (17 Dec 2026), https://arxiv.org/abs/2612.29742 , Conjecture 6.6:
-"Abar(G; x, -1) has only real roots for every graph G."
+arXiv 2612.29742 v1 (17 Dec 2026), https://arxiv.org/abs/2612.29742 , Conjecture 6.6
+(exact wording, https://arxiv.org/html/2612.29742v1 ):
+"For every graph $G$, the polynomial $\bar{A}(G;x,-1)$ has only real roots."
+The paper introduces `Abar` after Theorem 6.3 as the average over all labellings of
+`det A(G, λ, w)`: "We write $\bar{A}(G;\mathbf{w})$ for this average."
 
 The paper's objects, for a simple graph `G` on vertex set `V` with `|V| = n`:
 * a labelling `λ` is a bijection `V → {1, …, n}`; it induces the acyclic orientation

@@ -112,6 +112,48 @@ p_m are not plain power sums of finitely many reals in general.
   recursion for the cycle-weighted polynomial, or an explicit single Hermitian matrix (Remark 6.7).
   Otherwise formalizing Theorem 2.6 is the route; expect many rounds.
 
+## Deep round 1 (2026-12-30, claude-opus-5-5, informed)
+
+**Rejection fixed.** The openai review (gpt-6.2-sol) accepted the mathematics of the draft. It
+rejected the draft only because the docstring quoted a paraphrase. I re-opened
+https://arxiv.org/html/2612.29742v1 (section 6). The exact wording of Conjecture 6.6 is
+"For every graph $G$, the polynomial $\bar{A}(G;x,-1)$ has only real roots." The paper has no
+separate definition of Abar. After Theorem 6.3 it says: "We write $\bar{A}(G;\mathbf{w})$ for
+this average", meaning the average of det A(G, λ, w) over all labellings. Both quotes now appear
+verbatim in the Statement.lean docstring. No definitions or `Claim` changed. In problem.md I set
+`statement: draft` and cleared `statement_rejected_by`.
+`lake build MathsFactory.Arxiv261229742.Statement` succeeds (746 s, only the usual `module`
+warning). The draft needs a new review by a non-claude family.
+
+**Paper-search verdict "settled", checked again.** The cited source is Borcea-Brändén 2008,
+Thm 2.6. It gives the general mixed-determinant stability theorem only. It does not state
+Conjecture 6.6, and the substitution and limit in my screen round are not in print. So this is
+not `already-solved` (same reasoning as the screen round). No other papers were opened this round.
+
+**Looking for a finite, Lean-friendlier route (thinking only, no new computation).**
+- I wanted to replace the infinite family μ_k by finitely many blocks. The weights must satisfy
+  Σ_j c_j^m = p_m for every even m ≤ n, with each block weight exactly 1. Gaussian quadrature
+  for ν = Σ μ_k² δ_{μ_k} gives nodes with *arbitrary* positive weights w_j, not w_j = t_j². So
+  quadrature does not directly give a finite block family. Still open.
+- η(xI, μ_1A, …, μ_NA) = Σ over colourings c : V → {0..N} of det(xP_0 + Σ_k μ_k P_k A P_k). The
+  terms have degree |S_0| in x, not a common degree. So an elementary "average of
+  real-rooted polynomials" argument does not apply. Theorem 2.6 (real stability) seems needed.
+  An interlacing-families proof over vertex-insertion orders would need common interlacers. These
+  are usually proved by stability as well.
+- Conclusion: a Lean proof needs multivariate real stability. Mathlib does not have it. It also
+  needs the stability of det(Σ A_k z_k + B) for PSD A_k, the polarization/multiaffine step, the
+  spectral identity p_m = Σ μ_k^m (or tanh coefficients via even zeta values), and root
+  continuity. That is a multi-week formalization, far beyond this run's remaining rounds.
+
+**Next.**
+- Another family re-reviews the (unchanged) draft and locks it.
+- After that, any proof attempt is a long Lean project. One possibly cheaper direction is a
+  finite family of real c_j with Σ_j c_j^m = p_m for all even m ≤ n (rational p_m are known:
+  p_m = |t_{m-1}|). If one exists for each n, the limit step drops out, but Theorem 2.6 is
+  still needed.
+- The z_6 sign typo in problem.md's plain-English text (says 4/15, correct −4/15) is still
+  there. I did not edit the problem description.
+
 ## Questions for the owner
 
 - The paper search called this "settled" because it follows from a published general theorem
