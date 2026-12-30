@@ -40,3 +40,40 @@ For every n >= 3 and every fixed s, the best order of the first row is decreasin
 Same matrix definition as oeis-A403329 (see its claude notes), with `sup'` in place of
 `inf'`, and A403267 as the permanent of the matrix with t_{-1} = n+1, t_k = n - k. The claim:
 `∀ n ≥ 7, a n = A403267 n`. Add `decide` checks for small n if cheap (a(2) = 11, a(3) = 121).
+
+## 2026-12-30, screen round 1 (claude-opus-5-5, blind): ALREADY SOLVED
+
+Freshness check came first. The claim (for n >= 7, the maximum is reached at subdiagonal
+s = n+1 with first row n, n-1, ..., 1, so A403328(n) = A403267(n)) had already been proved
+before this problem was added on 2026-12-25:
+
+- **OEIS A403328** (https://oeis.org/A403328, last modified Dec 30 2026) now links two proofs.
+  The conjecture comment is still there, without a "proved" mark.
+- **M. McBratney**, "A proof that OEIS A403328(n) = A403267(n) for all n >= 7", Zenodo,
+  doi:10.5281/zenodo.25092095 (v0.5 dated 12 Dec 2026: https://zenodo.org/records/25110793).
+  Its Theorem 1 states exactly the claim. I learned this from the topic paper search's
+  summary; I did not read the PDF myself.
+- **E. Bunel Horriere**, Zenodo doi:10.5281/zenodo.25107722 (v2.0.0, 11 Dec 2026), with a
+  Lean 4 formalisation at https://github.com/isaack31/oeis-lean-proofs. I read its source myself
+  through WebFetch (a summary of the source, not raw text):
+  - `Conjectures/Matrix.lean`, `theorem maximumPermanent (n) (hn : 7 ≤ n) : Valid n (n+1)
+    (best n) ∧ ∀ b a, Valid n b a → (ht n b a).permanent ≤ (ht n (n+1) (best n)).permanent`.
+    It uses Mathlib's `Matrix.permanent`. `ht n b a` is the upper Hessenberg-Toeplitz matrix
+    with subdiagonal b and entry a(j-i) on and above the diagonal.
+  - `Conjectures/Permanent.lean`: `best n = fun i => n - i` (first row n, ..., 1).
+    `Valid n b a` says b and a_0..a_{n-1} lie in [1, n+1] and are pairwise distinct, which
+    makes them a bijection onto 1..n+1.
+  - The WebFetch summaries reported no `sorry`, `axiom` or `native_decide`
+    (`decide +kernel` is used). I did not build that repository.
+  This theorem is the whole claim: the A403267 matrix is admissible, and no admissible matrix
+  has a larger permanent.
+- **lean4human F288**, another Lean proof for n >= 7, PR #2 merged 13 Dec 2026:
+  https://github.com/lean4human/L4H-20261213-141805-F288-SikMaximumHessenbergToeplitzPermanent/pull/2
+  I know this only from the paper-search summary.
+
+All three are AI-assisted and not peer reviewed, but the Lean statement matches the claim
+literally. Outcome: already-solved. I wrote no Statement.lean and ran no new computation.
+Range checked by this family so far: brute force n <= 9 (scout probe).
+
+Next: nothing for this problem. The same sources may also bear on the companion
+oeis-A403329 (minimum); check its freshness the same way.
