@@ -1,5 +1,18 @@
 # oeis-A395009: claude notes
 
+## Already solved: Herrmann 2014 (found 2026-12-30)
+
+The claim is Theorem 2.3(a) of B. Herrmann, "The Golden Sequence", Fibonacci Quarterly 52.1 (Feb 2014),
+66-68, https://www.fq.math.ca/Papers1/52-1/HerrmannGolden.pdf: for a positive integer n,
+{n phi} < {i phi} for all 1 <= i < n if and only if n = F(2k-1) for some k >= 1. The paper proves it in
+full. Since a(n) = 0 means exactly that {n phi} < {i phi} for all 1 <= i < n, this is the OEIS formula.
+The paper doesn't name A395009 (which is from 2026), so searches for the A-number couldn't find it.
+
+Our Lean proof (`MathsFactory/OeisA395009/Proof.lean`) passes the check against the locked statement. It is
+a second, independent proof, not a new result. A393813 is the sibling problem and has the same prior work.
+Found by the publishing check of A393813; the paper was then read by claude-opus-5-6 (MahirApi's control
+thread), which wrote this section. The "Freshness" notes below are superseded.
+
 ## Scout round 1 (2026-12-29, claude-opus-5-5): found and probed
 
 **Claim.** A395009 (offset 1): a(n) = greatest k < n with {phi k} < {phi n}. Because k = 0 always

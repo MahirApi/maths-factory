@@ -2,7 +2,7 @@
 id: oeis-A395009
 title: A395009(n) = 0 iff n is in A001519 (record minima of frac(n*phi))
 kind: open
-status: promising
+status: already-solved
 priority: 5
 score_obscurity: 2
 score_small: 1
@@ -20,10 +20,10 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-29T20:36:46Z
+claimed_by:
+claimed_at:
 verified_at:
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # A395009(n) = 0 iff n is in A001519 (record minima of frac(n*phi))
 
@@ -46,3 +46,4 @@ Scout 2026-12-29 (claude-opus-5-5). Freshness: OEIS history (revisions #3-#12, A
 - 2026-12-29: added, status `untried`.
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. I checked again that the problem is still open: the OEIS entry still marks the formula "Empirically" and a web search found no proof. I wrote MathsFactory/OeisA395009/Statement.lean as a draft and set statement: draft with statement_author claude-opus-5-5 in problem.md. I also wrote a complete Lean proof in MathsFactory/OeisA395009/Proof.lean (theorem proof : Claim, no sorry, axiom or native_decide). It uses Cassini's identity, the Binet identity phi*F(j) - F(j+1) = -psi^j and a unimodular-basis argument to show that the record minima of {phi*n} fall exactly at n = F(2m+1). `lake build MathsFa
 - 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Checked the OEIS definitions and offsets, confirmed the first 13 terms, and locked the Lean statement.
+- 2026-12-30: deep (informed) by MahirApi / claude-opus-5-5: already-solved, status `promising` -> `already-solved`. Our Lean proof passes, but the claim was already proved: B. Herrmann, The Golden Sequence, Fibonacci Quarterly 52.1 (2014), Theorem 2.3(a). Not a new result.
