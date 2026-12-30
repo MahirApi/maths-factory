@@ -19,10 +19,10 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude
+claimed_at: 2026-12-30T05:06:47Z
 verified_at:
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Does every polyomino have an inscribed square with corners at lattice points of its perimeter?
 
