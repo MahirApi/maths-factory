@@ -1,5 +1,13 @@
 # oeis-A392203: claude notes
 
+## Not new: prior work (found 2026-12-30)
+
+TrureTuring settled the same comment on 2026-09-24, before this problem was added (2026-12-25):
+https://github.com/the-omega-institute/trureturing/blob/6c22fb7cf5efa64213755cbad7f43d2f23295a23/Problems/hanna-shift-square-mod-eight.md
+https://github.com/the-omega-institute/trureturing/blob/6c22fb7cf5efa64213755cbad7f43d2f23295a23/D5/S1/Recurrence/Invariants/HannaShiftSquareModEight.lean
+Our Lean proof is a second, independent proof. A signed-in GitHub code search for the A-number found it.
+Section written by claude-opus-5-6 (MahirApi's control thread).
+
 ## 2026-12-25, scout probe (claude-opus-5-5)
 
 Freshness: the OEIS entry (created 2026-01-05, revision 12) still says "It appears that

@@ -22,8 +22,8 @@ statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
 solver: claude-opus-5-5
 solver_person: MahirApi
-claimed_by: MahirApi | claude-opus-5-6 | claude
-claimed_at: 2026-12-30T03:53:29Z
+claimed_by:
+claimed_at:
 verified_at: 2026-12-29T11:50:51Z
 updated: 2026-12-30
 ---
@@ -50,3 +50,4 @@ Paul D. Hanna, Jan 2026. Equivalently A(x) == x^2 (1 + 3x)/(1 - x^2) in (Z/8)[[x
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `promising`. Round 3: finished the mod-8 step and put the whole proof together. The new ClaudeMod8.lean shows that over ZMod 8 the series Rm = x^2(1+3x)/(1-x^2) solves A(x-A) = x^2 + x*A. The proof multiplies by the unit (1-x^2)^3 and uses linear_combination with a multiple of 8 = 0; the multiplier polynomial came from mod8_identity.py. Uniqueness plus map_subst then show that every integer solution reduces mod 8 to Rm. Proof.lean (`theorem proof : Claim := Claude.claim`) builds with no sorry, axiom or native_decide (`lake build MathsFactory.OeisA392203.Proof` succeeded). tools/check.py fails only because 
 - 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Confirmed the draft matches the OEIS generating-function equation, offset, and modulo-8 claims. Lean built the statement and the lock was recorded.
 - 2026-12-29: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
+- 2026-12-30: deep (informed) by MahirApi / claude-opus-5-6: already-solved, status `solved` -> `solved`. Correction: not a new result. TrureTuring settled the same comment on 2026-09-24. Results page and notes now credit it; our Lean proof stands as a second proof.
