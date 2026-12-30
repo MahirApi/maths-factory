@@ -2,7 +2,7 @@
 id: arxiv-2612-29742
 title: Average matching-matrix determinant is real-rooted (Mira-Albanes Conjecture 6.6)
 kind: open
-status: untried
+status: promising
 priority: 5
 score_obscurity: 3
 score_small: 1
@@ -14,13 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Arxiv261229742
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-30T15:39:05Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-30
 ---
@@ -43,3 +43,4 @@ Posed by Jhon Jader Mira-Albanes, 'On matching polynomials and matching matrices
 ## Status history
 
 - 2026-12-30: added, status `untried`.
+- 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Conjecture 6.6 of arXiv 2612.29742 (the average of det(xI + iB_λ) over all labellings is real-rooted) is true by a paper argument; nothing is checked in Lean. I opened Borcea–Brändén 2008 (Duke 143, arXiv math/0607755): its Theorem 2.6 is a general result on mixed determinants and never states this conjecture. The steps: a uniform labelling behaves like i.i.d. uniform labels, so the cycle weights are p_m = tr K^m for the Hermitian kernel K = i·sign(t−s), whose eigenvalues are 2/((2k+1)π). Truncating gives η(xI, μ_k A), which Theorem 2.6 makes real-rooted, and a limit finishes the proof. I did 
