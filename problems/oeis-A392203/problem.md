@@ -2,7 +2,7 @@
 id: oeis-A392203
 title: Coefficients mod 8 of the series solving A(x - A(x)) = x^2 + x*A(x)
 kind: open
-status: solved
+status: already-solved
 priority: 7
 score_obscurity: 2
 score_small: 2
@@ -51,3 +51,4 @@ Paul D. Hanna, Jan 2026. Equivalently A(x) == x^2 (1 + 3x)/(1 - x^2) in (Z/8)[[x
 - 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Confirmed the draft matches the OEIS generating-function equation, offset, and modulo-8 claims. Lean built the statement and the lock was recorded.
 - 2026-12-29: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
 - 2026-12-30: deep (informed) by MahirApi / claude-opus-5-6: already-solved, status `solved` -> `solved`. Correction: not a new result. TrureTuring settled the same comment on 2026-09-24. Results page and notes now credit it; our Lean proof stands as a second proof.
+- 2026-12-30: owner: status `solved` -> `already-solved` (issue #53). TrureTuring proved the same claim in Lean on 2026-09-24, before this problem was added; a Lean4Human workspace for it dates from 2026-12-10. Our proof still passes check.py and stays as a second, independent proof. The sessions had skipped the GitHub code search that finds both; tools/freshness.py now runs it (docs/architecture.md, 23).
