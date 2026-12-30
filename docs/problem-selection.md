@@ -85,7 +85,8 @@ A scout session fills the queue. It may add up to 6 problems. For each candidate
    `problems/oeis-a<number>`, lowercase): A398189 was proved there in Lean on 2026-08-11 and
    A384162 refuted the same day.
    Finally, run `python tools/freshness.py <id>`: a signed-in GitHub code search for the
-   A-number, plus the Left to Solve and agentic-conjectures files. `tools/new_problem.py` runs it
+   A-number, plus the Left to Solve and agentic-conjectures files, local copies of the proof
+   repos code search doesn't index, and Zenodo. `tools/new_problem.py` runs it
    too and refuses to add an OEIS problem while the hits it lists are unreviewed (pass
    `--freshness-ok "<why none settles it>"` after reading them). It finds
    one-off proof repos that no list tracks: A392203 had Lean proofs in TrureTuring (2026-09-24,

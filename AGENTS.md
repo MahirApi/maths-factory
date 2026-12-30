@@ -114,7 +114,9 @@ models found what.
    `session.py end` runs the search again for a new result and refuses while its hits are
    unreviewed; if none settles the claim, pass `--freshness-ok "<why, per repo>"`. The search
    needs `gh` signed in. On 2026-12-29 a result here turned out to have two earlier Lean proofs
-   on GitHub that this search finds at once, because the sessions had skipped it.
+   on GitHub that this search finds at once, because the sessions had skipped it. On 2026-12-30
+   a sweep found 21 more published results proved elsewhere first; the search now also covers
+   proof repos GitHub's code search doesn't index, and Zenodo.
 2. **Statement.** If `statement: missing`, write `Statement.lean` (see below), set
    `statement: draft` and `statement_author: <your model id>` in problem.md (`session.py end`
    adds your person as `statement_author_person`). You may research

@@ -246,6 +246,12 @@ GitHub. The instructions asked for the search, but sessions skipped it ("gh code
 unavailable"), and the contributor caught it, not the factory (issue #53). A written rule depends
 on every model following it; a tool step and a gate rule don't. Hits still need a reader: the
 search can't tell a proof from a passing mention.
+*Extended 2026-12-30:* a sweep of all published results found 21 more proved elsewhere first,
+several missed by code search because GitHub doesn't index some repos at all
+(markprizmic1-source/oeis-conjecture-proofs, joaquinkeonimenendez-ops/oeis-conjecture-proofs and
+two others), and some only on Zenodo. The search now also greps local shallow copies of those
+repos (`UNINDEXED` in tools/freshness.py, refreshed every 6 hours in ~/.cache/maths-factory) and
+queries Zenodo. Add any other unindexed repo you find to `UNINDEXED`.
 
 ### 24. Ideas and problem reports come in as issues (2026-12-30)
 
