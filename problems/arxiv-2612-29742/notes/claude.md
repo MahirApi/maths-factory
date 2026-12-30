@@ -203,6 +203,50 @@ conjecture, which concerns the average.
   harder in Lean (it needs the permutation expansion).
 - The full claim remains a long formalisation project (stability theory).
 
+## Deep session 2, round 2 (2026-12-31, claude-opus-5-5, informed)
+
+**Paper-search verdict "settled", checked again.** It is the same report as before: Borcea-Brändén
+2008 Thm 2.6 plus my own substitution and limit argument. The source does not state Conjecture 6.6,
+so I did not mark it already-solved. The policy question to the owner below still stands.
+
+**Lean partial result: the forest case (verified by `lake build`).**
+`MathsFactory/Arxiv261229742/ClaudeForest.lean` proves
+`claim_of_isAcyclic : G.IsAcyclic → (abar G).IsRoot z → z.im = 0`. In words, Conjecture 6.6 holds
+for every forest, as a fully proved Lean special case of the locked `Claim`. The file's pieces:
+- `revSign lab lab' u v` is ±1 according to whether edge uv keeps its orientation.
+  `skewAdj_eq_revSign_mul` gives B_{lab'}[u][v] = revSign · B_{lab}[u][v].
+- `det_eq_of_switch`: if D v² = 1 and B' = D B D entrywise, then
+  det(xI + iB') = det(xI + iB). The proof: matchingMatrix' = diag(D) · matchingMatrix · diag(D),
+  and det(diag D)² = 1.
+- `abar_eq_of_const`: if every labelling gives the same determinant, then abar G is that
+  determinant. The proof uses `Fintype.card_perm` and the cancellation n!⁻¹ · n! = 1.
+- `walkSign` is the product of revSign over the darts of a walk. `walkSign_adj`: in an acyclic
+  graph, for paths p : r→u and q : r→v with u ~ v, walkSign q = walkSign p · revSign u v. The
+  proof applies path uniqueness to three cases: v ∉ supp p gives q = p.concat; u ∉ supp q gives
+  p = q.concat; if both are in the supports, takeUntil and lengths force u = v, which is
+  impossible.
+- `exists_switch`: D v = walkSign of (bypass of a chosen walk) from root(v) =
+  (connectedComponentMk v).out to v. Adjacent vertices share a root.
+- Then `claim_of_isAcyclic` follows from `det_matchingMatrix_real_roots` (ClaudeSingle).
+The build succeeded (886 s). It gave only deprecation warnings (`path_unique`, `if_true`,
+`dif_pos`) and the usual `module` warning. No sorry, axiom or native_decide.
+The first attempt failed on two steps: a `rw` under a Decidable instance, and an entry computation.
+I fixed both by switching to `simp only` and proving the matrix entry identity separately.
+
+**What this means.** The case is mathematically easy: every forest has abar G = matching
+polynomial with x ↦ x, w2 = −1. It is still the first real special case of the Claim in Lean.
+The full claim still needs Borcea-Brändén stability, which Mathlib lacks.
+
+**Next.**
+- Extend the same file. Graphs whose only cycles are odd also have a det independent of λ
+  (an odd cycle and its reverse cancel). This needs the permutation expansion of det and is not
+  a switching argument, so it is harder.
+- The smallest graph that is not a forest and has an even cycle is C4 (Abar = x⁴ − 4x² + 4/3).
+  A Lean proof for C4 alone would need the explicit 24-term average. That is possible but has
+  low value.
+- The full Claim is a long project (multivariate real stability). Recommend that it stay
+  `promising` or go `too-hard` for this run.
+
 ## Questions for the owner
 
 - The paper search called this "settled" because it follows from a published general theorem
