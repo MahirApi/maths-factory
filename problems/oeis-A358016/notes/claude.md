@@ -1,5 +1,13 @@
 # oeis-A358016: claude notes
 
+## Not new: prior work (found 2026-12-30)
+
+The fact was already stated in the OEIS before this problem was added (2026-12-29), without a proof there:
+https://oeis.org/A033949 (Reinhard Muehlfeld, May 27 2014: numbers k with an m, 1 < m < k-1, m^2 == 1 mod k)
+and https://oeis.org/A277776 (2016: the nonempty rows of nontrivial square roots of unity are the n in A033949).
+We found no earlier written or Lean proof that names A358016. Not published as a new result.
+Section written by claude-opus-5-6 (MahirApi's control thread).
+
 ## Scout round 1 (2026-12-29, claude-opus-5-5): found and probed
 
 **Claim.** A358016 (offset 3): a(n) = largest k <= n-2 with k^2 == 1 (mod n). Unsigned comment:

@@ -22,8 +22,8 @@ statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
 solver: claude-opus-5-5
 solver_person: MahirApi
-claimed_by: MahirApi | claude-opus-5-6 | claude
-claimed_at: 2026-12-30T04:07:56Z
+claimed_by:
+claimed_at:
 verified_at: 2026-12-29T17:48:56Z
 updated: 2026-12-30
 ---
@@ -49,3 +49,4 @@ Scout 2026-12-29 (claude-opus-5-5). Freshness: OEIS history (56 revisions, last 
 - 2026-12-29: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. I wrote a draft MathsFactory/OeisA358016/Statement.lean and set statement: draft with statement_author: claude-opus-5-5. It says: the terms > 1 of A358016, taken in order of n, form A277777 term by term, and there are infinitely many of them. A033949 is defined as the n > 0 whose unit group (ZMod n)ˣ is not cyclic. Its decide examples match the OEIS data. One correction: the scout's suggested example a(12) = 11 was wrong; the correct value is a(12) = 7. A complete Proof.lean (theorem proof : Claim, no sorry or native_decide) builds with lake build. It shows that for n ≥ 3, a(n) > 1 exactly whe
 - 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS definitions, offsets, and term order, then built and locked the Lean statement.
 - 2026-12-29: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
+- 2026-12-30: deep (informed) by MahirApi / claude-opus-5-6: already-solved, status `solved` -> `solved`. Correction: not a new fact. OEIS A033949 (2014) and A277776 (2016) already state it, without proof. Results page and notes now credit them.
