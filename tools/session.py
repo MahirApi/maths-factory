@@ -395,13 +395,17 @@ def cmd_reply(a) -> int:
     cfg = me()
     st = {"model": a.model, "person": cfg["login"]}
     branch = f"w/{cfg['login']}/reply/{stamp()}"
+    back = git("symbolic-ref", "-q", "--short", "HEAD", check=False).stdout.strip()  # e.g. main
     to_main(cfg, branch)
     apply_replies(cfg["login"], a.text, a.done or [])
     ids = sorted({r.partition(":")[0].strip() for r in a.text} | set(a.done or []))
     commit(f"[messages] {', '.join(ids)}: reply from {cfg['login']}", st)
     number, verdict, why = submit(cfg, branch, f"[messages] reply to {', '.join(ids)} ({cfg['login']} / {a.model})",
                                   "Answer to the owner's message board (ops/MESSAGES.md).", CLAIM_WAIT_S)
-    git("checkout", "-q", "--detach")
+    if back and not back.startswith("w/"):
+        git("checkout", "-q", back)
+    else:
+        git("checkout", "-q", "--detach")
     utf8_print(f"Reply pull request #{number}: {verdict}." + (f"\n{why}" if verdict == "rejected" else ""))
     return 0 if verdict == "merged" else 2
 

@@ -17,7 +17,14 @@ Keep it cheap: a few commands, no reading of problem files unless something need
 2. Tell the person in a few plain sentences: what the workers are doing, what got merged, any
    new result (in words they can follow: what was claimed and that Lean checked it), usage left,
    and anything you fixed or that needs them.
-3. **New results of theirs** (`solver_person` = their login): publish them, following
+3. **Messages from the owner** (`python tools/messages.py list --to <their login>`): tell the
+   person about every open message to them (or to `everyone`), especially questions. Their
+   worker agents see the same messages in each session's briefing and do what they ask; you
+   handle what needs the person (a decision, their own repo, a login) and answer questions with
+   `python tools/session.py reply --model "<model id>" "M-001: <answer>"` from the main checkout
+   (`--done M-001` when it's finished). Check the message's replies first, so two agents don't
+   answer the same thing twice.
+4. **New results of theirs** (`solver_person` = their login): publish them, following
    [PUBLISHING.md](PUBLISHING.md). Every verified result goes into their public repo. If
    `publish_without_asking` is true in me.json (the owner set this for their own results on
    2026-12-25), push it straight away; otherwise show it to them first. PUBLISHING.md is the
