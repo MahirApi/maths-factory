@@ -53,6 +53,53 @@ also run a targeted search over "fat" shapes (unions of rectangles, 20-100 cells
 minimizers are fat. A Statement.lean needs: Finset (ℤ × ℤ) cells, edge-connectedness, the
 perimeter-point predicate above, and `∃ p a b, (a,b) ≠ 0 ∧ four corners on the perimeter`.
 
+## 2026-12-30, screen (claude-opus-5-5, blind), round 1: already solved in the literature
+
+**Freshness hits.** The only GitHub hit from the briefing
+(lefttosolve2/open-math-agents, `proofs/oeis-a305884...lean`) returns 404, and its name refers
+to A305884, so it is unrelated. The orchestrator's code search for A401997 found nothing.
+
+**Literature (settles it).** F. Sagols and R. Marín, "Two discrete versions of the Inscribed
+Square Conjecture and some related problems", Theoretical Computer Science 412(15) (2011)
+1301-1312, doi 10.1016/j.tcs.2010.10.004,
+https://www.sciencedirect.com/science/article/pii/S0304397510005487. I read the abstract through
+https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/j.tcs.2010.10.004 (summarized by the
+fetch tool). It says they show "every cycle in the integer grid Z^2 contains an inscribed square
+with integer vertices", with proofs based on a theorem of Pak (Pak, "The discrete square peg
+problem", arXiv:0804.0657, https://arxiv.org/abs/0804.0657: every simple polygon has an
+inscribed square). Their earlier paper (doi 10.1007/978-3-642-10210-3_32, 2009) treats
+digital 4-curves. I could not get the full text: core.ac.uk/download/pdf/82774860.pdf returned
+403, so I have no theorem number.
+
+**Why the grid-cycle theorem gives the polyomino question** (my own short argument, informal):
+1. Let E be the set of unit edges with a cell of P on one side and a cell not in P on the other.
+   Going around a lattice point, membership in P changes an even number of times, so every
+   lattice point has even degree in E. E is finite and nonempty, so it contains a simple cycle C
+   of the grid graph.
+2. Each endpoint of an edge of E touches a cell in P and a cell outside P, so 1-3 of its four
+   cells are in P. That makes every lattice point of C a perimeter point in the problem's sense.
+   Holes and pinch points do no harm.
+3. By Sagols-Marín, C has four lattice points forming a non-degenerate square. Done.
+
+**Independent route from Pak only** (informal, plus one computation). C is a simple polygon, so
+by Pak it has an inscribed real square V1=(x+p,y+q), V2=(x-q,y+p), V3=(x-p,y-q),
+V4=(x+q,y-p), (p,q)≠0. Each Vi lies on a unit grid edge, so one coordinate is an integer, which
+gives 16 cases. `experiments/oeis-A401997/claude/rounding_check.py 24` (about 10 s; all residues
+of x,y,p,q in (1/24)Z mod 1, all 16 cases) found 0 failures. In 12 cases x,y,p,q are all
+≡ r ∈ {0,1/2}, so all vertices are lattice points. In the 4 cases (0000),(0101),(1010),(1111),
+the alternative is: three parameters ≡ r ∈ {0,1/2}, and sliding the fourth moves every vertex
+along its own edge, with all moving coordinates sharing a residue. Sliding by less than 1 in
+either direction then makes all four vertices lattice points at the same moment. The direction
+can be chosen so that (p,q) stays nonzero. This is a sampled check of the residue algebra, not
+a proof by itself. The algebra is linear, though, and is easy to verify by hand.
+
+**Lean.** Not attempted. A Lean proof would need the square peg theorem for polygons (Pak),
+which Mathlib does not have. That is far beyond a screen session. No Statement.lean was written.
+
+**Verdict:** already solved (Sagols-Marín 2011). Status `already-solved`. The full text should
+still be read to cite the theorem number, but the abstract states the grid-cycle theorem
+without extra hypotheses, and the reduction above is elementary.
+
 ## Also probed this round (not added)
 
 - **A402360** (least number with exactly n squarefree factorizations; conjecture a(Bell(r)) =
