@@ -136,3 +136,72 @@ regions where phi = shift(2,1,0) fails. Then write the a = 3 case-by-case proof 
 to binary words where size is a local window function; the convex-order claim would then become
 a statement about random a-subsets of Z_n. (3) The draft statement still needs review by another
 family.
+
+## 2026-12-30 screen, round 3 (claude-opus-5-5, worker claude2, blind)
+
+Idea: find out exactly where the staircase row-shift map stops working.
+
+**The map.** phi(l)_i = l_i + (a − i) if l_i > 0, and 0 otherwise. It sends R-ideals, given by row
+lengths l_1 ≥ … ≥ l_a, to T-ideals. For a = 2 this is round 1's (l1+1, l2), and for a = 3 it is
+shift (2,1,0). Call an R-ideal *good* if phi(l) and phi(ρl) are both T-ideals, phi∘ρ_R = ρ_T∘phi
+at l, and #antichain is preserved.
+
+**Computation 1.** `a3_exceptional.py B [z] [summary]` for a = 3 and b = 4, 7, 10, 15:
+- The bad R-orbits are exactly the b orbits that pass through a one-row ideal (j,0,0).
+- The T-orbits not hit by phi of a good R-orbit are exactly the b T-orbits through some (j,0,0).
+- All these orbits have length n.
+- phi gives a size-preserving bijection between the remaining orbits (an equivariant bijection
+  on good orbits; this is checked by computation, not proved).
+- Among the b one-row orbits, the only necklace common to both sides (for b ≥ 5) is
+  1112 3^(b−3) 2, the "exceptional orbit" of round 2. It is R's orbit of (1,1,0) and T's orbit of
+  (2,1,0). For b = 4 there are two common necklaces, which matches the cancellation seen in
+  round 2.
+- The other b−1 one-row orbits on each side are exactly round 2's differing pairs.
+
+So **for a = 3 the whole difference F_R − F_T lives on the b orbits through one-row ideals.**
+A hand proof needs three steps:
+- (i) phi commutes with ρ and preserves size off those orbits. This is a local case check on
+  row-length rowmotion.
+- (ii) Write the b one-row orbits on each side explicitly. Each is a near-diagonal staircase
+  path of length n, as in the b = 7 printout.
+- (iii) Do round 2's window computation.
+This is all elementary, but it has many cases and I have not written it out.
+
+**Computation 2: general a.** `shift_general.py A B`, run for (2,8), (3,9), (4,5), (4,8), (5,7).
+In every case the bad R-orbits are **exactly** the orbits that pass through an ideal with at most
+a−2 nonzero rows, and every other orbit is good. Counts of good orbits out of all orbits:
+- (2,8): 4/5
+- (3,9): 10/19
+- (4,8): 10/43
+- (4,5): 1/14
+- (5,7): 3/66
+
+So the staircase shift is a size-preserving equivariant matching only on orbits that stay at
+≥ a−1 nonzero rows. For a ≥ 4 that is a small minority of orbits, and the rest (those dipping to
+≤ a−2 rows) carry the whole difference. This matches the asker's remark that orbitwise
+contributions can be negative for a = b = 4. This suggests an induction on a: orbits through
+"few-row" ideals might be described by a smaller trapezoid or rectangle. I did not find such a
+reduction.
+
+**Range checked this round.** a = 3 with b ∈ {4, 7, 10, 15}. General-a law for
+(a,b) ∈ {(2,8), (3,9), (4,5), (4,8), (5,7)}. Every run took under a minute. Nothing is in Lean.
+
+**Screen verdict.**
+- **Evidence for the claim:** no counterexample for a+b ≤ 22.
+- **a = 2:** informal proof (round 1).
+- **a = 3:** reduced by computation to an explicit list of b one-row orbits, with a closed form for
+  H_k (round 2).
+- **a ≥ 4:** I found no short argument. The orbit-matching methods cover too few orbits.
+
+A full Lean proof of the claim, which is for all a and b, is not in sight. A Lean proof of a = 2
+alone would be a partial lemma, not the claim. Recommended status: `stuck`. The draft
+Statement.lean still needs review by another family.
+
+**Next (for any family).**
+- (1) Look for a recursive description of the orbits through ideals with ≤ a−2 nonzero rows,
+  perhaps via the (a−1)-trapezoid. That would allow an induction on a.
+- (2) Try a generating-function approach for k = 2 alone: the joint law of (#A, #ρA).
+- (3) Review the draft statement.
+
+**Literature check.** Not repeated this round (see round 1). The MathOverflow page itself has
+still not been opened in a browser.

@@ -43,3 +43,4 @@ Asked on MathOverflow on 2026-12-30 by Tony Lee; no answer when fetched (comment
 ## Status history
 
 - 2026-12-30: added, status `untried`.
+- 2026-12-30: re-scored, priority 5 -> 5: After a 3-round screen: no counterexample for a+b<=22; a=2 has an informal proof and a=3 is reduced by computation; for a>=4 orbit matching covers few orbits, so the full claim looks research-level
