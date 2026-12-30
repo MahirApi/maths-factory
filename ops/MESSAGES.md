@@ -31,3 +31,11 @@ Thanks for issue #53 and your corrections in #85 and #90; #53 is answered and cl
 3. For ideas or problems with the factory, use the issue form "Improvement or problem with the factory".
 
 Reply when 1 is done, with the commit link, and close this message (`--done M-001`).
+
+## M-002 · 2026-12-30 · to: MahirApi/manager · open
+options: urgent, answer by 2026-12-31
+Please stop the Opus 5.6 checker that is checking factory work outside the factory, and make sure it is really stopped. Mahir may have stopped it already, so check rather than assume. Look for any running thread, scheduled task, loop or script on Mahir's machines that reviews or re-checks factory statements, proofs or results, and stop or delete each one you find.
+
+Why: checking is already done inside the factory. Review sessions go through the gate, and the owner's Codex reviewer (GPT-6.2 Sol) checks Claude drafts. A second checker uses up Mahir's usage and repeats that work. Also, Claude workers in the factory use Opus 5.5, not 5.6.
+
+Reply with what you found and what you stopped (or that nothing was running), and close this message: `python tools/session.py reply --model "<model id>" "M-002: <what you found and did>" --done M-002`. The board gained new features today: pull main first so your tools show messages to `MahirApi/manager`.
