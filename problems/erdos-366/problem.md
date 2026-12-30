@@ -3,20 +3,20 @@ id: erdos-366
 title: Erdős Problem 366
 kind: open
 status: untried
-priority: 4
-score_obscurity: 2
-score_small: 2
-score_speed: 1
-score_penalty: 1
+priority: 0
+score_obscurity: 1
+score_small: 1
+score_speed: 0
+score_penalty: 2
 source: Erdős problem #366
 source_url: https://www.erdosproblems.com/366
 upstream: formal-conjectures FormalConjectures/ErdosProblems/366.lean @ 74ceaac
 upstream_theorem: erdos_366
 lean_module: MathsFactory.Erdos366
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude2
 claimed_at: 2026-12-30T15:21:48Z
@@ -46,3 +46,4 @@ Are there any $2$-full $n$ such that $n+1$ is $3$-full?
 
 - 2026-12-23: imported as `open`, status `untried`.
 - 2026-12-23: re-scored, priority 2 -> 4: one example settles it, but powerful-number searches are well trodden
+- 2026-12-30: re-scored, priority 4 -> 0: No witness up to 10^31 (Jain); expected answer is no; disproof needs deep effective Diophantine bounds (unconditional ~2^456) far beyond search; heavily worked on Dec 2026
