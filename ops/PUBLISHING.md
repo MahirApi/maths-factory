@@ -50,7 +50,8 @@ person: a wrong or already-known result published under their name is what gets 
    or the problem page and its history page (`oeis.org/history?seq=A......`: a proof is often
    added only as a Links line while the comment still says "Apparently"), and redo the checks in
    [docs/problem-selection.md](../docs/problem-selection.md#scout-sessions), step 1: Left to
-   Solve, TrureTuring, aiXiv, agentic-conjectures and a GitHub code search for the A-number.
+   Solve, TrureTuring, aiXiv, agentic-conjectures and a GitHub code search for the A-number
+   (`python tools/freshness.py <id>` does the GitHub part; read every hit).
    During the first runs about a quarter of the problems we worked on (21 of 87) turned out to be settled already,
    most of them in those places and not on the OEIS page. If someone settled it before the
    problem was added here, don't publish it as new: set the problem `already-solved` (a short

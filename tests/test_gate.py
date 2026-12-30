@@ -41,6 +41,11 @@ def write(path, text):
     p.write_bytes(text.encode())
 
 
+def add_line(pid, line):
+    p = R / f"problems/{pid}/problem.md"
+    p.write_bytes((p.read_text(encoding="utf-8").rstrip("\n") + f"\n- 2026-12-30: {line}\n").encode())
+
+
 def edit_meta(pid, **kv):
     p = R / f"problems/{pid}/problem.md"
     t = p.read_text(encoding="utf-8")
@@ -154,8 +159,14 @@ PAGE = "# result\n\n## The statement in plain English\n\nx\n\n## The idea\n\nx\n
 h = commit_on("claimed", "c8", lambda: (edit_meta(P, status="solved", solver="claude-opus-5-5", solver_person="alice",
                                                    claimed_by="", claimed_at=""),
                                         write(f"MathsFactory/OeisA135508/Proof.lean", "import Mathlib\n"),
+                                        add_line(P, "freshness check: GitHub code search for A135508 found nothing outside the factory."),
                                         write(f"results/{P}.md", PAGE)))
 results.append(expect("new result -> build", gate(h, "alice", "claimed"), "merge", build=[P]))
+h = commit_on("claimed", "c8d", lambda: (edit_meta(P, status="solved", solver="claude-opus-5-5", solver_person="alice",
+                                                    claimed_by="", claimed_at=""),
+                                         write(f"MathsFactory/OeisA135508/Proof.lean", "import Mathlib\n"),
+                                         write(f"results/{P}.md", PAGE)))
+results.append(expect("new result without the freshness record", gate(h, "alice", "claimed"), "reject", contains="freshness check"))
 h = commit_on("claimed", "c8b", lambda: (edit_meta(P, status="solved", solver="claude-opus-5-5", solver_person="alice",
                                                     claimed_by="", claimed_at=""),
                                          write(f"MathsFactory/OeisA135508/Proof.lean", "import Mathlib\n")))

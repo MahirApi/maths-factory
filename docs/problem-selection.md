@@ -84,13 +84,19 @@ A scout session fills the queue. It may add up to 6 problems. For each candidate
    And search agentic-conjectures (github.com/umaia1234/agentic-conjectures, folder
    `problems/oeis-a<number>`, lowercase): A398189 was proved there in Lean on 2026-08-11 and
    A384162 refuted the same day.
-   Finally, run a GitHub code search for the A-number (`gh search code A<number>`): it finds
-   one-off proof repos that no list tracks. A309252 had two complete Lean proofs on GitHub
+   Finally, run `python tools/freshness.py <id>`: a signed-in GitHub code search for the
+   A-number, plus the Left to Solve and agentic-conjectures files. `tools/new_problem.py` runs it
+   too and refuses to add an OEIS problem while the hits it lists are unreviewed (pass
+   `--freshness-ok "<why none settles it>"` after reading them). It finds
+   one-off proof repos that no list tracks: A392203 had Lean proofs in TrureTuring (2026-09-24,
+   a file named by topic) and in a lean4human repo (2026-12-10), and was still solved here on
+   2026-12-29 because that session skipped the search. A309252 had two complete Lean proofs on GitHub
    (elwan-l1/oeis-a309252 and AAdityaisme/open-math-problem, both 2026-12-24) that the other
    checks missed, while the OEIS entry still said "It appears". For A373308 the scout's
    Left to Solve and TrureTuring checks both came back empty (a false 404, and a TrureTuring
    Lean file named by topic, not A-number), but one code search listed both proofs.
-   If `gh` is not signed in (code search needs a login), use the unauthenticated REST API,
+   Code search needs `gh` signed in (`gh auth login`); the tools refuse without it. For a
+   manual double check without a login, use the unauthenticated REST API,
    `curl -s -o /dev/null -w "%{http_code}" https://api.github.com/repos/lefttosolve2/open-math-agents/contents/proofs/oeis-a<number>.lean`
    (200 means a merged proof), and a web search limited to github.com for the A-number. That
    search also finds Left to Solve review issues ("Review: oeis-a362334 ..." showed A362334

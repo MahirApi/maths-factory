@@ -11,7 +11,7 @@ Nobody pushes to main: claims and work go in as pull requests that the merge gat
       Print what `start` would pick, without claiming (exit 3 if it isn't the --only type).
   python tools/session.py sync -m "<what happened>"
       Commit everything and push your session branch (a backup; nothing is merged).
-  python tools/session.py end --outcome <outcome> --status <new status> --rounds <n> --summary "<one line>"
+  python tools/session.py end --outcome <outcome> --status <new status> --rounds <n> --summary "<one line>" [--freshness-ok "<why>"]
       Log the attempt, update problem.md, release the claim, and open the session's pull request;
       waits for the gate. If the gate rejects it, the reasons are printed: fix them and run
       `session.py resubmit`.
@@ -192,11 +192,30 @@ def briefing(st: dict) -> str:
     else:
         out += ["INFORMED attempt: you may read everything, including other families' notes and work.",
                 "  Read another person's experiment scripts before running them (AGENTS.md)."]
+    out += fresh_briefing(pid)
     out += [f"Write notes to: problems/{pid}/notes/{fam}.md (create it if missing)",
             f"Experiments in: experiments/{pid}/{fam}/",
             f"Lean helper files: MathsFactory/{ln}/{fam.capitalize()}*.lean. The final proof goes in MathsFactory/{ln}/Proof.lean",
             "After each round: python tools/session.py sync -m \"[<id>] round <n>: <what happened>\""]
     return "\n".join(out)
+
+
+def fresh_briefing(pid: str) -> list[str]:
+    """What GitHub has on this problem, shown before any work starts (research loop step 1)."""
+    from freshness import Unavailable, a_number, search
+    if not a_number(pid):
+        return ["FRESHNESS: no automated search for this source; do the checks in docs/problem-selection.md first."]
+    try:
+        hits = search(pid)
+    except Unavailable as e:
+        return [f"FRESHNESS: the GitHub search could not run ({e}). Run `python tools/freshness.py {pid}` "
+                "before any work; `end` needs it for a result."]
+    if not hits:
+        return ["FRESHNESS: GitHub code search found nothing outside the factory. Still check the source page "
+                "and its history (research loop step 1)."]
+    return ([f"FRESHNESS: GitHub has {len(hits)} file(s) on this problem outside the factory. Read them FIRST: "
+             "if one settles the claim, end as already-solved and stop."]
+            + [f"  {h['url']}" for h in hits])
 
 
 def stamp() -> str:
@@ -289,6 +308,7 @@ def cmd_end(a) -> int:
     if a.status not in STATUSES:
         raise SystemExit(f"--status must be one of {sorted(STATUSES)}")
     pid = st["problem"]
+    fresh_line = ""
     if a.status in ("solved", "disproved"):
         from check import check_problem
         if not check_problem(load_problem(pid)):
@@ -301,6 +321,7 @@ def cmd_end(a) -> int:
             if missing:
                 raise SystemExit(f"Write the result's page results/{pid}.md first (AGENTS.md step 6); the merge gate "
                                  f"rejects a new result without it. Missing: {'; '.join(missing)}. Then run `end` again.")
+            fresh_line = freshness_line(pid, a.freshness_ok)
     if pid:
         p = load_problem(pid)
         p.meta["status"] = a.status
@@ -316,6 +337,8 @@ def cmd_end(a) -> int:
             p.meta["statement_rejected_by"] = f"{st['person']} | {st['model']}"
         p.body = p.body.rstrip("\n") + (f"\n- {today()}: {st['type']} ({st['mode']}) by {st['person']} / {st['model']}: "
                                         f"{a.outcome}, status `{st['status_before']}` -> `{a.status}`. {a.summary}\n")
+        if fresh_line:
+            p.body = p.body.rstrip("\n") + f"\n- {today()}: {fresh_line}\n"
         p.save()
     # Drafts this model wrote in the session (the session's problem, or new problems a scout added).
     for q in all_problems():
@@ -338,6 +361,24 @@ def cmd_end(a) -> int:
     st["end_body"] = a.summary
     save_state(st)
     return finish(st)
+
+
+def freshness_line(pid: str, reviewed: str | None) -> str:
+    """Run the GitHub freshness search for a new result; refuse while its hits are unreviewed."""
+    from freshness import Unavailable, search, summary
+    try:
+        hits = search(pid)
+    except Unavailable as e:
+        raise SystemExit(f"The freshness check (tools/freshness.py) could not run: {e}")
+    if hits and not (reviewed or "").strip():
+        listing = "\n".join(f"  {h['url']}" for h in hits)
+        raise SystemExit(
+            f"GitHub has {len(hits)} file(s) that mention {pid} outside the factory:\n{listing}\n"
+            "Open and read each one (AGENTS.md, research loop step 1). If any of them proves or refutes this claim, "
+            "this is not a new result: end with `--outcome already-solved --status already-solved`, and cite it in "
+            "your notes and the summary. If none does, run `end` again with "
+            "--freshness-ok \"<for each repo, one short reason it doesn't settle the claim>\".")
+    return summary(pid, hits) + (f" {reviewed.strip()}" if hits else "")
 
 
 def finish(st: dict) -> int:
@@ -420,6 +461,8 @@ def main() -> int:
     e.add_argument("--status", required=True)
     e.add_argument("--rounds", required=True)
     e.add_argument("--summary", required=True)
+    e.add_argument("--freshness-ok", help="for a new result: why none of the GitHub hits tools/freshness.py "
+                   "lists settles the claim (one short reason per repo)")
     e.set_defaults(fn=cmd_end)
     r = sub.add_parser("resubmit")
     r.set_defaults(fn=cmd_resubmit)

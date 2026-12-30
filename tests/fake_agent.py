@@ -6,6 +6,7 @@ MF_FAKE_AGENT=limit-once  the first call reports a usage limit (no FACTORY line)
 MF_FAKE_AGENT=crash       exits 1 with no output
 MF_FAKE_AGENT=slow        sleeps 120 s first (to be killed by `runner.py stop --now`)
 MF_FAKE_AGENT_LOG         a file that gets one line per call
+MF_FAKE_PROBLEM           start on this problem (so the test doesn't depend on the live queue)
 """
 import json
 import os
@@ -40,7 +41,8 @@ if mode == "slow":
     import time
     time.sleep(120)
 
-r = run("start", "--model", model, "--worker", worker)
+r = run("start", "--model", model, "--worker", worker,
+        *(["--problem", os.environ["MF_FAKE_PROBLEM"]] if os.environ.get("MF_FAKE_PROBLEM") else []))
 if r.returncode:
     print(json.dumps({"type": "result", "result": f"start failed ({r.returncode})\nFACTORY: stop - start failed"}))
     sys.exit(0)

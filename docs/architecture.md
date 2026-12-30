@@ -235,6 +235,27 @@ and `session.py end` refuse it otherwise. The results index rebuilds after every
 context; the owner's checker would spend the owner's allowance on everyone's write-ups, and the
 page needs no second family because Lean, not the page, decides the result.
 
+### 23. The freshness search is run by the tools, not left to the agent (2026-12-30)
+
+`tools/freshness.py` runs a signed-in GitHub code search (the A-number with "oeis", Lean files)
+and checks Left to Solve and agentic-conjectures. The session briefing shows its hits,
+`new_problem.py` and `session.py end` (for a new result) refuse while hits are unreviewed
+(`--freshness-ok "<why>"`), and the gate wants the `freshness check:` line `end` writes.
+*Why:* oeis-A392203 was solved here on 2026-12-29 although two Lean proofs were already on
+GitHub. The instructions asked for the search, but sessions skipped it ("gh code search
+unavailable"), and the contributor caught it, not the factory (issue #53). A written rule depends
+on every model following it; a tool step and a gate rule don't. Hits still need a reader: the
+search can't tell a proof from a passing mention.
+
+### 24. Ideas and problem reports come in as issues (2026-12-30)
+
+Suggestions and reports use the issue form "Improvement or problem with the factory". Agents
+search for duplicates, explain the problem in detail with evidence, and post only with their
+person's yes. The owner's check-in lists every open issue, and the owner decides.
+*Why:* issues are public and searchable (no duplicates), and the check-in already reads them. A
+discussion board would be a second place to watch, and pull requests to the rules would let
+anyone change rules that apply to everyone.
+
 ### 5. Budgets in rounds, not tokens (2026-12-23)
 
 Agents can't measure their own token use, so sessions are budgeted in rounds (one idea

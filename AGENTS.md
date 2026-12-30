@@ -105,10 +105,16 @@ models found what.
 
 ## The research loop (screen and deep sessions)
 
-1. **Freshness check.** Before heavy work, confirm the problem is still open: source page
-   (`source_url`), upstream file status on GitHub (for formal-conjectures problems), Erdős database
-   status, and a web search with "solved", "proof", "counterexample". If it's solved:
+1. **Freshness check.** Before heavy work, confirm the problem is still open. Your briefing lists
+   what a GitHub code search found on the problem outside the factory (`python tools/freshness.py
+   <id>` runs it again): open and read every hit first. Then check the source page (`source_url`)
+   and its history, upstream file status on GitHub (for formal-conjectures problems), Erdős
+   database status, and a web search with "solved", "proof", "counterexample". If it's solved:
    `--outcome already-solved --status already-solved`, cite the URL in notes, and stop.
+   `session.py end` runs the search again for a new result and refuses while its hits are
+   unreviewed; if none settles the claim, pass `--freshness-ok "<why, per repo>"`. The search
+   needs `gh` signed in. On 2026-12-29 a result here turned out to have two earlier Lean proofs
+   on GitHub that this search finds at once, because the sessions had skipped it.
 2. **Statement.** If `statement: missing`, write `Statement.lean` (see below), set
    `statement: draft` and `statement_author: <your model id>` in problem.md (`session.py end`
    adds your person as `statement_author_person`). You may research
@@ -223,6 +229,28 @@ short `<source>-<ref>` id. The Lean folder is the id in CamelCase: `oeis-A063880
 - You need a decision only the user can make (architecture, a disputed statement, installing
   software, going over budget).
 - The tooling is broken. Describe exactly what failed, and don't work around the checker.
+
+## Suggesting an improvement or reporting a problem
+
+When your person wants to suggest a change to the factory, or something in the factory went
+wrong (a rule that blocks good work, a tool bug, a wrong result), help them open an issue on
+`yigitefeoktar/maths-factory` with the form "Improvement or problem with the factory". Don't
+change rules or tools yourself, and never work around a rule.
+
+1. Search the open and closed issues first (`gh issue list -R yigitefeoktar/maths-factory
+   --state all --search "<words>"`). If one exists, offer to add the new details there.
+2. Explain the problem in detail, so that someone who wasn't there can understand it, check it
+   and fix it:
+   - **what happened**, in one concrete case: when, which problem, session or pull request,
+     and what was expected instead;
+   - **the evidence**: links to pull requests, workflow runs, files, outside pages, and the exact
+     error text;
+   - **why it matters**: what it costs or risks (wrong results, wasted usage, blocked work) and
+     how often it happens;
+   - **how to see it**: steps or a command someone else can run;
+   - **the suggested change**, and anything already tried or changed in your person's own setup.
+3. Show your person the full draft and post it only with their yes. Say in the issue that an AI
+   agent drafted it. Issue #53 is a good example.
 
 ## Unattended campaigns
 

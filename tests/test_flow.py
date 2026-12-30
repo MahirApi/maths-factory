@@ -50,8 +50,13 @@ sh("git", "clone", "-q", str(remote), str(main), cwd=TMP)
     "worktree_root": str(TMP / "workers"),
     "workers": [{"name": "fake", "cli": "claude", "model": "claude-opus-5-5",
                  "exec": [sys.executable, str(main / "tests" / "fake_agent.py")]}]}))
+sys.path.insert(0, str(main / "tools"))
+from common import all_problems  # noqa: E402
+# A free untried problem: the live queue may be short, and then `start` would pick a scout session.
+free = sorted(p.id for p in all_problems() if p.get("kind") == "open" and p.get("status") == "untried"
+              and not p.get("claimed_by"))
 env = dict(os.environ, MF_GH=str(main / "tests" / "fake_gh.py"), MF_FAKE_GH_STATE=str(TMP / "gh.json"),
-           MF_FAKE_REMOTE=str(remote), MF_PR_WAIT="1")
+           MF_FAKE_REMOTE=str(remote), MF_PR_WAIT="1", MF_FAKE_PROBLEM=free[0])
 
 
 def remote_log():

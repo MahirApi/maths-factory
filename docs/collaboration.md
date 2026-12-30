@@ -19,8 +19,10 @@ starts: [ONBOARDING.md](ONBOARDING.md).
 - **Nobody**, the owner included, has workers push to `main`. Everything goes through pull
   requests so the gate checks everything the same way.
 
-If you think a rule should change, say so in your control thread and tell the owner: open an
-issue on this repo (it is public). Never work around a rule, and never ask an agent to.
+If you think a rule should change, or something went wrong, open an issue with the
+[improvement form](https://github.com/yigitefeoktar/maths-factory/issues/new?template=improvement.yml);
+your agent can draft it in detail and post it with your yes (AGENTS.md, *Suggesting an
+improvement*). Never work around a rule, and never ask an agent to.
 
 ## People
 
@@ -182,7 +184,9 @@ the `gate-rejected` label.
 11. A new `solved`/`disproved` needs a locked statement, `solver` and `solver_person` (the
     author), its write-up `results/<id>.md` in the same pull request with the four sections
     `## The statement in plain English`, `## The idea`, `## What the AI did` and
-    `## How it was checked`, and then `tools/check.py` must pass on the merged files: Lean
+    `## How it was checked`, the freshness check's record in `problem.md` (the
+    `freshness check:` line `session.py end` writes after a GitHub search for earlier proofs),
+    and then `tools/check.py` must pass on the merged files: Lean
     builds it, the statement hash matches, no `sorry`/new axioms, only the standard axioms.
 12. A new problem starts `untried`, with its statement missing or a draft by the author, and can
     only be claimed by its author.

@@ -11,6 +11,9 @@ writes Statement.lean itself and another model family reviews it:
       --text "plain-English statement, quoted exactly from the source" \
       --obscurity 3 --small 3 --speed 2 --why "..."
 
+For an OEIS problem it first runs tools/freshness.py (a GitHub code search) and refuses while
+the hits it lists are unreviewed: read them, then pass --freshness-ok "<why none settles it>".
+
 Scores follow docs/problem-selection.md: obscurity, small, speed are 0-3 each, penalty 0-3.
 priority = obscurity + small + speed - penalty.
 """
@@ -122,6 +125,23 @@ def manual(a) -> tuple[str, Problem, str]:
     return a.id, Problem(PROBLEMS / a.id / "problem.md", meta, body(a.title, a.text, a.context or "", prov)), ""
 
 
+def freshness(pid: str, reviewed: str | None) -> str:
+    """The GitHub search of tools/freshness.py, before a problem enters the queue."""
+    from freshness import Unavailable, a_number, search, summary
+    if not a_number(pid):
+        return ""
+    try:
+        hits = search(pid)
+    except Unavailable as e:
+        raise SystemExit(f"The freshness check (tools/freshness.py) could not run, so {pid} was not added: {e}")
+    if hits and not (reviewed or "").strip():
+        listing = "\n".join(f"  {h['url']}" for h in hits)
+        raise SystemExit(f"GitHub has {len(hits)} file(s) that mention {pid}:\n{listing}\nRead each one. If any proves "
+                         "or refutes the claim, don't add the problem. If none does, run this again with "
+                         "--freshness-ok \"<for each repo, one short reason it doesn't settle the claim>\".")
+    return summary(pid, hits) + (f" {reviewed.strip()}" if hits else "")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("upstream_file", nargs="?", help="path inside formal-conjectures/FormalConjectures")
@@ -138,6 +158,8 @@ def main() -> int:
     ap.add_argument("--speed", type=int, required=True)
     ap.add_argument("--penalty", type=int, default=0)
     ap.add_argument("--why", required=True, help="one line: why this problem was picked")
+    ap.add_argument("--freshness-ok", help="why none of the GitHub hits tools/freshness.py lists settles the "
+                    "claim (one short reason per repo); needed only when it lists some")
     a = ap.parse_args()
     if a.manual == bool(a.upstream_file):
         ap.error("give either an upstream file or --manual")
@@ -145,6 +167,9 @@ def main() -> int:
     folder = PROBLEMS / pid
     if folder.exists():
         raise SystemExit(f"{pid} already exists")
+    fresh = freshness(pid, a.freshness_ok)
+    if fresh:
+        p.body = p.body.rstrip("\n") + f"\n- {today()}: {fresh}\n"
     p.meta.update(score_meta(a))
     folder.mkdir(parents=True)
     p.save()

@@ -1,0 +1,51 @@
+name: Improvement or problem with the factory
+description: Suggest a change to the factory's rules or tools, or report something that went wrong
+title: "Improvement: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve the factory. The owner reads every issue and decides what
+        changes. A good issue explains the problem in enough detail that someone who wasn't
+        there can understand it, check it and fix it. It's fine if your AI agent drafted it;
+        please say so below. Search the open and closed issues first, so we don't get the same
+        idea twice.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong, or what could be better
+      description: |
+        Describe one concrete case: what happened, when, and what you expected instead. Link
+        the evidence: pull requests, workflow runs, problem ids, files, outside pages.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: What it costs or risks (wrong results, wasted usage, blocked work, confusing rules), and how often it happens.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to see it yourself
+      description: Steps or a command someone else can run to see the problem. Write "not reproducible" if it was a one-off.
+    validations:
+      required: false
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested change
+      description: What you would change in the rules, tools or docs, and anything you already tried or changed in your own setup.
+    validations:
+      required: false
+  - type: dropdown
+    id: drafted
+    attributes:
+      label: Who wrote this issue
+      options:
+        - I wrote it myself
+        - My AI agent drafted it and I checked it
+    validations:
+      required: true

@@ -71,9 +71,17 @@ def iso(seconds):
     return t.replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
+sys.path.insert(0, str(main / "tools"))
+from common import all_problems  # noqa: E402
+# A free untried problem: the live queue may be short, and then `start` would pick a scout session.
+FREE = sorted(p.id for p in all_problems() if p.get("kind") == "open" and p.get("status") == "untried"
+              and not p.get("claimed_by"))[0]
+
+
 def env(mode="good"):
     return dict(os.environ, MF_GH=str(main / "tests" / "fake_gh.py"), MF_FAKE_GH_STATE=str(TMP / "gh.json"),
                 MF_FAKE_REMOTE=str(remote), MF_PR_WAIT="1", MF_FAKE_AGENT=mode, MF_FAKE_AGENT_LOG=str(CALLS),
+                MF_FAKE_PROBLEM=FREE,
                 MF_FAKE_USAGE=str(USAGE), MF_RUNNER_WAITS="2,2,3")
 
 

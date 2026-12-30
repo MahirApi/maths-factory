@@ -43,6 +43,7 @@ ALLOWED = [  # (pattern, kind); every changed path must match one
 MAX_BYTES = 1_000_000
 MAX_LIVE_CLAIMS = 4  # per person, so nobody can hold back the problem list
 # Every new result comes with its write-up, results/<id>.md, with these sections (AGENTS.md step 6).
+FRESHNESS_MARK = "freshness check:"  # tools/freshness.py MARK: the line session.py end writes into problem.md
 RESULT_SECTIONS = ("## The statement in plain English", "## The idea", "## What the AI did",
                    "## How it was checked")
 FACTORY_URL = "github.com/yigitefeoktar/maths-factory"
@@ -455,6 +456,12 @@ class Gate:
                         f"(AGENTS.md step 6), with the sections: " + "; ".join(f"`{s}`" for s in RESULT_SECTIONS))
             elif missing:
                 self.no(f"{pid}: `results/{pid}.md` is missing the section(s) " + "; ".join(f"`{s}`" for s in missing))
+            marks = [(show(ref, f"problems/{pid}/problem.md") or "").count(FRESHNESS_MARK) for ref in (self.M, self.R)]
+            if marks[1] <= marks[0]:
+                self.no(f"{pid}: a new result needs the freshness check's record (a `{FRESHNESS_MARK}` line in "
+                        f"problems/{pid}/problem.md). Update your copy of the tools (`git pull` on main), then run "
+                        "`python tools/session.py end` again: it runs tools/freshness.py, a GitHub search for earlier "
+                        "proofs, and writes that line")
             self.build.append(pid)
         if "result" in kinds and pr.get("status") not in ("solved", "disproved"):
             self.no(f"{pid}: results/{pid}.md is only for a verified result")

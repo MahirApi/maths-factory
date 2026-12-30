@@ -44,12 +44,23 @@ Keep it cheap: a few commands, no reading of problem files unless something need
 - Budgets and workers live in `.factory/me.json`. Change them only when the person asks, and say
   what you changed.
 
+## Owner only: issues
+
+At each check-in, list **all** open issues, not only requests:
+`gh issue list -R yigitefeoktar/maths-factory --state open`. Tell the owner about each new one
+in a line or two. Issue #53 (a result that had been proved elsewhere first) waited a day unseen
+because only problem requests were listed.
+
+- **Improvement or problem** ("Improvement: ...", `.github/ISSUE_TEMPLATE/improvement.yml`, or
+  any other issue): check the claim yourself (open the links, reproduce it), say whether it holds
+  and what you would change, and let the owner decide. A wrong result goes first: fix the record
+  the same day. Reply and close only with the owner's yes.
+- **Problem requests**: below.
+
 ## Owner only: problem requests
 
 People outside the factory ask for a problem with the issue form "Problem request: ..."
-(`.github/ISSUE_TEMPLATE/problem-request.yml`). At each check-in, list open ones:
-`gh issue list -R yigitefeoktar/maths-factory --state open --search "Problem request in:title"`.
-For each:
+(`.github/ISSUE_TEMPLATE/problem-request.yml`). For each open one:
 
 1. Is it already here? (`python tools/status.py`, or `problems/<id>/`.) Then tell the owner its status.
 2. Is it still open? Do the checks of [docs/problem-selection.md](../docs/problem-selection.md#scout-sessions),

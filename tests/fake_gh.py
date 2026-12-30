@@ -83,6 +83,11 @@ def main():
         print(json.dumps({k: pr[k] for k in ("state", "labels", "comments")}))
     elif a[:2] == ["pr", "close"]:
         s["prs"][a[2]]["state"] = "CLOSED"
+    elif a[:2] == ["search", "code"]:  # tools/freshness.py: nothing found elsewhere
+        print("[]")
+    elif a[:1] == ["api"]:  # tools/freshness.py looks for files elsewhere: not found
+        save(s)
+        sys.exit(1)
     save(s)
 
 
