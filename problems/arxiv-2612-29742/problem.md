@@ -20,10 +20,10 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-30T20:44:03Z
+claimed_by:
+claimed_at:
 verified_at:
-updated: 2026-12-30
+updated: 2026-12-31
 statement_rejected_by:
 ---
 # Average matching-matrix determinant is real-rooted (Mira-Albanes Conjecture 6.6)
@@ -49,3 +49,4 @@ Posed by Jhon Jader Mira-Albanes, 'On matching polynomials and matching matrices
 - 2026-12-30: review (review) by yigitefeoktar / gpt-6.2-sol: statement-rejected, status `promising` -> `promising`. Lean accepts the draft and its claim matches Conjecture 6.6. Replace the paraphrased quotation with the exact source wording before locking.
 - 2026-12-30: deep (informed) by MahirApi / claude-opus-5-5: statement-drafted, status `promising` -> `promising`. Fixed the rejected statement: the Statement.lean docstring now quotes Conjecture 6.6 verbatim from arXiv 2612.29742v1, and the definitions and Claim are unchanged. statement is back to draft and statement_rejected_by is cleared. The file builds in Lean (746 s). The claim is true by an informal corollary of Borcea-Brändén Thm 2.6. That theorem does not state the conjecture, so this is not already-solved. Nothing is proved in Lean, and a Lean proof would need multivariate real stability (not in Mathlib).
 - 2026-12-30: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. The revised draft quotes Conjecture 6.6 verbatim and formalizes the determinant average and its real-root condition. The Lean statement built successfully and was locked.
+- 2026-12-31: deep (informed) by MahirApi / claude-opus-5-5: partial, status `promising` -> `promising`. Lean-verified forest case of Conjecture 6.6: ClaudeForest.lean proves claim_of_isAcyclic (for acyclic G, every root of abar G is real). In a forest, any two labellings differ by a ±1 diagonal switching built from path signs, so all det(xI+iB_λ) are equal and real-rooted (via ClaudeSingle). lake build succeeded in 886 s with only deprecation warnings; no sorry, axiom or native_decide. The full claim is true only by the informal Borcea-Brändén argument, not in Lean, and Proof.lean is not written. The paper-search verdict 'settled' was re-checked: the source does not state the conjecture, so it i
