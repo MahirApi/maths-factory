@@ -2,7 +2,7 @@
 id: oeis-A266620
 title: Least non-divisor of n! is the next prime (n != 3)
 kind: open
-status: untried
+status: promising
 priority: 6
 score_obscurity: 3
 score_small: 1
@@ -17,10 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
-statement_author_person:
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-30T13:44:47Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-30
 ---
@@ -44,3 +44,4 @@ Offset 1. A formula line by Alonso del Arte (Sep 23 2017) restates it as a(n) = 
 
 - 2026-12-30: added, status `untried`.
 - 2026-12-30: freshness check: GitHub code search for A266620 found 2 file(s) in Anon52MI4/oeis-alien; reviewed: Anon52MI4/oeis-alien: both hits (run0 and run1 exp20-chk/names.md) are bare lists of OEIS names with the one-line definition of A266620, no proof or computation. Also checked: Left to Solve page and statements/oeis-a266620.lean both 404, aiXiv search 0 hits, web and OpenAlex searches found no proof.
+- 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. I wrote a draft Statement.lean for A266620. It defines a(n) as the least k ≥ 1 that does not divide n!, nextPrime(n) as the least prime greater than n, and the Claim: for every n ≥ 1 with n ≠ 3, a(n) = nextPrime(n). It includes example checks of the first terms. I also wrote a complete Proof.lean (theorem proof : Claim) that uses Bertrand's postulate and a minFac case split, and it builds cleanly with lake (no sorry, axiom or native_decide). tools/check.py still prints FAIL, because the statement is only a draft and has to be locked first. This is expected and is not a fault in the proof. Fres
