@@ -2,7 +2,7 @@
 id: oeis-A403328
 title: Maximum permanent of a Hessenberg-Toeplitz matrix on 1..n+1
 kind: open
-status: untried
+status: already-solved
 priority: 5
 score_obscurity: 3
 score_small: 1
@@ -18,8 +18,8 @@ statement: missing
 statement_sha256:
 statement_author:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-30T06:07:56Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-30
 ---
@@ -42,3 +42,4 @@ Companion of oeis-A403329 (minimum), same matrices and the same composition form
 ## Status history
 
 - 2026-12-25: added, status `untried`.
+- 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. The claim was already proved before this problem was added (2026-12-25). The claim: for n >= 7, A403328(n) = A403267(n), i.e. the maximum is at subdiagonal n+1 with first row n, n-1, ..., 1. Proofs: McBratney on Zenodo, doi:10.5281/zenodo.25092095, v0.5 dated 12 Dec 2026 (seen only through the paper-search summary, PDF not read). Bunel Horriere on Zenodo, doi:10.5281/zenodo.25107722, 11 Dec 2026, with a Lean 4 proof in github.com/isaack31/oeis-lean-proofs. I read that Lean source through WebFetch summaries: theorem maximumPermanent (n >= 7) says the A403267 matrix is admissible and has the lar
