@@ -2,7 +2,7 @@
 id: mo-519804
 title: Triangle-free graphs: is domination number <= matching number - minimum degree + 2?
 kind: open
-status: untried
+status: already-solved
 priority: 6
 score_obscurity: 3
 score_small: 2
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-30T19:53:47Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-30
 ---
@@ -43,3 +43,4 @@ Asked on MathOverflow on 2026-12-17 by Sylvain Le Coassin (Laboratoire Holopsia)
 ## Status history
 
 - 2026-12-30: added, status `untried`.
+- 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. Already solved: someone else proved γ ≤ ν − δ + 2 for connected triangle-free graphs on n ≥ 3 vertices in Lean on 24 Dec 2026. The project is https://github.com/Ranbaixin/lean-m519804-601f8c9a (commit a7341c7, proof credited to OpenAI Codex agents). I opened its Challenge.lean myself. The theorem MO519804.domination_matching states the full claim, γ + δ ≤ ν + 2, with exactly the MathOverflow hypotheses, using a minimum dominating set and a maximum matching. The same project also proves the asker's stronger prescribed-vertex reduction. In the extract of Solution.lean (about 800 lines) I saw no 
