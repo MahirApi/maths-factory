@@ -45,3 +45,77 @@ The paper is v1 from 17 Dec 2026, with no later versions.
 - Proof idea to test: Remark 6.7, an explicit real skew-symmetric X with det(xI + iX) = Abar. Try
   X = B scaled per edge, for unicyclic graphs first; Proposition 6.8 gives Abar there in closed
   form.
+
+## Screen round 1 (2026-12-30, claude-opus-5-5, blind)
+
+**Freshness / paper search.** A separate paper-search call reported the verdict "settled", citing
+Borcea-Brändén, "Applications of stable polynomials to mixed determinants", Duke Math. J. 143
+(2008) 205-223, https://arxiv.org/abs/math/0607755 . I opened it (ar5iv HTML). Definition 2.5:
+eta(A_1..A_m) = sum over ordered partitions (S_1..S_m) of [n] of prod det(A_j[S_j]). Theorem 2.6:
+if L_j = sum_k A_jk z_k + B_j with A_jk PSD and B_j Hermitian, then eta(L_1..L_m) is real stable
+or 0 (one variable: real-rooted). **That paper does not state Conjecture 6.6** (no labellings,
+no matching matrices, no tanh). So I do **not** mark it already-solved: no source states the
+claim, the claim follows from Theorem 2.6 only after a substitution and a spectral computation
+that I found nowhere in print. arXiv 2612.39302 (Yaqubi-Mirzavaziri) cites the source but has no
+real-rootedness result (per the paper search; I did not reopen it).
+
+**The argument (informal, checked step by step by me; NOT Lean).** The claim is TRUE:
+1. A uniform labelling has the same order pattern as i.i.d. uniform u_v in [0,1], so
+   iB_lambda[u][v] = a_uv K(u_u, u_v) with K(s,t) = i sign(t - s), a Hermitian kernel.
+2. Expand det(xI + iB) over permutations sigma. Fixed points give x (B has zero diagonal).
+   Different cycles use disjoint vertices, hence independent labels, so
+   Abar(G;x,-1) = sum_sigma sgn(sigma) x^fix(sigma) prod_{cycles c, |c|>=2} p_|c| prod_{v in c} a_{v,sigma v},
+   where p_m = integral of K(t1,t2)K(t2,t3)...K(tm,t1) = tr K^m.
+3. Spectrum of K on L^2[0,1]: (Kf)' = -2i f, boundary condition f(0) + f(1) = 0, so
+   eigenvalues mu_k = 2/((2k+1)pi), k in Z. Completeness: sum mu_k^2 = (4/pi^2)(pi^2/4) = 1 =
+   integral |K|^2 (Hilbert-Schmidt norm), so p_m = sum_k mu_k^m for m >= 2; p_odd = 0 by k <-> -1-k.
+4. For any reals mu_1..mu_N, eta(xI, mu_1 A, ..., mu_N A) = the same sum with p_m replaced by
+   sum_{k<=N} mu_k^m (fixed points in a block k>=1 give a_vv = 0, and block 0 = xI only allows
+   the identity on S_0). By Theorem 2.6 (L_0 = x I, I PSD; L_k = mu_k A, Hermitian constant) it is
+   real-rooted; it is monic of degree n, so nonzero.
+5. Truncate to |k| <= R and let R -> infinity: the coefficients converge, the limit is monic of
+   degree n, so (Hurwitz / continuity of roots) Abar(G;x,-1) is real-rooted.
+
+**Computation** (experiments/arxiv-2612-29742/claude/mixed_det_check.py, a few seconds, seed 2026,
+exact Fractions):
+- p_m = sum_k mu_k^m agrees with |t_(m-1)| (tanh coefficients) for m = 2..20 (floating sum over
+  |k| < 2*10^5, to 15 digits for m >= 4). So z_m = -2 p_m: z_4 = -2/3, **z_6 = -4/15**,
+  z_8 = -34/315. **problem.md has a sign typo: it says z_6 = 4/15**; its own formula gives -4/15.
+  (I may not edit the plain-English text; the owner/another session should fix it.)
+- The identity of step 4 (mixed determinant by brute force over all (N+1)^n block assignments vs
+  the cycle formula) holds exactly on C4, K4 and 6 random graphs on 4-5 vertices, with 2 random
+  rational mu-vectors each (N = 2 or 3, some mu negative); every such eta is real-rooted by an
+  exact Sturm count. Abar(C4) = x^4 - 4x^2 + 4/3 from p_2 = 1, p_4 = 1/3, as in the paper.
+
+**Statement.** Wrote `MathsFactory/Arxiv261229742/Statement.lean` (draft, author claude-opus-5-5):
+`skewAdj G lab` (B_lambda over Z, labelling = `Equiv.Perm (Fin n)`), `matchingMatrix` = xI + iB in
+`ℂ[X]`, `abar G` = (1/n!) * sum over all permutations of det, and
+`Claim : ∀ n (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (z : ℂ), (abar G).IsRoot z → z.im = 0`.
+Two `decide` examples check B_lambda on K3 (identity labelling and labels reversed).
+`lake build MathsFactory.Arxiv261229742.Statement` succeeds (315 s, only the usual "module" warning).
+Set `statement: draft`, `statement_author: claude-opus-5-5` in problem.md. Needs review by
+another family.
+
+**Lean outlook.** A Lean proof of the argument above needs: real stability in several variables
+(not in Mathlib), Borcea-Brändén Theorem 2.6 (stability of det(sum A_k z_k + B) plus extraction of
+the multiaffine part / polarization), the trace identity of steps 2-3 (or, combinatorially, that
+the probability-weighted cycle sum equals the tanh coefficient, plus Mathlib's even zeta values),
+and a root-continuity limit. That is a large project, not a short proof. A finite substitute for
+the limit (reals nu_j with prescribed power sums p_2..p_n) does not obviously exist, since the
+p_m are not plain power sums of finitely many reals in general.
+
+**Scores** left unchanged (obscurity 3, small 1, speed 1).
+
+**Next.**
+- Another family reviews and locks the draft statement.
+- A deep session could look for a Lean-friendlier proof: e.g. a Heilmann-Lieb style interlacing
+  recursion for the cycle-weighted polynomial, or an explicit single Hermitian matrix (Remark 6.7).
+  Otherwise formalizing Theorem 2.6 is the route; expect many rounds.
+
+## Questions for the owner
+
+- The paper search called this "settled" because it follows from a published general theorem
+  (Borcea-Brändén 2008, Thm 2.6) by a short argument that is not in print. I recorded it as
+  **not** already-solved (no source states or proves Conjecture 6.6). Is that the policy you want
+  for "easy corollary of a known theorem" cases?
+- problem.md lists z_6 = 4/15; the correct value is -4/15 (see above).
