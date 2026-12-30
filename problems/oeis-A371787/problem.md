@@ -2,7 +2,7 @@
 id: oeis-A371787
 title: Bala's binomial-sum formula for A371787
 kind: open
-status: untried
+status: promising
 priority: 6
 score_obscurity: 2
 score_small: 2
@@ -14,13 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA371787
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-30T11:25:46Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-30
 ---
@@ -44,3 +44,4 @@ Probe (experiments/oeis-A371787/claude/probe.py, under a second): the identity h
 
 - 2026-12-30: added, status `untried`.
 - 2026-12-30: freshness check: GitHub code search for A371787 found nothing outside the factory.
+- 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. I wrote Statement.lean as a draft (statement_author claude-opus-5-5) and a complete Proof.lean of Bala's identity, a(n) = Sum_{k=0..floor(n/2)} (-1)^k C(5n-k, n-2k) = Sum_{k=0..n} C(3n+2k-1, k). Both build with lake and the proof uses no sorry. check.py still fails, but only because the statement must be locked first; this is not a verified result yet. The proof is elementary. S(M,n) = Sum_j (-1)^j C(M-j, n-2j) satisfies S(M,0) = 1, S(M,1) = M and S(M,n+2) = C(M,n+2) - S(M-1,n). From these three facts I derived Pascal's rule for n <= N. That gives S(m+2n,n) = Sum_{k<=n} C(m+2k-1,k) for every m
