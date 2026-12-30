@@ -247,6 +247,57 @@ The full claim still needs Borcea-Brändén stability, which Mathlib lacks.
 - The full Claim is a long project (multivariate real stability). Recommend that it stay
   `promising` or go `too-hard` for this run.
 
+## Deep session 3, round 1 (2026-12-31, claude-opus-5-5, informed)
+
+**Paper-search verdict "settled", checked again.** The report is the same: Borcea-Brändén 2008
+Thm 2.6 plus my own substitution and limit argument. I already read the source (screen round). It
+states a general mixed-determinant theorem and never states Conjecture 6.6. So I again did not
+mark it already-solved, and the policy question below still stands. No new papers were opened.
+
+**Idea: a finite route that avoids the spectral theory.** For the Lean roadmap I wanted to
+replace the integral kernel K = i·sign on [0,1] (with eigenvalues 2/((2k+1)π), zeta values and an
+infinite sum) by a finite object.
+- Draw labels u ∈ {1..N}^V i.i.d. uniformly. Ties are allowed and give the entry 0. Let
+  q_N(x) = E_u det(xI + iB_u). Then q_N = η(xI, θ_1A, …, θ_NA) exactly, where θ_j are the
+  eigenvalues of the N×N Hermitian matrix Θ = (i/N)·sign(k−j). Equivalently, q_N is the cycle
+  formula with weights P_N(m) = tr Θ^m.
+- So q_N is real-rooted by Borcea-Brändén Thm 2.6, applied with finitely many blocks.
+- Given that no two labels tie, the order pattern of u is a uniform labelling. Hence
+  q_N = P(inj)·Abar + (1 − P(inj))·r_N, where r_N is monic of degree n with bounded
+  coefficients, and P(inj) → 1. So q_N → Abar coefficientwise.
+- The limit step is elementary. If p is monic of degree n with only real roots, then
+  |p(z)| ≥ |Im z|^n. Passing to the limit, a root z of Abar with Im z ≠ 0 would give
+  0 ≥ |Im z|^n > 0, which is impossible. No Hurwitz theorem is needed.
+- With this route, a Lean proof needs only (i) Thm 2.6 for η(xI, θ_1A, …, θ_NA), i.e.
+  multivariate real stability, which is still not in Mathlib, (ii) the finite identity
+  q_N = conditional decomposition, and (iii) the |p(z)| ≥ |Im z|^n limit. It does not need
+  p_m = Σ μ_k^m, tanh coefficients or zeta values. Step (i) is still the hard part.
+
+**Computation** (`experiments/arxiv-2612-29742/claude/discrete_kernel.py`, about 1 min, seed 7,
+exact Fractions). It brute-forces all N^n label vectors with exact principal minors.
+- Graphs: C4, K4, K_{2,3}, C5 plus a chord, and 4 random graphs on 5 vertices (p = 0.6).
+- Range: N = 1..5 on the 4-vertex graphs and N = 1..4 on the 5-vertex graphs.
+- In every case, the brute-force q_N equals the cycle formula with weights tr Θ^m.
+- Every q_N is real-rooted (exact Sturm count with multiplicity).
+- The coefficients move towards Abar as N grows. For example, on C4 the constant term is
+  1/4, 4/9, 19/32, 88/125 → 4/3. P_N(2) = 1 − 1/N exactly, and P_N(4), P_N(6), P_N(8) at
+  N = 10, 20, 40 approach 1/3, 2/15, 17/315 at rate about 1/N.
+- This is a computation, not Lean.
+
+**Assessment.** No new Lean result this round. The whole claim is true by the informal
+Borcea-Brändén argument. The one remaining barrier to a Lean proof is multivariate real
+stability: stability of det(Σ z_k A_k + B) and the multiaffine-part/polarization step. That is a
+multi-week formalisation, and further rounds in this run would not finish it. I recommend status
+`too-hard` for the factory, keeping the Lean partial results ClaudeSingle (each single
+labelling) and ClaudeForest (forests), plus the roadmap above.
+
+**Next, for anyone who picks this up later.**
+- Formalise real stability for multiaffine polynomials and Borcea-Brändén Thm 2.6, specialised to
+  η(xI, θ_1A, …, θ_NA). Then do the finite tie decomposition, then the |p(z)| ≥ |Im z|^n limit.
+- A cheaper partial result would be graphs with no even cycle. There every principal minor
+  det B[S] = Pf(B[S])² counts the perfect matchings of G[S] (at most one), so it does not depend
+  on λ. This needs Pfaffians or the permutation expansion in Lean.
+
 ## Questions for the owner
 
 - The paper search called this "settled" because it follows from a published general theorem

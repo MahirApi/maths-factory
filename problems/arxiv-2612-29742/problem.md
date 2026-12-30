@@ -2,7 +2,7 @@
 id: arxiv-2612-29742
 title: Average matching-matrix determinant is real-rooted (Mira-Albanes Conjecture 6.6)
 kind: open
-status: promising
+status: too-hard
 priority: 5
 score_obscurity: 3
 score_small: 1
@@ -20,8 +20,8 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-30T22:01:54Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 statement_rejected_by:
@@ -50,3 +50,4 @@ Posed by Jhon Jader Mira-Albanes, 'On matching polynomials and matching matrices
 - 2026-12-30: deep (informed) by MahirApi / claude-opus-5-5: statement-drafted, status `promising` -> `promising`. Fixed the rejected statement: the Statement.lean docstring now quotes Conjecture 6.6 verbatim from arXiv 2612.29742v1, and the definitions and Claim are unchanged. statement is back to draft and statement_rejected_by is cleared. The file builds in Lean (746 s). The claim is true by an informal corollary of Borcea-Brändén Thm 2.6. That theorem does not state the conjecture, so this is not already-solved. Nothing is proved in Lean, and a Lean proof would need multivariate real stability (not in Mathlib).
 - 2026-12-30: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. The revised draft quotes Conjecture 6.6 verbatim and formalizes the determinant average and its real-root condition. The Lean statement built successfully and was locked.
 - 2026-12-31: deep (informed) by MahirApi / claude-opus-5-5: partial, status `promising` -> `promising`. Lean-verified forest case of Conjecture 6.6: ClaudeForest.lean proves claim_of_isAcyclic (for acyclic G, every root of abar G is real). In a forest, any two labellings differ by a ±1 diagonal switching built from path signs, so all det(xI+iB_λ) are equal and real-rooted (via ClaudeSingle). lake build succeeded in 886 s with only deprecation warnings; no sorry, axiom or native_decide. The full claim is true only by the informal Borcea-Brändén argument, not in Lean, and Proof.lean is not written. The paper-search verdict 'settled' was re-checked: the source does not state the conjecture, so it i
+- 2026-12-31: deep (informed) by MahirApi / claude-opus-5-5: no-progress, status `promising` -> `too-hard`. This round produced no new Lean result. I checked the paper-search verdict "settled" again: the cited source, Borcea-Brändén 2008 Theorem 2.6, is a general theorem that never states Conjecture 6.6, so I did not mark the problem already-solved. I worked out a simpler finite route to a proof. Labels drawn independently and uniformly from {1..N} turn the average into a mixed determinant with N blocks. The final limit then needs only the elementary bound |p(z)| ≥ |Im z|^n for monic real-rooted p, and no spectral theory, tanh coefficients or zeta values. An exact computation (experiments/arxiv-2612
