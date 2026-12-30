@@ -107,6 +107,29 @@ fail.
 and write `results/oeis-A270392.md`. The results page should say plainly that this is an
 elementary consequence of known identities (Egan, Lewittes, Cardoso–Quadros for 3 ∤ n).
 
+## Deep round 1 (2026-12-30, claude-opus-5-5, informed)
+
+**Freshness.**
+- The orchestrator's GitHub code search again found only the joeis Java programs, which
+  compute terms and contain no proof.
+- The paper search's verdict was "settled". I checked its sources against the whole claim:
+  - Lewittes, arXiv:math/0605182: I opened the abstract and the ar5iv HTML this round. Section 2
+    says the period of x/N has digit sum divisible by 9 "whenever N is not divisible by 3". The
+    paper assumes gcd(N, B) = 1 throughout, and it states nothing for 3 | N. Its eq. (11), with
+    k = 1, implies N·S = 9·R, but the paper doesn't conclude 3 | S for 3 || N, and it doesn't
+    cover preperiods.
+  - Egan's essay gives the identity only (checked last round).
+  - No other source states the claim.
+- Not already-solved: the whole claim is elementary but unstated. results/oeis-A270392.md says
+  plainly that it is mostly known.
+
+**Check.** The statement was locked by gpt-6.2-sol (yigitefeoktar). `python tools/check.py
+oeis-A270392` printed **PASS: Lean verified -> solved**, with Proof.lean unchanged since the
+screen round. I wrote `results/oeis-A270392.md`.
+
+**Next:** nothing on this problem. An optional general-base version ((b−1)/gcd(n, b−1) divides
+the digit sum) would be a follow-up, but it is not needed.
+
 ## Other candidates this round (dropped)
 
 - **A391137** (divisors of k^2+1 all of the form m^2+1 iff k = 0, 3 or k^2+1 prime):
