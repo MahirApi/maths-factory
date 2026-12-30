@@ -154,6 +154,55 @@ not `already-solved` (same reasoning as the screen round). No other papers were 
 - The z_6 sign typo in problem.md's plain-English text (says 4/15, correct −4/15) is still
   there. I did not edit the problem description.
 
+## Deep session 2, round 1 (2026-12-30/31, claude-opus-5-5, informed; statement now locked)
+
+**Paper-search verdict "settled", checked again.** It cites the same source (Borcea-Brändén
+2008, Thm 2.6) plus my own substitution argument. As before, the source proves a general
+mixed-determinant theorem and does not state Conjecture 6.6. The step from it (i.i.d. labels,
+spectrum of K = i·sign, truncation, Hurwitz limit) is not in print. So this is not
+`already-solved` (same policy as before; see the owner question below). arXiv 2612.39302
+has no real-rootedness result.
+
+**Looking for an elementary route (thinking only).** None of these worked:
+- *Random colourings with probabilities.* For a colouring c : V → {1..N} with independent
+  colour probabilities q_j and block weights s_j, the average E_c det(xI − Σ_j s_j P_j A P_j)
+  is monic, with cycle weights Σ_j (q_j s_j)^m. That covers every weight sequence
+  p_m = Σ μ_j^m with Σ|μ_j| ≤ 1. Our μ_k = 2/((2k+1)π) have Σ μ_k² = 1, but Σ|μ_k| diverges,
+  so the trick does not apply. Even when it does, the average of real-rooted polynomials
+  still needs a common interlacer.
+- *Discrete kernel.* With labels i.i.d. uniform on {1..N} (ties give 0), the average is exactly
+  η(xI, θ_1A, …, θ_NA), where θ_k are the eigenvalues of (i/N)·sign(j−i). It is a clean finite
+  object, but real-rootedness still comes only from Borcea-Brändén Thm 2.6.
+- *Rank-one form.* iB_u = R_u (A⊗Θ) R_u^*, with an independent random row r_v of a unitary W per
+  vertex. det is affine in each rank-one block, so the average is a mixed-characteristic-
+  polynomial-type expression (as in MSS). Its real-rootedness is again a stability argument.
+- *Remark 6.7 on C4.* det(xI + iX) for a skew X with edge weights a,b,c,d needs
+  a²+b²+c²+d² = 4 and (ac ± bd)² = 4/3. With |a|=|b|=|c|=|d| = 1 the second value is 0 or 4,
+  so no automorphism-invariant (up to signs) X exists for C4. A single-determinant form would
+  have to break the symmetry.
+Conclusion, unchanged: a Lean proof of the full claim needs multivariate real stability
+(Thm 2.6 or MSS-style (1−∂) operators plus a Hurwitz limit). Mathlib has none of this.
+
+**Lean partial result (verified by `lake build`).**
+`MathsFactory/Arxiv261229742/ClaudeSingle.lean` proves
+`det_matchingMatrix_real_roots : (matchingMatrix G lab).det.IsRoot z → z.im = 0`, so every
+*single* labelling gives a real-rooted det(xI + iB_λ). The proof: B_λ is skew
+(`skewAdj_swap`), −iB_λ is Hermitian (`hermMat_isHermitian`), matchingMatrix = charmatrix(−iB_λ),
+and then Mathlib's `IsHermitian.charpoly_eq` applies. The build succeeded in 376 s, with only
+deprecation and lint warnings. This is the easy fact the paper mentions. It is NOT the
+conjecture, which concerns the average.
+
+**Next (concrete, Lean-sized).**
+- *Forest case of the Claim.* If G is acyclic, any two orientations differ by a switching
+  D = diag(±1), D_u D_v = −1 exactly on the reversed edges (choose D along the unique paths
+  from a root in each component). Then B_μ = D B_λ D, all dets are equal, abar G = det for the
+  identity labelling, and real-rootedness follows from ClaudeSingle. The Lean work is building
+  D from `SimpleGraph.IsAcyclic`.
+- More generally, graphs with no even cycle of length ≥ 4: odd cycles cancel in each single det
+  (a cycle and its reverse give i^m(1+(−1)^m)·Π = 0), so the det does not depend on λ. This is
+  harder in Lean (it needs the permutation expansion).
+- The full claim remains a long formalisation project (stability theory).
+
 ## Questions for the owner
 
 - The paper search called this "settled" because it follows from a published general theorem
