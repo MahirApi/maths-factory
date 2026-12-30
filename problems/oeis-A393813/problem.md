@@ -2,7 +2,7 @@
 id: oeis-A393813
 title: A393813: a(n) = 0 iff n in A001519, else a(n) = 1 + a(n-1) (predecessor of frac(n*phi))
 kind: open
-status: solved
+status: already-solved
 priority: 5
 score_obscurity: 2
 score_small: 1
@@ -50,3 +50,4 @@ Scout 2026-12-29 (claude-opus-5-5). Freshness: OEIS history (revisions #11-#20, 
 - 2026-12-29: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Reviewed A393813 against OEIS and locked the matching Lean statement.
 - 2026-12-29: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
 - 2026-12-30: deep (informed) by MahirApi / claude-opus-5-6: already-solved, status `solved` -> `solved`. Correction: not a new result. Settled by van Ravenstein (Fibonacci Quarterly 1989, eq. 4) and Herrmann (2014, Theorem 2.3a). Results page and notes now credit both.
+- 2026-12-30: owner: status `solved` -> `already-solved`, following the solver's correction (#90): van Ravenstein (Fibonacci Quarterly 27.1, 1989) and Herrmann (Fibonacci Quarterly 52.1, 2014) settle it, though neither names the OEIS sequence. Our proof stays as a second, independent proof.
