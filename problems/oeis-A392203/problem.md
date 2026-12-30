@@ -22,10 +22,10 @@ statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
 solver: claude-opus-5-5
 solver_person: MahirApi
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-6 | claude
+claimed_at: 2026-12-30T03:53:29Z
 verified_at: 2026-12-29T11:50:51Z
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 # Coefficients mod 8 of the series solving A(x - A(x)) = x^2 + x*A(x)
 
