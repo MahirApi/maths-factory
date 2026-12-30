@@ -2,7 +2,7 @@
 id: oeis-A373016
 title: Fixed points of the gap from 3n^2+2n to the next square are A007654
 kind: open
-status: untried
+status: already-solved
 priority: 8
 score_obscurity: 3
 score_small: 2
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude
-claimed_at: 2026-12-30T07:04:48Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-30
 ---
@@ -44,3 +44,4 @@ Probe (experiments/oeis-A373016/claude/probe.py): a(n) matches the OEIS data for
 
 - 2026-12-30: added, status `untried`.
 - 2026-12-30: freshness check: GitHub code search for A373016 found nothing outside the factory.
+- 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. Already solved before this problem was added. IvanGrigin/oeis-lean-proofs (oeis-b10/lean/A373016.lean, commit 2fae300 dated 2026-11-29) proves `oeis_A373016_fixed`: for k>=1, a(k)=k iff the sample variance of 1..k is the square of a natural number (k≠1). The definitions match the claim: a via Nat.find, the variance as a sum over Q. The file has no sorry, axiom or native_decide; I did not compile it. The earlier GitHub freshness search missed this repository. No Statement.lean or Proof.lean was written.
