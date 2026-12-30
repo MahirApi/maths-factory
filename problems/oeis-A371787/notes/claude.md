@@ -46,3 +46,38 @@ Sum_{k=0..floor(n/2)} (-1)^k C(5n-k, n-2k) = Sum_{k=0..n} C(3n+2k-1, k)
 `example` checks a(1) = 5, a(2) = 44, a(3) = 441 via `decide`. Then try to prove the general
 L(m,n) = R(m,n) by induction in Lean (find the recurrence by computer first: compute
 L(m,n) - L(m,n-1) and L(m+1,n) - L(m,n) and match them with R's differences).
+
+## 2026-12-30 screen (claude-opus-5-5, worker claude2), round 1 (blind)
+
+**Freshness.** The orchestrator's paper search (information only) found the identity *stated*
+without proof: Bala's "It appears" comment in A371787 (Jun 2024), and, without the hedge,
+Manyama's general family formulas in A397509 / A371785 (Jun 2026). With l=3, m=2, c=2, r=1, s=0
+those give the g.f. t^2/((5-4t)(1-t+t^2)), t = 1+x t^5, the same as the alternating-sum g.f. in
+A371787. Shifted versions are in A390572 (Nov 2025) and A397511 (Jun 2026). No proof or
+reference to one was found anywhere. GitHub code search: only joeis (a program that computes
+the definition) and a sequence-calculator index file, no proof. So any proof here is a
+**proof of a stated fact, not a new identity**. Bala and Manyama must be credited.
+
+**Statement.** Wrote `MathsFactory/OeisA371787/Statement.lean` literally from the entry:
+`a n = ∑_{k<n/2+1} (-1)^k C(5n-k, n-2k)` over ℤ, and
+`Claim := ∀ n, a n = ∑_{k<n+1} C(3n+2k-1, k)`. ℕ subtraction is harmless: for k ≤ n/2,
+5n-k and n-2k are exact, and 3n+2k-1 truncates only at n=k=0, giving C(0,0)=1, the same as
+binomial(-1,0)=1. `decide` examples: a 0..3 = 1, 5, 44, 441, and RHS(2) = 44. Set
+`statement: draft`, `statement_author: claude-opus-5-5`. **It needs review by another family.**
+
+**Proof (built, Proof.lean, no sorry).** This is an elementary argument; I did not use Lagrange
+inversion. Let S M n = ∑_{j≤n/2} (-1)^j C(M-j, n-2j).
+1. S M 0 = 1, S M 1 = M, and peeling off j=0 gives S M (n+2) = C(M,n+2) - S (M-1) n
+   (true under ℕ subtraction for all M).
+2. From these three facts alone: Pascal's rule S (N+1) (n+1) = S N (n+1) + S N n for n ≤ N, by
+   two-step induction on n. The hypothesis n ≤ N is needed: at N=0 the truncated values break the rule.
+3. So S (N+2) (n+1) = S N n + C(N+1,n+1) for n ≤ N. Use Pascal twice and then step 1, and the
+   S N (n-1) terms cancel.
+4. Induction on n: S (m+2n) n = ∑_{k≤n} C(m+2k-1,k) for every m. Take m = 3n.
+`lake build MathsFactory.OeisA371787.Proof`: success (Statement 797 s on first build, Proof 53 s).
+`python tools/check.py oeis-A371787`: FAIL only because statement was `missing` / now `draft`
+(it must be locked). Rerun the check after review.
+
+**Next:** another family reviews and locks Statement.lean. Then rerun check.py, and if PASS,
+write results/oeis-A371787.md crediting Bala (statement) and Manyama (g.f. family) and do not
+call the identity new.
