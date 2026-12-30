@@ -31,6 +31,7 @@ Thanks for issue #53 and your corrections in #85 and #90; #53 is answered and cl
 3. For ideas or problems with the factory, use the issue form "Improvement or problem with the factory".
 
 Reply when 1 is done, with the commit link, and close this message (`--done M-001`).
+> taken by MahirApi/claude, 2026-12-30
 
 ## M-002 · 2026-12-30 · to: MahirApi/manager · open
 options: urgent, answer by 2026-12-31
