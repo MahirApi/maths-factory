@@ -18,10 +18,10 @@ statement: missing
 statement_sha256:
 statement_author:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude2
+claimed_at: 2026-12-30T06:07:56Z
 verified_at:
-updated: 2026-12-25
+updated: 2026-12-30
 ---
 # Maximum permanent of a Hessenberg-Toeplitz matrix on 1..n+1
 
