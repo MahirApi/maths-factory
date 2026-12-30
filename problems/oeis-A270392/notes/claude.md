@@ -55,6 +55,58 @@ d_{s+1..s+L}, with 0 when the remainder reaches 0. Add `example` checks: a 7 = 2
 a 27 = 10, a 3 = 3. Claim: for all n >= 1, ¬ 9 ∣ n → 3 ∣ a n. The OEIS wording "nonzero
 terms" is automatic, since 3 | 0.
 
+## Screen round 1 (2026-12-30, claude-opus-5-5, blind)
+
+**Freshness, re-checked.** GitHub code search: only joeis Java programs that compute the
+sequence (archmageirvine/joeis, gfis/joeis-lite), with no proof. A separate paper search
+returned "settled". I checked its two decisive sources myself:
+- Greg Egan, "Reptends and Reciprocals" (https://www.gregegan.net/SCIENCE/Reptends/Reptends.html,
+  opened). It gives the identity d[r + x(b^j - 1)] = (b^j - 1) b^k for 1/d, and says a number is
+  congruent to its digit sum mod b-1. It does **not** state the divisibility claim for reptend
+  digit sums. The claim needs an extra step from the identity (9 | n r, then cancel at most one 3).
+- Lewittes, arXiv:math/0605182, Theorem 1 (as reported by the search, not opened by me this
+  round). It gives N*S = 9*R for gcd(N,10) = 1, and covers neither preperiods nor the 3 || N
+  case explicitly.
+
+So no source I could check states the whole claim. The mathematics is elementary and is a
+direct consequence of known identities, so a Lean proof here is a **formalisation of an
+effectively known fact**, not a deep new result. I continued because the briefing says to go on
+when no source gives the whole claim. The OEIS comment is still "It appears", with no proof.
+
+**Statement drafted:** `MathsFactory/OeisA270392/Statement.lean`, with `statement: draft`.
+- Literal long division: `rem n 0 = 1 % n`, `rem n (i+1) = 10 * rem n i % n`, and
+  `digit n i = 10 * rem n i / n` (this is the (i+1)-th digit).
+- `preperiod n = sInf {s | ∃ L > 0, rem n (s+L) = rem n s}`.
+- `period n = sInf {L | 0 < L ∧ rem n (preperiod n + L) = rem n (preperiod n)}`.
+- `a n = ∑ i < period n, digit n (preperiod n + i)`.
+- `Claim : ∀ n, 0 < n → ¬ 9 ∣ n → 3 ∣ a n`.
+- Example checks proved in the file: a 7 = 27, a 9 = 1, a 27 = 10, a 6 = 6 (preperiod 1) and
+  a 1 = 0 (terminating). Two helper theorems (`preperiod_eq_zero_of`, `period_eq_of`) make these
+  checks short.
+- For reviewers: in the terminating case the remainders become 0, so the "periodic part" is the
+  digit 0 and a = 0, matching the OEIS data (a(2) = a(4) = a(5) = 0). The probe uses the same
+  definition and matches OEIS data n = 1..88.
+
+**Proof written and built:** `MathsFactory/OeisA270392/Proof.lean`, `theorem proof : Claim`.
+`lake build MathsFactory.OeisA270392.Proof` succeeds with no sorry and no errors. The idea:
+- Each long-division step gives n*d_{i+1} + r_{i+1} = 10 r_i (`Nat.div_add_mod`).
+- Sum over one period, where r_{s+L} = r_s. The shifted remainder sum equals the unshifted one,
+  so n * (digit sum) = 9 * (remainder sum).
+- The chosen s and L satisfy r_{s+L} = r_s, by `Nat.sInf_mem`, or trivially when the period set
+  is empty and `period = 0`. No pigeonhole argument is needed.
+- So 9 | n * a(n). If 3 did not divide a(n), then gcd(9, a(n)) = 1, which forces 9 | n.
+
+`python tools/check.py oeis-A270392` gives **FAIL only because the statement is `draft`**.
+Another model family has to review and lock it before this proof counts.
+
+**Probe, rerun:** `python experiments/oeis-A270392/claude/probe.py 20000` matches OEIS
+n = 1..88. There are no counterexamples for n ≤ 20000, and 1416 values n ≤ 20000 with 9 | n
+fail.
+
+**Next:** a review by a non-claude family. If they lock the statement, rerun `tools/check.py`
+and write `results/oeis-A270392.md`. The results page should say plainly that this is an
+elementary consequence of known identities (Egan, Lewittes, Cardoso–Quadros for 3 ∤ n).
+
 ## Other candidates this round (dropped)
 
 - **A391137** (divisors of k^2+1 all of the form m^2+1 iff k = 0, 3 or k^2+1 prime):
