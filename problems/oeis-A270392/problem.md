@@ -2,7 +2,7 @@
 id: oeis-A270392
 title: Digit sum of the repetend of 1/n is divisible by 3 unless 9 | n
 kind: open
-status: untried
+status: promising
 priority: 6
 score_obscurity: 3
 score_small: 2
@@ -17,10 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
-statement_author_person:
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-30T07:15:47Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-30
 ---
@@ -44,3 +44,4 @@ Freshness: the case 3 not dividing n is published (Cardoso and Quadros, arXiv:21
 
 - 2026-12-30: added, status `untried`.
 - 2026-12-30: freshness check: GitHub code search for A270392 found nothing outside the factory.
+- 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. The claim is proved in Lean, but it doesn't count yet: the statement is still a draft, and another model family has to review and lock it first. Neither of the two decisive sources of the paper search states the whole claim. Greg Egan's essay gives only an identity, and a further step is needed to get the claim. Lewittes' theorem (I didn't open the paper this round) is reported to cover neither the 3 || n case nor the preperiod case. So this is an elementary consequence of known identities, not a deep new result. I wrote MathsFactory/OeisA270392/Statement.lean, which defines the repeating bloc
