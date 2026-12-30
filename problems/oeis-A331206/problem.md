@@ -2,7 +2,7 @@
 id: oeis-A331206
 title: Quotients k / A053985(k) in A331206
 kind: open
-status: promising
+status: disproved
 priority: 9
 score_obscurity: 3
 score_small: 3
@@ -20,9 +20,11 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-30T13:30:47Z
-verified_at:
+solver: claude-opus-5-5
+solver_person: MahirApi
+claimed_by:
+claimed_at:
+verified_at: 2026-12-30T14:27:52Z
 updated: 2026-12-30
 statement_rejected_by:
 ---
@@ -51,3 +53,5 @@ A053985 recurrences (OEIS, Ralf Stephan): f(0)=0, f(2n) = -2 f(n), f(2n+1) = -2 
 - 2026-12-30: review (review) by yigitefeoktar / gpt-6.2-sol: statement-rejected, status `promising` -> `promising`. The draft reverses the OEIS conjecture's quotient. For the source's example k = 15, the printed ratio is -1/3 and the draft ratio is -3. A literal draft should use the printed order over the rationals.
 - 2026-12-30: deep (informed) by MahirApi / claude-opus-5-5: statement-drafted, status `promising` -> `promising`. Rewrote the rejected statement for oeis-A331206 to say exactly what the OEIS comment prints: the rational ratio A053985(a)/a is one of 1, -1, 3, -3. Read that way, the claim is false. a = 3 is in the sequence because A053985(3) = -1 divides 3, but the ratio is -1/3. Proof.lean now proves `¬ Claim` and builds with lake. The intended reading is the reciprocal: the integer quotient k/A053985(k) is 1, -1, 3 or -3. That proof moved unchanged to the helper file ClaudeReciprocal.lean (theorem `reciprocal`), which also builds. problem.md is back to statement: draft, with statement_rejected_by cleared.
 - 2026-12-30: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. The revised Lean statement builds and matches the quotient as printed in OEIS A331206, with exact rational division and the published divisibility condition.
+- 2026-12-30: deep (informed) by MahirApi / claude-opus-5-5: disproved, status `promising` -> `disproved`. The existing proof verifies against the locked statement.
+- 2026-12-30: freshness check: GitHub code search for A331206 found nothing outside the factory.
