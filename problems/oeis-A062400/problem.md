@@ -2,7 +2,7 @@
 id: oeis-A062400
 title: Even digits rising by 2 (mod 10): is a(n) = 0 exactly for 25 | n and 16 | n (n not 16, 80)?
 kind: open
-status: solved
+status: already-solved
 priority: 7
 score_obscurity: 3
 score_small: 2
@@ -49,3 +49,4 @@ Expected answer: true. Zeros: a multiple of 25 ends in 00, 25, 50 or 75, impossi
 - 2026-12-26: screen (blind) by claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Still open; drafted Statement.lean (runs, a via Nat.find, data checks) and a complete Lean proof of Claim against it (no run divisible by 25, only 80 by 16; 24680-repetition witness via Euler); awaits another family's review/lock
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS definition and zero condition, built Statement.lean, and locked the draft. The proof is ready for a separate checker run.
 - 2026-12-26: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. Control finishing step after the cross-family lock: tools/check.py PASS on the locked statement and the existing proof (written in the earlier screen session).
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: Frédéric Gaudin proved it in Lean, Zenodo record of 2026-11-27, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

@@ -2,7 +2,7 @@
 id: oeis-A384233
 title: Column 2 of A384233 is the odd prime powers
 kind: open
-status: solved
+status: already-solved
 priority: 7
 score_obscurity: 2
 score_small: 2
@@ -50,3 +50,4 @@ Omar E. Pol, created May 2025, 3 references; still marked 'Conjecture'. Checked 
 - 2026-12-25: screen (blind) by claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Still open; drafted Statement.lean (rank-based k-th divisor, 11 data checks) and a complete Lean proof (column 2 = odd prime powers, standard axioms); waits for a statement lock
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS definitions, indices, and examples. Lean built the statement and the lock was recorded.
 - 2026-12-26: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. Freshness ok (still marked Conjecture on OEIS); check.py PASS on the existing proof against the locked statement: column 2 of A384233 is the odd prime powers
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: Left to Solve has a Lean proof from 2026-11-28, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

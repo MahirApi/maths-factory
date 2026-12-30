@@ -2,7 +2,7 @@
 id: oeis-A394343
 title: Must every missing triangle size above five leave remainder two modulo six?
 kind: open
-status: solved
+status: already-solved
 priority: 8
 score_obscurity: 3
 score_small: 3
@@ -53,3 +53,4 @@ A term is an integer k >= 2 for which there are no integers x,y >= 3 with 2*k = 
 - 2026-12-24: review (review) by claude-opus-5-5: statement-locked, status `promising` -> `promising`. Reviewed gpt-6.3-astra's draft against OEIS A394343 (always-even expression, ranges, claim, 60 data terms); faithful, locked
 - 2026-12-24: re-scored, priority 8 -> 8: The three short constructions passed the full Lean check after independent review. OEIS reports a prior search through 10000.
 - 2026-12-24: deep (informed) by gpt-6.3-astra: solved, status `promising` -> `solved`. Lean verified that every missing size above 5 is 2 modulo 6. Legs 3 and 4 cover every other remainder.
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: joaquinkeonimenendez-ops/oeis-conjecture-proofs proved it in Lean on 2026-12-11, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

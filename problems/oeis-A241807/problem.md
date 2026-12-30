@@ -2,7 +2,7 @@
 id: oeis-A241807
 title: Numerators of (n^2+n+2)/((n+1)(n+2)(n+3)): is the cancelled factor 16-periodic?
 kind: open
-status: solved
+status: already-solved
 priority: 9
 score_obscurity: 3
 score_small: 3
@@ -50,3 +50,4 @@ Jean-François Alcover and Paul Curtz, Apr 2014, 1 reference; the formula is sti
 - 2026-12-25: screen (blind) by claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Drafted Statement.lean (51 data terms checked) and a complete Lean proof that builds; gcd divides 16 via (n^2+n+2)(n^2+7n+14)-(n+2)(n+1)(n+2)(n+3)=16; awaits cross-family review/lock
 - 2026-12-25: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS definition, offset, and divisor block. Lean built the statement and it was locked.
 - 2026-12-25: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. check.py PASS: a(n)*P(n mod 16)=n^2+n+2 proved for all n via (n^2+7n+14)A-(n+2)B=16; results/oeis-A241807.md
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: Left to Solve had a Lean proof by 2026-12-16, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

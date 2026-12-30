@@ -2,7 +2,7 @@
 id: oeis-A372313
 title: Rows of A372313 that start at 33 mod 100 stay at 33 mod 100
 kind: open
-status: solved
+status: already-solved
 priority: 9
 score_obscurity: 3
 score_small: 3
@@ -50,3 +50,4 @@ Ali Sada, entry created May 2024, 0 references; the conjecture is the only comme
 - 2026-12-25: screen (blind) by claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Still open; drafted Statement.lean (55 data terms by decide +kernel) and a complete Lean proof (sum is 2 mod 4, so A372289 doubles and adds 1); waits for a statement lock
 - 2026-12-25: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS recurrence, index ranges, and conjecture. The Lean statement built and was locked.
 - 2026-12-25: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. check.py PASS on locked statement; noted 2024 informal remarks (Ryde, Scheuerle) in OEIS edit history; also proved Ryde's general-modulus version in ClaudeGeneral.lean
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: Left to Solve had a Lean proof by 2026-12-14, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

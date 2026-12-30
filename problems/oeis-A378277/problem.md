@@ -2,7 +2,7 @@
 id: oeis-A378277
 title: Alternating row sums of a Fibonacci harmonic triangle
 kind: open
-status: solved
+status: already-solved
 priority: 8
 score_obscurity: 3
 score_small: 2
@@ -49,3 +49,4 @@ Offset 1, 1 <= k <= n: T(n,k) = Fibonacci(k)*Fibonacci(k+2) for 1 <= k < n and T
 - 2026-12-24: screen (blind) by claude-opus-5-5: partial, status `untried` -> `promising`. Drafted Statement.lean (alt. sign (-1)^(k+1), Fibonacci(-1)=1 via fibExt); complete Proof.lean (proof : Claim, Cassini + telescoping induction) builds; check.py awaits a non-claude lock
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS formula and row bounds, confirmed the first row fixes the starting sign, and built and locked the Lean statement.
 - 2026-12-26: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. check.py PASS with the existing Cassini + telescoping proof against the locked statement; OEIS still lists it as a conjecture
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: TrureTuring proved it in Lean on 2026-09-08; Left to Solve also has a proof, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

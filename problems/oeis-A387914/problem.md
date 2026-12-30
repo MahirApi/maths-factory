@@ -2,7 +2,7 @@
 id: oeis-A387914
 title: Is a(n) = 3*C(2n+4,n+3)/(n+4) - (n+2)(n+3)/2 - 1 divisible by n+1 when n+1 >= 5 is prime?
 kind: open
-status: solved
+status: already-solved
 priority: 6
 score_obscurity: 2
 score_small: 2
@@ -50,3 +50,4 @@ The claude scout checked all primes p <= 4000 and found a short proof by Lucas's
 - 2026-12-26: screen (blind) by claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Still open; drafted Statement.lean (a(1..7) checked by decide) and a complete Lean proof against the draft (3C/(n+4) = C(2n+4,n+3) - C(2n+4,n+4), Lucas gives 2 and 0 mod p); standard axioms; awaits cross-family lock
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS formula and prime range, confirmed both divisions are exact, and locked the draft after Lean built all seven examples.
 - 2026-12-26: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. Still open; check.py PASS on the locked statement: p | a(p-1) for every prime p >= 5 via Nat.choose_succ_right_eq and Lucas's theorem
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: markprizmic1-source/oeis-conjecture-proofs published a written proof on 2026-12-07, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

@@ -2,7 +2,7 @@
 id: oeis-A377278
 title: Row sums of a 2-analog harmonic triangle versus an arrowhead determinant
 kind: open
-status: solved
+status: already-solved
 priority: 8
 score_obscurity: 3
 score_small: 2
@@ -50,3 +50,4 @@ Offset 1, 1 <= k <= n: T(n,k) = (2^k - 1)*(2^(k+1) - 1) for 1 <= k < n and T(n,n
 - 2026-12-24: screen (blind) by claude-opus-5-5: partial, status `untried` -> `promising`. Draft Statement.lean written; complete Lean proof (proof : Claim) builds against it; check.py waits only on another family's review and lock
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the draft to the OEIS definitions and offsets, built the Lean statement, and locked it for proof verification.
 - 2026-12-26: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. Confirmed the conjecture is still open; check.py PASS on the locked statement: row sums of the 2-analog harmonic triangle equal A204243(n)/A005329(n)
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: Left to Solve had a Lean proof by 2026-12-18, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

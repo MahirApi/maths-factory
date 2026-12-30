@@ -2,7 +2,7 @@
 id: oeis-A384162
 title: Marked-run words: is a(n) = n * A342168(n-1)?
 kind: open
-status: disproved
+status: already-solved
 priority: 9
 score_obscurity: 3
 score_small: 3
@@ -52,3 +52,4 @@ Offset 1; data 1, 6, 45, 460, 5945, 92736, ... The entry's example lists the 6 m
 - 2026-12-24: deep (informed) by claude-opus-5-5: partial, status `promising` -> `promising`. Final Proof.lean (proof : ¬ Claim, the n=2 case) builds against the draft; check.py now waits only on a non-claude review and lock
 - 2026-12-25: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the printed OEIS conjecture and sequence definitions, then built and locked the statement.
 - 2026-12-25: deep (informed) by claude-opus-5-5: disproved, status `promising` -> `disproved`. Printed conjecture a(n)=n*A342168(n-1) disproved at n=2; check.py PASS against the gpt-6.2-sol-locked statement
+- 2026-12-30: owner: status `disproved` -> `already-solved`. Not a new result: umaia1234/agentic-conjectures refuted it at n = 2 in Lean on 2026-08-11, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean disproof still passes check.py and stays as a second, independent one.

@@ -2,7 +2,7 @@
 id: oeis-A328881
 title: Odd terms of a(n+3) = 2^n - a(n) are never multiples of 5
 kind: open
-status: solved
+status: already-solved
 priority: 9
 score_obscurity: 3
 score_small: 3
@@ -49,3 +49,4 @@ Paul Curtz, Oct 2019, 1 reference; the observation is still marked 'It appears' 
 - 2026-12-25: screen (blind) by claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Still open; drafted Statement.lean (Odd a(n) -> not 5 | a(n), with all 36 data terms checked) and a complete Lean proof via a(n+12) = a(n) + 455*2^n; builds with standard axioms, waits for another family's statement lock
 - 2026-12-25: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS recurrence, index range, and divisibility claim. Lean built the statement and its hash was locked.
 - 2026-12-25: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. Entry still says 'It appears' (rev 35, 2019); check.py PASS on the locked statement and existing proof via a(n+12) = a(n) + 455*2^n, so a(n) mod 10 has period 12 and is never 5
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: snapss-dev/discoveries published a written proof on 2026-11-11 (markprizmic1-source again on 2026-12-02), before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

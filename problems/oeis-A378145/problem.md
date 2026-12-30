@@ -2,7 +2,7 @@
 id: oeis-A378145
 title: Two Catalan identities for the Riordan triangle (1 + x*C(x), x*C(x))
 kind: open
-status: solved
+status: already-solved
 priority: 8
 score_obscurity: 3
 score_small: 2
@@ -50,3 +50,4 @@ Offset 0, 0 <= k <= n: T(n,k) = [x^n] (1 + x*C(x)) * (x*C(x))^k, with C(x) = Sum
 - 2026-12-24: screen (blind) by claude-opus-5-5: partial, status `untried` -> `promising`. Drafted Statement.lean; full Lean proof of both conjectures builds against the draft (check.py awaits review/lock)
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Compared both identities with OEIS and locked the draft after its Lean build passed.
 - 2026-12-26: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. check.py PASS: both A378145 conjectures (binomial-weighted column sums; Catalan(n+1) row sums) verified in Lean
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: Left to Solve had a Lean proof by 2026-12-19, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

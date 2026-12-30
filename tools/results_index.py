@@ -44,6 +44,15 @@ def render() -> str:
                      f"{who(p.get('statement_reviewer_person'), p.get('statement_reviewer'))} | "
                      f"{who(p.get('statement_author_person'), p.get('statement_author'))} | "
                      f"{p.get('verified_at')[:10]} | {link} |")
+    later = [p for p in all_problems() if p.get("kind") == "open" and p.get("status") == "already-solved"
+             and (ROOT / "results" / f"{p.id}.md").exists()]
+    if later:
+        lines += ["", "## Proved elsewhere first", "",
+                  "Not counted above. Someone else had settled these before we added them; each page credits the",
+                  "earlier work, and our Lean proof stays as a second, independent one.", "",
+                  "| Problem | Solved by |", "|---|---|"]
+        for p in sorted(later, key=lambda p: p.id):
+            lines.append(f"| [{p.id}]({p.id}.md) | {who(p.get('solver_person'), p.get('solver'))} |")
     by_person: dict[str, int] = {}
     for p in rows:
         by_person[p.get("solver_person") or "?"] = by_person.get(p.get("solver_person") or "?", 0) + 1

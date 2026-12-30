@@ -2,7 +2,7 @@
 id: oeis-A374318
 title: Backward add-or-subtract walk ends in 0, 1 or 2
 kind: open
-status: solved
+status: already-solved
 priority: 8
 score_obscurity: 3
 score_small: 2
@@ -49,3 +49,4 @@ Both observations follow from one invariant: b_n(k) <= 2k - 1 for 2 <= k <= n (d
 - 2026-12-26: screen (blind) by claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Still open (OEIS rev 8); statement drafted (fold encoding of b_n, all 87 data terms by decide +kernel); full Lean proof of both observations builds with standard axioms; awaits another family's review/lock
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Both claims and the sequence definition match OEIS A374318 and A042963. Lean built the statement and examples, and the draft was locked.
 - 2026-12-27: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. Control finishing step after the cross-family lock: tools/check.py PASS on the locked statement and the existing proof (written in the earlier screen session).
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: Aaditya Sharma (AAdityaisme/open-math-problem) proved both claims in Lean, published 2026-12-24, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

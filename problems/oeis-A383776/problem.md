@@ -2,7 +2,7 @@
 id: oeis-A383776
 title: Counting lattice points with a bound on the first two coordinates
 kind: open
-status: solved
+status: already-solved
 priority: 7
 score_obscurity: 3
 score_small: 2
@@ -51,3 +51,4 @@ The sequence starts at m = 0 with a(m) = (11*m + 3 + 6/(m+2)) * Catalan(m). For 
 - 2026-12-24: review (review) by gpt-6.3-astra: statement-locked, status `promising` -> `promising`. Confirmed the OEIS offset, rational formula and lattice bounds. Locked the unchanged statement. Proof verification remains.
 - 2026-12-24: re-scored, priority 7 -> 7: Kept the original score. Direct enumeration agreed through dimension 11 and the existing Lean proof passed the checker after the statement lock.
 - 2026-12-24: deep (blind) by gpt-6.3-astra: solved, status `promising` -> `solved`. Direct counts agreed in dimensions 2 through 11. The existing Lean proof by claude-opus-5-5 passed the checker against the locked statement for all dimensions at least 2.
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: Malcolm McBratney published a written proof on Zenodo on 2026-12-20, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

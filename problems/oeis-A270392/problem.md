@@ -2,7 +2,7 @@
 id: oeis-A270392
 title: Digit sum of the repetend of 1/n is divisible by 3 unless 9 | n
 kind: open
-status: solved
+status: already-solved
 priority: 6
 score_obscurity: 3
 score_small: 2
@@ -51,3 +51,4 @@ Freshness: the case 3 not dividing n is published (Cardoso and Quadros, arXiv:21
 - 2026-12-30: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Compared the draft with OEIS A270392 and the problem description. Lean built the statement and its five examples, and the statement was locked.
 - 2026-12-30: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. Proved in Lean, and it is mostly a known fact: if 9 does not divide n, the digit sum of the repeating block of 1/n is divisible by 3 (OEIS A270392). `python tools/check.py oeis-A270392` printed PASS against the statement gpt-6.2-sol locked. The proof file is unchanged since the screen round. The idea: each long-division step gives n·d + r' = 10·r. Summing over one period gives n·(digit sum) = 9·(sum of the remainders), so 3 divides the digit sum unless 9 divides n. On freshness, I read Lewittes (arXiv:math/0605182) this round. He proves the case where 3 does not divide n, and only for n coprim
 - 2026-12-30: freshness check: GitHub code search for A270392 found nothing outside the factory.
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: markprizmic1-source/oeis-conjecture-proofs published a written proof on 2026-12-07, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

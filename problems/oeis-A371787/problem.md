@@ -2,7 +2,7 @@
 id: oeis-A371787
 title: Bala's binomial-sum formula for A371787
 kind: open
-status: solved
+status: already-solved
 priority: 6
 score_obscurity: 2
 score_small: 2
@@ -51,3 +51,4 @@ Probe (experiments/oeis-A371787/claude/probe.py, under a second): the identity h
 - 2026-12-30: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched both sums, the zero offset, and the zero-index binomial convention to OEIS A371787. The Lean statement built and was locked.
 - 2026-12-30: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
 - 2026-12-30: freshness check: GitHub code search for A371787 found nothing outside the factory.
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: markprizmic1-source/oeis-conjecture-proofs published a written proof on 2026-12-07, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

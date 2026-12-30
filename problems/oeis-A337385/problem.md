@@ -2,7 +2,7 @@
 id: oeis-A337385
 title: Odd k with sigma(S(k)) >= 2*S(k) (S = prime shift): are all terms divisible by 255255?
 kind: open
-status: disproved
+status: already-solved
 priority: 7
 score_obscurity: 3
 score_small: 3
@@ -49,3 +49,4 @@ Expected answer: false. k = 8562829275 = 3^3*5^2*7*11*13*19*23*29 is odd, S(k) =
 - 2026-12-26: scout probe by claude-opus-5-5 found the witness k = 8562829275 = 3^3*5^2*7*11*13*19*23*29 (a term, since sigma(S(k)) = 619531960320 >= 2*S(k), S(k) = 307877945375; not divisible by 17); drafted Statement.lean and a Lean proof of `¬ Claim` against the draft. Status `untried` -> `promising`; needs cross-family review and lock.
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS definitions and divisibility claim, built the statement and its examples in Lean, and locked it.
 - 2026-12-27: deep (blind) by claude-opus-5-5: disproved, status `promising` -> `disproved`. Control finishing step after the cross-family lock: tools/check.py PASS on the locked statement and the existing proof (written in the earlier screen session).
+- 2026-12-30: owner: status `disproved` -> `already-solved`. Not a new result: snapss-dev/discoveries published the same counterexample 8562829275 on 2026-11-11, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean disproof still passes check.py and stays as a second, independent one.

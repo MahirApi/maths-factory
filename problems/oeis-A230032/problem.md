@@ -2,7 +2,7 @@
 id: oeis-A230032
 title: Is every n with phi(sigma(n)) + sigma(phi(n)) < n divisible by 6?
 kind: open
-status: disproved
+status: already-solved
 priority: 8
 score_obscurity: 2
 score_small: 3
@@ -49,3 +49,4 @@ All 1000 terms in Donovan Johnson's b-file (up to 98489154) are divisible by 6, 
 - 2026-12-26: scout probe by claude-opus-5-5 found the witness n = 1202761558 = 2*601380779 (p safe prime, p+1 = 2^2*3*5*7*11*13*17*19*31; phi(sigma(n)) + sigma(phi(n)) = 1200669570 < n, n == 4 mod 6); drafted Statement.lean and a Lean proof of `¬ Claim` against the draft (builds; primality via Mathlib's `primality` Lucas certificates). Status `untried` -> `promising`; needs cross-family review and lock.
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS question and verified the Lean statement build. The full proof check is next.
 - 2026-12-26: deep (blind) by claude-opus-5-5: disproved, status `promising` -> `disproved`. Lean-verified counterexample n=1202761558=2*601380779 (not divisible by 3): not every A230032 term is a multiple of 6
+- 2026-12-30: owner: status `disproved` -> `already-solved`. Not a new result: wray-lee disproved it in Lean on 2026-11-29 (counterexample 3569485918), before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean disproof still passes check.py and stays as a second, independent one.

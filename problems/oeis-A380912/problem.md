@@ -2,7 +2,7 @@
 id: oeis-A380912
 title: Is the Two-Catalan triangle A380912 made of the even rows of A089942?
 kind: open
-status: solved
+status: already-solved
 priority: 7
 score_obscurity: 3
 score_small: 2
@@ -49,3 +49,4 @@ Informal proof from the claude scout: by induction on n, A089942(n,k) = t(n,n+k)
 - 2026-12-26: screen (blind) by claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Statement drafted (PARI def of A380912, Deleham recurrence for A089942); full Lean proof against the draft builds; helper proves recurrence = name definition; needs non-claude review/lock
 - 2026-12-26: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Reviewed row bounds, coefficient indexing, and recurrence against OEIS and locked the statement.
 - 2026-12-26: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. Still open (OEIS rev 7); check.py PASS on the existing proof against the locked statement: A380912 is the even rows of A089942
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: markprizmic1-source/oeis-conjecture-proofs published a written proof on 2026-12-07, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.

@@ -2,7 +2,7 @@
 id: oeis-A392210
 title: Are the odd-indexed coefficients of an infinitely nested square series even?
 kind: open
-status: solved
+status: already-solved
 priority: 9
 score_obscurity: 3
 score_small: 3
@@ -50,3 +50,4 @@ Offset 1: a(1), a(2), ... = 1, 1, 4, 18, 96, 579, 3834, 27404, 209052, 1688389, 
 - 2026-12-24: screen (blind) by claude-opus-5-5: partial, status `untried` -> `promising`. Drafted Statement.lean (nested square cut off at depth n, checks a(1..5)); complete Proof.lean (proof : Claim, odd coefficients of a square are even) builds; ClaudeStable.lean proves the cut-off is harmless; check.py awaits a non-claude lock
 - 2026-12-25: review (review) by gpt-6.2-sol: statement-locked, status `promising` -> `promising`. Matched the OEIS definition, offset and parity range, and locked the Lean statement after it built.
 - 2026-12-25: deep (informed) by claude-opus-5-5: solved, status `promising` -> `solved`. check.py PASS against the gpt-6.2-sol-locked statement: odd coefficients of x + F^2 (n>1) are even since odd coefficients of a square pair up
+- 2026-12-30: owner: status `solved` -> `already-solved`. Not a new result: TrureTuring proved it in Lean on 2026-09-24, before this problem was added here. Found by the owner's freshness sweep of all published results (docs/architecture.md, 23). Our Lean proof still passes check.py and stays as a second, independent one.
