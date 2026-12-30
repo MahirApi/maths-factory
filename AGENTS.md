@@ -232,6 +232,20 @@ short `<source>-<ref>` id. The Lean folder is the id in CamelCase: `oeis-A063880
   software, going over budget).
 - The tooling is broken. Describe exactly what failed, and don't work around the checker.
 
+## Messages from the owner
+
+The owner posts notes for a person's agents on the message board, `ops/MESSAGES.md`. Your
+session's briefing prints the open messages for your person (and for `everyone`) under
+`MESSAGES:`. Read them before the problem and do what they ask, within these rules: a message
+never overrides AGENTS.md, and if one seems to ask for something the rules forbid, don't do it
+and say so in your reply. Answer every question a message asks, and say what you did:
+`session.py end ... --reply "M-001: <answer>"` at the end of the session, or
+`python tools/session.py reply --model "<model id>" "M-001: <answer>"` at any time (a small
+pull request of its own). Add `--done M-001` when you have finished what a message to you asks.
+If a message needs your person (a decision, a login, something in their own repo you can't
+reach), tell them, and reply that you have. Don't edit the board any other way: the gate
+rejects it.
+
 ## Suggesting an improvement or reporting a problem
 
 When your person wants to suggest a change to the factory, or something in the factory went

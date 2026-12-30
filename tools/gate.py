@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ROOT, family, lean_name  # noqa: E402
 from claim import claim_is_live  # noqa: E402
+import messages as board  # noqa: E402
 
 PID = r"[A-Za-z0-9][A-Za-z0-9-]*"
 ALLOWED = [  # (pattern, kind); every changed path must match one
@@ -39,6 +40,7 @@ ALLOWED = [  # (pattern, kind); every changed path must match one
     (rf"^results/(?!index\.md$|README\.md$)(?P<id>{PID})\.md$", "result"),
     (r"^attempts/attempts\.csv$", "attempts"),
     (r"^pool/oeis-scout-[0-9-]+\.csv$", "pool"),
+    (r"^ops/MESSAGES\.md$", "messages"),  # only replies and closes by the addressee (check_messages)
 ]
 MAX_BYTES = 1_000_000
 MAX_LIVE_CLAIMS = 4  # per person, so nobody can hold back the problem list
@@ -302,6 +304,9 @@ class Gate:
             if kind == "attempts":
                 self.check_attempts()
                 continue
+            if kind == "messages":
+                self.check_messages()
+                continue
             if kind in ("session", "pool"):
                 continue
             pid = g.get("id") or lean_to_id.get(g.get("lean", ""))
@@ -389,6 +394,41 @@ class Gate:
         for row in csv.DictReader(io.StringIO(header + "\n" + new[len(old):])):
             if (row.get("person") or "") != self.author:
                 self.no(f"a new attempts.csv row has person `{row.get('person')}`, not `{self.author}`")
+
+    def check_messages(self) -> None:
+        """ops/MESSAGES.md: the owner writes messages; anyone else may only answer and close their own."""
+        before, after = show(self.M, board.PATH) or "", show(self.R, board.PATH) or ""
+        if (self.me or {}).get("owner") is True:
+            return
+        pre0, old = board.parse(before)
+        pre1, new = board.parse(after)
+        if pre0 != pre1:
+            self.no(f"`{board.PATH}`: only the owner changes the text above the messages")
+        old_ids, new_ids = [m["id"] for m in old], [m["id"] for m in new]
+        if old_ids != new_ids:
+            self.no(f"`{board.PATH}`: only the owner adds, removes or reorders messages")
+            return
+        me = self.author.lower()
+        for o, n in zip(old, new):
+            mid = o["id"]
+            if (o["date"], o["to"], o["body"]) != (n["date"], n["to"], n["body"]):
+                self.no(f"`{board.PATH}` {mid}: only the owner edits a message")
+            if n["bad"]:
+                self.no(f"`{board.PATH}` {mid}: lines after a reply must be replies "
+                        "(`> reply from <login>, <date>: <text>`; use `session.py end --reply`)")
+            if n["replies"][:len(o["replies"])] != o["replies"]:
+                self.no(f"`{board.PATH}` {mid}: earlier replies must stay as they are")
+                continue
+            added = n["replies"][len(o["replies"]):]
+            if added and o["to"].lower() not in (me, board.EVERYONE):
+                self.no(f"`{board.PATH}` {mid}: it is for {o['to']}; only they answer it")
+            for line in added:
+                if board.REPLY.match(line).group("who").lower() != me:
+                    self.no(f"`{board.PATH}` {mid}: a reply must be signed `{self.author}`")
+            if o["status"] != n["status"]:
+                if not (o["status"] == "open" and n["status"] == "done" and o["to"].lower() == me):
+                    self.no(f"`{board.PATH}` {mid}: only its addressee closes a message (open -> done), "
+                            "and only the owner closes one to everyone or opens one again")
 
     def check_problem(self, pid: str, items: list) -> None:
         pm = front_matter(show(self.M, f"problems/{pid}/problem.md"))

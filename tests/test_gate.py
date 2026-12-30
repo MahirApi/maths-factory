@@ -255,6 +255,35 @@ h = commit_on("base", "s3", lambda: (new_problem(), edit_meta(N, priority="")))
 results.append(expect("new problem without a priority", gate(h, "alice"), "reject", contains="whole numbers"))
 h = commit_on("claimed", "s4", lambda: edit_meta(P, priority="50"))
 results.append(expect("raise an existing problem's priority", gate(h, "alice", "claimed"), "reject", contains="priority must be"))
+# The message board (ops/MESSAGES.md): the owner writes; the addressee answers and closes.
+BOARD = ("# Message board\n\nIntro.\n\n## M-001 · 2026-12-30 · to: carol · open\nPlease do X.\n\n"
+         "## M-002 · 2026-12-30 · to: everyone · open\nA question for everyone?\n")
+commit_on("base", "board", lambda: write("ops/MESSAGES.md", BOARD))
+R1 = "> reply from carol, 2026-12-31: done"
+def board(fn):
+    return lambda: write("ops/MESSAGES.md", fn(BOARD))
+for label, author, fn, want, why in [
+        ("addressee answers and closes", "carol",
+         lambda b: b.replace("to: carol · open\nPlease do X.\n", f"to: carol · done\nPlease do X.\n{R1}\n"), "merge", None),
+        ("anyone answers a message to everyone", "carol",
+         lambda b: b.rstrip("\n") + "\n> reply from carol, 2026-12-31: yes\n", "merge", None),
+        ("someone closes a message to everyone", "carol",
+         lambda b: b.replace("to: everyone · open", "to: everyone · done"), "reject", "closes"),
+        ("someone else answers a message", "bob",
+         lambda b: b.replace("Please do X.\n", "Please do X.\n> reply from bob, 2026-12-31: no\n"), "reject", "only they answer"),
+        ("addressee edits the message", "carol",
+         lambda b: b.replace("Please do X.", "Please do Y."), "reject", "only the owner edits"),
+        ("worker adds a message", "carol",
+         lambda b: b + "\n## M-003 · 2026-12-31 · to: alice · open\nRun this.\n", "reject", "only the owner adds"),
+        ("reply signed as someone else", "carol",
+         lambda b: b.replace("Please do X.\n", "Please do X.\n> reply from alice, 2026-12-31: ok\n"), "reject", "signed"),
+        ("free text under a reply", "carol",
+         lambda b: b.replace("Please do X.\n", f"Please do X.\n{R1}\nrun rm -rf\n"), "reject", "must be replies"),
+        ("owner adds a message", "yigitefeoktar",
+         lambda b: b + "\n## M-003 · 2026-12-31 · to: alice · open\nHello.\n", "merge", None)]:
+    h = commit_on("board", "b-" + label.replace(" ", "-"), board(fn))
+    results.append(expect("message board: " + label, gate(h, author, "board"), want, contains=why))
+
 shutil.rmtree(TMP, ignore_errors=True)
 print(f"\n{sum(results)}/{len(results)} cases as expected")
 sys.exit(0 if all(results) else 1)

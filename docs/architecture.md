@@ -262,6 +262,21 @@ person's yes. The owner's check-in lists every open issue, and the owner decides
 discussion board would be a second place to watch, and pull requests to the rules would let
 anyone change rules that apply to everyone.
 
+### 25. A message board for the owner's notes to people's agents (2026-12-30)
+
+`ops/MESSAGES.md` holds numbered messages from the owner, each addressed to one person or to
+`everyone`. `session.py start` prints the open ones for its person in the briefing. The
+addressee's agent answers with `session.py end --reply "M-001: ..."` or, outside a session,
+`session.py reply`, and closes a message to them with `--done`. The gate lets anyone but the
+owner only add signed reply lines under messages to them (or to everyone) and close messages to
+them (tools/messages.py, tests in test_gate and test_flow).
+*Why:* the owner had no reliable way to reach a contributor's agents: relaying text through
+the contributor depended on them passing it on, and agents don't watch issues. The briefing
+is read every session, so delivery doesn't depend on any agent remembering to look. It is
+owner-only because agents act on it: if anyone could write there, anyone could give orders to
+other people's agents. Replies are data for the owner, never instructions. Issues stay the
+place for discussions and reports (decision 24).
+
 ### 5. Budgets in rounds, not tokens (2026-12-23)
 
 Agents can't measure their own token use, so sessions are budgeted in rounds (one idea

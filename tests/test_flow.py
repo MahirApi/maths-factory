@@ -37,6 +37,10 @@ sh("git", "clone", "-q", "--local", "--no-hardlinks", str(SRC), str(seed), cwd=T
 for d in ("tools", "tests"):
     for f in (SRC / d).glob("*.py"):
         shutil.copy(f, seed / d / f.name)
+# A message to this test's person on the board (ops/MESSAGES.md), answered at the end.
+board = seed / "ops" / "MESSAGES.md"
+board.write_bytes(((board.read_text(encoding="utf-8").rstrip("\n") if board.exists() else "# Message board")
+                   + "\n\n## M-900 · 2026-12-30 · to: yigitefeoktar · open\nA test question?\n").encode("utf-8"))
 sh("git", "add", "-A", cwd=seed)
 sh("git", "-c", "user.name=t", "-c", "user.email=t@invalid", "commit", "-q", "-m", "working tools", cwd=seed, check=False)
 remote = TMP / "remote.git"
@@ -89,6 +93,14 @@ expect("the gate's reasons reached the agent", "AGENTS.md" in final and "not a w
 r = sh(sys.executable, "tools/session.py", "abort", cwd=wt, env=env)
 log = remote_log()
 expect("abort releases the claim through the gate", "release claim" in log[0], log[:2])
+
+r = sh(sys.executable, "tools/session.py", "reply", "--model", "claude-opus-5-5", "M-900: the answer", "--done", "M-900",
+       cwd=wt, env=env, check=False)
+sh("git", "fetch", "-q", "origin", cwd=wt)
+mb = sh("git", "show", "origin/main:ops/MESSAGES.md", cwd=wt).stdout
+expect("session.py reply answers and closes a message through the gate",
+       "to: yigitefeoktar · done" in mb and "> reply from yigitefeoktar, " in mb and ": the answer" in mb,
+       r.stdout + r.stderr + mb[-400:])
 
 shutil.rmtree(TMP, ignore_errors=True)
 print("\nall as expected" if ok_all else "\nSOME CASES FAILED")

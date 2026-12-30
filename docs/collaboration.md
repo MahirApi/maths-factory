@@ -162,7 +162,9 @@ the `gate-rejected` label.
    `problems/<id>/problem.md`, `problems/<id>/notes/<family>.md`,
    `problems/<id>/upstream.lean` (new problems only), `MathsFactory/<Problem>/<File>.lean`,
    `experiments/<id>/<family>/...`, new `sessions/<date>-<name>.md`, `results/<id>.md`,
-   new rows at the end of `attempts/attempts.csv`, new `pool/oeis-scout-<date>.csv`.
+   new rows at the end of `attempts/attempts.csv`, new `pool/oeis-scout-<date>.csv`, and in
+   `ops/MESSAGES.md` only replies to messages addressed to the author (or to `everyone`) and
+   closing messages addressed to the author. Only the owner writes messages.
    Nothing is deleted, and no file is over 1 MB.
 4. No Lean file contains a way to run code while compiling: no `#` commands (`#eval`, `#guard`,
    ...), `run_tac`/`run_cmd`, `elab`/`macro`/`syntax`, `simproc`, `initialize`, `meta`, `native`,

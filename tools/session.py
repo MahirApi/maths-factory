@@ -12,9 +12,14 @@ Nobody pushes to main: claims and work go in as pull requests that the merge gat
   python tools/session.py sync -m "<what happened>"
       Commit everything and push your session branch (a backup; nothing is merged).
   python tools/session.py end --outcome <outcome> --status <new status> --rounds <n> --summary "<one line>" [--freshness-ok "<why>"]
+          [--reply "M-001: <answer>"] [--done M-001]
       Log the attempt, update problem.md, release the claim, and open the session's pull request;
       waits for the gate. If the gate rejects it, the reasons are printed: fix them and run
-      `session.py resubmit`.
+      `session.py resubmit`. --reply answers a message from the owner (ops/MESSAGES.md), --done
+      closes one addressed to you; both may be repeated.
+  python tools/session.py reply --model "<model id>" "M-001: <answer>" [--done M-001]
+      Answer (or close) a message from the owner outside a session, through its own small pull
+      request. Use it when a message asks a question.
   python tools/session.py resubmit
       Commit, rebase onto main, push again and wait for the gate (after a rejection or a timeout).
   python tools/session.py abort
@@ -40,6 +45,7 @@ from claim import claim_is_live  # noqa: E402
 from common import (  # noqa: E402
     ROOT, STATUSES, all_problems, family, lean_name, load_problem, now_iso, parse_iso, today, utf8_print,
 )
+from messages import briefing_lines, reply as message_reply  # noqa: E402
 from prflow import close_pr, fetch_main, me, open_pr, people, push_branch, wait_pr  # noqa: E402
 
 STATE = ROOT / ".session.json"
@@ -169,6 +175,7 @@ def save_state(st: dict) -> None:
 def briefing(st: dict) -> str:
     pid, fam, mode, typ = st["problem"], st["family"], st["mode"], st["type"]
     out = [f"SESSION: {typ} | {st['person']} / model {st['model']} (family {fam}) | budget {BUDGET[typ]} rounds"]
+    out += briefing_lines(st["person"])
     if typ == "scout":
         out += ["Find new least-known problems: follow docs/problem-selection.md (scoring, sources, quick probe).",
                 "Add each good one with tools/new_problem.py, with scores. Probe each candidate before adding it.",
@@ -356,11 +363,47 @@ def cmd_end(a) -> int:
                     "rounds": a.rounds, "outcome": a.outcome, "status_before": st["status_before"],
                     "status_after": a.status if pid else "", "summary": a.summary.replace("\n", " "),
                     "person": st["person"]})
+    apply_replies(st["person"], a.reply or [], a.done or [])
     commit(f"[{pid or 'scout'}] end {st['type']}: {a.outcome}", st)
     st["end_title"] = f"[{pid or 'scout'}] {st['type']}: {a.outcome} ({st['person']} / {st['model']})"
     st["end_body"] = a.summary
     save_state(st)
     return finish(st)
+
+
+def apply_replies(person: str, replies: list[str], done: list[str]) -> None:
+    """Write --reply answers and --done closes into ops/MESSAGES.md (the gate checks they are yours)."""
+    closed = set(done)
+    for r in replies:
+        msg_id, sep, text = r.partition(":")
+        if not sep or not text.strip():
+            raise SystemExit(f'--reply needs the form "M-001: <answer>", not {r!r}')
+        msg_id = msg_id.strip()
+        message_reply(msg_id, person, text.strip(), done=msg_id in closed)
+        closed.discard(msg_id)
+    for msg_id in closed:
+        message_reply(msg_id.strip(), person, "", done=True)
+
+
+def cmd_reply(a) -> int:
+    if STATE.exists():
+        raise SystemExit("A session is active: answer with `session.py end --reply ...` when it ends.")
+    if git("status", "--porcelain").stdout.strip():
+        raise SystemExit("This worktree has uncommitted changes. Commit them to a session or remove them first.")
+    if not a.text and not a.done:
+        raise SystemExit('Give an answer, "M-001: <answer>", or --done M-001.')
+    cfg = me()
+    st = {"model": a.model, "person": cfg["login"]}
+    branch = f"w/{cfg['login']}/reply/{stamp()}"
+    to_main(cfg, branch)
+    apply_replies(cfg["login"], a.text, a.done or [])
+    ids = sorted({r.partition(":")[0].strip() for r in a.text} | set(a.done or []))
+    commit(f"[messages] {', '.join(ids)}: reply from {cfg['login']}", st)
+    number, verdict, why = submit(cfg, branch, f"[messages] reply to {', '.join(ids)} ({cfg['login']} / {a.model})",
+                                  "Answer to the owner's message board (ops/MESSAGES.md).", CLAIM_WAIT_S)
+    git("checkout", "-q", "--detach")
+    utf8_print(f"Reply pull request #{number}: {verdict}." + (f"\n{why}" if verdict == "rejected" else ""))
+    return 0 if verdict == "merged" else 2
 
 
 def freshness_line(pid: str, reviewed: str | None) -> str:
@@ -463,7 +506,14 @@ def main() -> int:
     e.add_argument("--summary", required=True)
     e.add_argument("--freshness-ok", help="for a new result: why none of the GitHub hits tools/freshness.py "
                    "lists settles the claim (one short reason per repo)")
+    e.add_argument("--reply", action="append", help='answer a message from the owner: "M-001: <answer>"')
+    e.add_argument("--done", action="append", help="close a message addressed to you, e.g. M-001")
     e.set_defaults(fn=cmd_end)
+    q = sub.add_parser("reply")
+    q.add_argument("--model", required=True)
+    q.add_argument("text", nargs="*", help='"M-001: <answer>" (one or more)')
+    q.add_argument("--done", action="append", help="close a message addressed to you, e.g. M-001")
+    q.set_defaults(fn=cmd_reply)
     r = sub.add_parser("resubmit")
     r.set_defaults(fn=cmd_resubmit)
     b = sub.add_parser("abort")
