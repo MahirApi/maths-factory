@@ -40,3 +40,43 @@ connected well-ve-covered graph with minimum degree at least 2 and girth exactly
   long induced path. Girth 8 forces a C8 with local tree-like neighbourhoods.
 - A witness would be checkable by `decide` on a small `SimpleGraph (Fin n)`. A proof would need
   the paper-style structural argument.
+
+## Screen round 1 (2026-12-31, claude-opus-5-5, worker claude2, blind): ALREADY SOLVED
+
+A paper search for the session reported an earlier resolution. I opened and checked the sources:
+
+- **Preprint:** Bernardo Quintero, "Resolution of the Girth-Eight Conjecture and Nonexistence of
+  Efficient Dominating Sets at Girth Seven for Well-ve-Covered Graphs", Zenodo, 2026-12-17,
+  https://doi.org/10.5281/zenodo.25372806 (record https://zenodo.org/records/25372806). The
+  abstract states that a finite connected graph with δ ≥ 2 is well-ve-covered with girth ≥ 8
+  iff it is C9. So girth exactly 8 is impossible, and that is exactly Conjecture 5.5. It is not
+  peer reviewed, and the author discloses AI assistance (Antigravity/Gemini).
+- **Lean 4 formalization:** https://github.com/king-tero/well-ve-covered-girth (head
+  3e35dbfb, 2026-12-21). In `WellVECovered/GirthEight.lean`, read through WebFetch:
+  `theorem no_wellVECovered_girth_8 [DecidableRel G.Adj] (hconn : G.Connected)
+  (hdeg : ∀ v : V, 2 ≤ G.degree v) (hg : G.egirth = 8) : ¬IsWellVECovered G`, with
+  `variable {V : Type*} [Fintype V] [DecidableEq V]` in scope. The file also has
+  `wellVECovered_girth_ge_eight_iff_iso_cycleGraph9`.
+- **Definitions** in `WellVECovered/Defs.lean`, quoted by the tool, match the paper's:
+  - `IsDominatedBy D v := v ∈ D ∨ ∃ d ∈ D, G.Adj d v`, i.e. D meets N[v];
+  - `IsVEDominating D := ∀ u v, G.Adj u v → IsDominatedBy D u ∨ IsDominatedBy D v`, i.e. D meets
+    N[u] ∪ N[v] for every edge uv;
+  - `IsIndep`, and `IsMinIndepVEDom` as inclusion-minimal among independent ve-dominating
+    Finsets;
+  - `IsWellVECovered`: every two minimal ones have equal card.
+
+  These are the paper's definitions, with finite V. The hypotheses (connected, min degree ≥ 2,
+  girth exactly 8) are exactly the conjecture's.
+- **CI:** the GitHub Actions API lists 5 runs of "Verify Lean proofs and benchmark examples", all
+  `completed / success` (2026-12-17 to 2026-12-21, the latest on head 3e35dbfb). The README says
+  the workflow runs `lake build --wfail` and an axiom audit (standard axioms only). I saw no
+  sorry, admit or native_decide in the parts of GirthEight.lean I read. I did not read all of
+  the file (138 KB), and I did not build the repo locally.
+
+**Verdict:** the claim, Conjecture 5.5, was settled affirmatively on 2026-12-17, before this
+problem was added (2026-12-31). Outcome `already-solved`. My own earlier probe (421 graphs, none
+a counterexample) agrees.
+
+**What to try next:** nothing for 5.5. Conjecture 5.6 (δ ≥ 3, girth 7) is only partly settled
+by Quintero, in the case with an efficient dominating set. Treat it as a separate candidate,
+with a fresh freshness check.
