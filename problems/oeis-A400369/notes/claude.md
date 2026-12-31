@@ -128,6 +128,81 @@ c_1(n) ≥ C(n-1,3). That is an open question about the paper, not a fact.
    This is a substantial formalization, and probably several deep rounds.
 3. The statement is a draft. A proof only counts after another family reviews and locks it.
 
+## Screen round 2 (2026-12-31, claude-opus-5-5, blind)
+
+**Freshness.** I tried the paper's open-access PDF link from Semantic Scholar
+(`.../S0004972724000972a.pdf`). It returns the abstract page only, saying "purchase temporarily
+unavailable". So I still can't tell whether the paper has an all-n lemma. The orchestrator's
+GitHub code search found no hits.
+
+**Threshold graphs (`threshold.py 40`).** These are graphs built by adding isolated or
+dominating vertices. They are not enough: they miss some t ≤ C(n-1,3) for n = 6..35. Dropped.
+
+**Result: a complete informal proof, with part of it checked by computation, not by Lean.**
+Let n be the number of vertices and j = n-2. By induction (T_{n-1} ⊆ T_n), it is enough to
+cover the window t = C(j,3) + r, 1 ≤ r ≤ C(j,2). Two families do it.
+
+- **Family B.** Take K_j plus vertices v ~ A and w ~ B, with the edge vw, where |A| = a,
+  |B| = b ≤ min(a, j-a) and |A∩B| = c ≤ b. Then t = C(j,3) + C(a,2) + C(b,2) + c. The
+  triangles are those inside K_j, v with a pair in A, w with a pair in B, and vwx for x in A∩B.
+  - For fixed a, varying b and c covers r in [C(a,2), C(a,2) + C(min(a,j-a)+1, 2)].
+  - Consecutive a's chain while C(min(a,j-a)+1,2) ≥ a-1. For a > j/2 this is
+    (d+1)(d+2) ≥ 2j with d = j-a.
+  - So with d* the least d for which (d+1)(d+2) ≥ 2j (so d* ≤ √(2n)+1), B covers
+    **r ≤ C(j-d*+1, 2) - 1**.
+- **Family S.** Take G = K_n minus H, where H is a spider (centre degree k, β ≤ k legs of length
+  2) plus μ disjoint edges. H is a triangle-free forest, so inclusion–exclusion gives
+  t = C(n,3) - (n-2)e + P, with e = k+β+μ and P = C(k,2)+β cherries. H uses 1+k+β+2μ ≤ n
+  vertices.
+  - Write Δ = C(n,3) - t; the window is C(n-1,2) ≤ Δ < C(n-1,2) + C(j,2).
+  - Fix e, and let s = max(0, 2e+1-n) and K = ⌊e/2⌋. The values k in [s, K], β in [0, k] are all
+    feasible, and they give P in [C(s,2), C(K+1,2)]. So Δ covers
+    I_e = [(n-2)e - C(K+1,2), (n-2)e - C(s,2)].
+  - Start at e0 = ⌈(n-1)/2⌉, where I_e0 contains C(n-1,2), and chain upward through e.
+- **Large n, crude conditions.** Take e from e0 to e0 + d* + 6.
+  - (C1) C(K(e+1)+1,2) ≥ n-3 + C(s(e),2), so consecutive I_e overlap.
+  - (C2) the start condition.
+  - (C3) S reaches Δ ≥ C(n-1,2) + C(j,2) - C(j-d*+1,2), which meets B's range.
+  - Analytically, s ≤ 2d*+14 and C(K+1,2) ≥ (n-3)²/32. Then (C1) needs about
+    (n-3)²/32 ≥ 5n + 32√(2n) + 128, and (C3) needs 7(n-2) ≥ (d*+7)(2d*+13), about
+    3n ≥ 44√n + 134. Both hold for n ≥ 400. This is an informal check; it should be redone
+    carefully before formalizing.
+- **Computation.**
+  - `crude.py 97 200000`: (C0)–(C3) hold for every n in [133, 200000]. They fail for n ≤ 132.
+  - `intervals.py 3000`: the chained intervals alone already cover the window for every n in
+    [97, 3000]. They fail for some n ≤ 96.
+  - `probe5.py 120` (about 1 min): the exact value sets of B and S cover the window for every
+    n in [4, 120].
+  - Together with the analytic bound for n ≥ 400, this covers all n. That proves
+    [1, C(n-1,3)] ⊆ T_n for all n, which is equivalent to the conjecture.
+- **Status of this proof:** informal argument plus computation. Nothing is in Lean yet. The
+  statement is still a draft and needs review by another family.
+
+**What a Lean proof needs (deep sessions).**
+1. Triangle counts of the two explicit graph families on Fin n, in closed form. Family S is the
+   hard one: either a general "complement of a triangle-free forest" count, or a direct count.
+2. The interval-chaining arithmetic for n ≥ N0. Use explicit d*, either via Nat.find or by
+   taking d = ⌈√(2j)⌉ through Nat.sqrt. Use the crude inequalities, with nlinarith or
+   polyrith-style bounds.
+3. The finite range n < N0 (N0 ≈ 133 with the crude conditions). Checking about C(131,3) values
+   one by one is too heavy for `decide`. Better options:
+   - sharpen the crude conditions so N0 is small (about 20?), then handle the rest by interval
+     lists checked with `decide` on a Bool function;
+   - or prove a per-n interval-list checker correct once and run it with `decide`
+     (no native_decide).
+4. The reduction from "a k - 1 ≤ a n" to the windows (Nat.sInf API, monotonicity of T_v under
+   adding an isolated vertex).
+This is several deep rounds of work, but every step is concrete.
+
+**Novelty caveat.** Kittipassorn–Popielarz (2024) already give the large-n case
+asymptotically. What is new here is the explicit all-n covering. Any write-up must cite them.
+
+**Next round (round 3 of the screen).** Pick one:
+- start the Lean side with family B's triangle-count lemma, which is the easier family; or
+- tighten the crude inequalities so the finite range is small. For example, allow k < s with
+  β ≥ s-k, and allow b > j-a in family B.
+Then end the screen as `promising`.
+
 ## Other candidates looked at this round (dropped)
 
 - A392694: already proved on Left to Solve (proofs/oeis-a392694.lean exists). By conjugation
