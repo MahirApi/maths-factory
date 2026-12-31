@@ -18,10 +18,10 @@ statement: missing
 statement_sha256:
 statement_author:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude3
+claimed_at: 2026-12-31T09:33:23Z
 verified_at:
-updated: 2026-12-23
+updated: 2026-12-31
 ---
 # Sum of squares of divisors of $n$
 
