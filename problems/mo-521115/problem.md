@@ -2,7 +2,7 @@
 id: mo-521115
 title: Generalised IMO 1988 Q6: is the property true exactly for n = 2, 3, 7, 37?
 kind: open
-status: untried
+status: too-hard
 priority: 3
 score_obscurity: 3
 score_small: 1
@@ -17,10 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
-statement_author_person:
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T05:44:00Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -44,3 +44,4 @@ Asked on MathOverflow on 2026-12-30 (asker's name not visible: mathoverflow.net 
 
 - 2026-12-30: added, status `untried`.
 - 2026-12-31: re-scored, priority 4 -> 3: Full claim needs every prime p>37 to have a witness: the simplest family (1^(p-2),a,b), a<=b<=600, leaves 84 primes in [41,2e5] uncovered (count grows slowly), so a uniform proof is an Erdos-Straus-type covering problem, open in spirit; plus Good 7 and Good 37 need a Vieta-jumping formalisation.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `too-hard`. Freshness: nothing found settling the conjecture (MO thread itself unreadable via WebFetch). Drafted Statement.lean (Good n; Claim: ∀ n ≥ 2, Good n ↔ n ∈ {2,3,7,37}) with decide sanity examples; set statement: draft. Proved in Lean (ClaudeComposite.lean, builds): no composite n is good, and n=5 is not good. Computation: family (1^(p-2),a,b), a≤b≤600, leaves 84 primes in [41,2e5] uncovered, so ruling out all primes >37 looks like an Erdős–Straus-type open problem; re-scored penalty 2, priority 3.
