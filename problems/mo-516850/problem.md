@@ -2,7 +2,7 @@
 id: mo-516850
 title: Infinitely many n with a graph having exactly half its spanning subgraphs connected
 kind: open
-status: untried
+status: too-hard
 priority: 6
 score_obscurity: 3
 score_small: 1
@@ -17,10 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
-statement_author_person:
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T04:18:32Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,4 @@ Asked by Philip Weiss on MathOverflow (2026-11-12, 168 views, unanswered when fe
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `too-hard`. Drafted Statement.lean (IsHalfConnected G: 2*#{H<=G connected} = #{H<=G}; Claim: set of n with such a graph on Fin n is infinite). It builds, and ClaudeExamples.lean proves sanity checks (K2 is half connected, the one-vertex graph is not). Computation: no circulant half graph for 4<=n<=13. Prism + apex on a square is half only at k=3, and no prism, Moebius ladder or full-apex prism (k=3..6) is half. Hand analysis: a 2-sum of half graphs is never half, and gadget substitutions lead to exponential Diophantine equations. Still open per Kao's note, formal-conjectures (merged 2026-12-30) and other 
