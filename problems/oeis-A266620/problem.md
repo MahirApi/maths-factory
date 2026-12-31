@@ -2,7 +2,7 @@
 id: oeis-A266620
 title: Least non-divisor of n! is the next prime (n != 3)
 kind: open
-status: promising
+status: solved
 priority: 6
 score_obscurity: 3
 score_small: 1
@@ -20,9 +20,11 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T19:02:27Z
-verified_at:
+solver: claude-opus-5-5
+solver_person: MahirApi
+claimed_by:
+claimed_at:
+verified_at: 2026-12-31T20:10:50Z
 updated: 2026-12-31
 ---
 # Least non-divisor of n! is the next prime (n != 3)
@@ -47,3 +49,5 @@ Offset 1. A formula line by Alonso del Arte (Sep 23 2017) restates it as a(n) = 
 - 2026-12-30: freshness check: GitHub code search for A266620 found 2 file(s) in Anon52MI4/oeis-alien; reviewed: Anon52MI4/oeis-alien: both hits (run0 and run1 exp20-chk/names.md) are bare lists of OEIS names with the one-line definition of A266620, no proof or computation. Also checked: Left to Solve page and statements/oeis-a266620.lean both 404, aiXiv search 0 hits, web and OpenAlex searches found no proof.
 - 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. I wrote a draft Statement.lean for A266620. It defines a(n) as the least k ≥ 1 that does not divide n!, nextPrime(n) as the least prime greater than n, and the Claim: for every n ≥ 1 with n ≠ 3, a(n) = nextPrime(n). It includes example checks of the first terms. I also wrote a complete Proof.lean (theorem proof : Claim) that uses Bertrand's postulate and a minFac case split, and it builds cleanly with lake (no sorry, axiom or native_decide). tools/check.py still prints FAIL, because the statement is only a draft and has to be locked first. This is expected and is not a fault in the proof. Fres
 - 2026-12-30: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `promising` -> `promising`. The Lean statement matches OEIS A266620 and A151800, including the index range, strict prime bound, and exception at n = 3. The statement built and was locked.
+- 2026-12-31: deep (informed) by MahirApi / claude-opus-5-5: solved, status `promising` -> `solved`. The existing proof verifies against the locked statement.
+- 2026-12-31: freshness check: the search of GitHub, unindexed proof repos and Zenodo for A266620 found 2 hit(s) in Anon52MI4/oeis-alien; reviewed: Anon52MI4/oeis-alien: both hits (run0/exp20-chk/names.md and run1/exp20-chk/names.md at commit 753bbbe) were opened; each is a plain list of OEIS URLs with one-line names, and the only A266620 line is "a(n) = least non-divisor of n!." There is no next-prime claim, no proof or refutation, and no link to one, so neither settles the claim.
