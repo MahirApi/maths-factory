@@ -3,20 +3,20 @@ id: mo-519638
 title: Partition the unit fractions 1/n, n >= 4, into additive triples
 kind: open
 status: untried
-priority: 5
+priority: 3
 score_obscurity: 3
 score_small: 1
-score_speed: 2
-score_penalty: 1
+score_speed: 1
+score_penalty: 2
 source: MathOverflow 519638
 source_url: https://mathoverflow.net/questions/519638/can-the-harmonic-series-starting-at-frac14-be-partitioned-into-additive
 upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo519638
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_author_person:
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude2
@@ -43,3 +43,4 @@ Asked 2026-12-12 by Philip Weiss, unanswered. The asker found disjoint triples c
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 5 -> 3: Yes needs an explicit infinite construction that handles every prime (only 2 triples each, via p-1 or p+1) - a real research argument; no needs a finite obstruction beyond the asker's cover to 500000. Our DFS with forward checking stalls near 497.
