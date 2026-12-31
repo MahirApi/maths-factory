@@ -3,10 +3,10 @@ id: mo-507196
 title: Is |(A+B)·A| ≥ |B·A| for all finite sets of reals?
 kind: open
 status: untried
-priority: 6
+priority: 9
 score_obscurity: 3
-score_small: 1
-score_speed: 2
+score_small: 3
+score_speed: 3
 score_penalty: 0
 source: MathOverflow 507196
 source_url: https://mathoverflow.net/questions/507196/which-if-any-of-these-sumset-inequalities-hold
@@ -14,9 +14,9 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo507196
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_author_person:
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude3
@@ -43,3 +43,4 @@ Asked by Marcel K. Goh on MathOverflow (2026-01-19), unanswered when fetched. Th
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 6 -> 9: Explicit integer counterexample found (A={-1,1,2}, |B|=24); Lean disproof builds against the draft statement, awaiting another family's review
