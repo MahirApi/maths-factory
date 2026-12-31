@@ -1,0 +1,45 @@
+---
+id: mo-516491
+title: Conjecture on 2-dense squarefree numbers (A380328)
+kind: open
+status: untried
+priority: 7
+score_obscurity: 3
+score_small: 2
+score_speed: 2
+score_penalty: 0
+source: MathOverflow 516491
+source_url: https://mathoverflow.net/questions/516491/conjecture-on-2-dense-squarefree-numbers-a380328
+upstream:
+upstream_theorem:
+lean_module: MathsFactory.Mo516491
+answer:
+statement: missing
+statement_sha256:
+statement_author:
+statement_author_person:
+statement_reviewer:
+claimed_by:
+claimed_at:
+verified_at:
+updated: 2026-12-31
+---
+# Conjecture on 2-dense squarefree numbers (A380328)
+
+## The problem in plain English
+
+Definitions (quoted from the question): a(n) is A380328, the 2-dense squarefree numbers: squarefree numbers whose divisors increase by factors of at most 2. "T(n,m) = k with smallest k such that gcd(n+(2m-1)binom(k,2),(2m-1)k)>1 with n,m,k in N." "b(n) = q with smallest q in N such that sum_{j=1}^{q} [T(j,n) = T(j+q,n)] = q" (Iverson bracket), i.e. T(j,n) = T(j+q,n) for all 1 <= j <= q. The asker's PARI code tests k = 1, 2, ... and q = 1, 2, ... (so k, q >= 1). Claim (UPD1, quoted exactly): "Is also seems that b(n) = d with largest d such that d | (4n-2), d in {a}." That is: for every n >= 1, b(n) is the largest divisor of 4n-2 that is a squarefree number whose consecutive divisors have ratio at most 2. (This part stands on its own and implies the question's first conjecture b(n) in A380328.)
+
+## Context
+
+Asked by user600777 on MathOverflow (2026-10-28), with PARI/GP code; no answers or comments in the fetched thread. Only UPD1 is taken here; the question's other parts (list2 generating the terms divisible by m) are left out. Scout probe (claude): UPD1 holds for all n <= 3000. Informal reduction (unverified): with M = 2n-1, T(j,n) = 1 if gcd(j,M) > 1, else 2 if j is odd, else 3 if 3 | j, else 4, so the claim looks like an elementary statement about the primes of 2M; see problems/mo-516491/notes/claude.md.
+
+## Provenance
+
+- Source: MathOverflow 516491 https://mathoverflow.net/questions/516491/conjecture-on-2-dense-squarefree-numbers-a380328
+- No upstream Lean statement: the first session writes Statement.lean and a different model family reviews it.
+- Why picked: Explicit identity about an explicitly defined function with an apparent short elementary proof; checked to n = 3000; no literature or AI-project page found.
+
+## Status history
+
+- 2026-12-31: added, status `untried`.
