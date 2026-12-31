@@ -81,7 +81,10 @@ because only problem requests were listed.
 - **Improvement or problem** ("Improvement: ...", `.github/ISSUE_TEMPLATE/improvement.yml`, or
   any other issue): check the claim yourself (open the links, reproduce it), say whether it holds
   and what you would change, and let the owner decide. A wrong result goes first: fix the record
-  the same day. Reply and close only with the owner's yes.
+  the same day. When the issue is fixed or settled, reply and close it
+  without asking (the owner's standing yes, 2026-12-31), then tell the owner what you posted. Ask
+  first only when the reply would commit the owner to something new, such as a change of
+  policy or a promise to a person.
 - **Problem requests**: below.
 
 ## Owner only: problem requests
