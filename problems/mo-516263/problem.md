@@ -2,7 +2,7 @@
 id: mo-516263
 title: Hodge-isospectral simplicial complexes with different integral torsion
 kind: open
-status: untried
+status: already-solved
 priority: 6
 score_obscurity: 3
 score_small: 2
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2026-12-31T07:32:49Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,4 @@ Asked by Taeyi park on MathOverflow, 2026-10-22 (138 views, no answers or commen
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. The answer is yes and already known. Bartel-Page (J. Topology 2016, arXiv 1601.06821) give Sunada-isospectral 3-manifolds whose homology torsion differs. Sunada's method carries over to simplicial coverings (informal argument checked in notes), so triangulating and lifting gives Hodge-isospectral finite simplicial complexes with different torsion. Example: (Z/3)^3 vs Heisenberg mod 3 inside S_27, giving H_1 (Z/3)^3 vs (Z/3)^2. The Chen Zenodo preprint (25619162, Dec 2026) claims explicit pairs on 31 and 57 vertices for this MO question. No computation or Lean work this round; no Statement.lean
