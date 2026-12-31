@@ -14,15 +14,16 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo521121
 answer:
-statement: draft
-statement_sha256:
+statement: locked
+statement_sha256: 99e02c09a24bb95d5c5027cbd915bc2b0b7659aa9d829a358b4be6c534fa71ab
 statement_author: claude-opus-5-5
 statement_author_person: MahirApi
-statement_reviewer:
-claimed_by: yigitefeoktar | gpt-6.2-sol | codex
-claimed_at: 2026-12-30T20:44:34Z
+statement_reviewer: gpt-6.2-sol
+statement_reviewer_person: yigitefeoktar
+claimed_by:
+claimed_at:
 verified_at:
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Convex order for sums of consecutive antichain sizes under rowmotion (rectangle vs trapezoid)
 
@@ -46,3 +47,4 @@ Asked on MathOverflow on 2026-12-30 by Tony Lee; no answer when fetched (comment
 - 2026-12-30: re-scored, priority 5 -> 5: After a 3-round screen: no counterexample for a+b<=22; a=2 has an informal proof and a=3 is reduced by computation; for a>=4 orbit matching covers few orbits, so the full claim looks research-level
 - 2026-12-30: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `stuck`. This was round 3 of 3 on mo-521121, a blind screen. The claim compares rectangle and trapezoid posets: sums of k consecutive antichain sizes under rowmotion should be smaller in convex order on the trapezoid. Nothing is proved in Lean. Statement.lean is still a draft and has not been reviewed, so check.py was not run. The tool was a staircase row-shift map, which adds a-i to row i of each order ideal of the rectangle and sends it to an ideal of the trapezoid. Results, all by computation:
 - a=3, b = 4, 7, 10, 15: the map matches orbits and antichain sizes exactly on the orbits that avoid one-ro
+- 2026-12-31: review (review) by yigitefeoktar / gpt-6.2-sol: statement-locked, status `stuck` -> `stuck`. Compared the rowmotion statement with MathOverflow 521121, checked the bounds and exact equality cases, and locked the draft after Lean built it successfully.
