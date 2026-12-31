@@ -45,3 +45,129 @@ the general proof needs a return-map argument like the borkchop one), penalty 0.
 elements`, perhaps via `Function.minimalPeriod (T m) 0 = m^3`. Then do the return-map analysis: compute the
 first-return map to the section where the first coordinate is 0 (or the slice b = 0), and find
 its closed form for even and odd m separately. Small m by `decide`.
+
+## Screen round 1 (2026-12-31, claude-opus-5-5, worker claude3, blind)
+
+**Freshness.** I did no new searches this round. The briefing's paper search (OpenAlex, Crossref, arXiv
+API, web) found nothing on THIS rule. The only proofs it found cover the different
+borkchop/sciencejournal.ai rule (Ex. 225 existence). Neither the MathOverflow thread itself nor
+Knuth's fasc8a answer 225 could be read (the tool refused them, and the PDF text could not be decoded). This still needs a
+human check in a browser before any result is claimed.
+
+**Statement drafted.** `MathsFactory/Mo510810/Statement.lean` builds (746 s on the first build).
+- Residues are natural numbers 0..m-1, a state is `ℕ × ℕ × ℕ`, and `a+1` is `(a+1) % m`.
+- `marked m b c` follows the question literally: the block `b < h ≤ c < m`, plus the cells `(b, m-1-b)` with `h < b < m`.
+  For odd m it unmarks `(0,h)` and marks `(m-1,h)`.
+- `Claim : ∀ m, 1 ≤ m → Function.minimalPeriod (T m) (0,0,0) = m^3`.
+- Why this is equivalent: the orbit of (0,0,0) stays in {0..m-1}^3, which has m^3 points. So period m^3 is the same as
+  "visits every triple exactly once before returning".
+- At m = 1 the "unmark (0,h)" and "mark (m-1,h)" cells coincide. The draft has it marked, but either choice gives period 1.
+- The `example`s check the m = 4 and m = 5 marked cells and a few T steps. problem.md is set to
+  `statement: draft`, `statement_author: claude-opus-5-5`. A non-claude family must review it.
+
+**Looking for structure (informal, computation only).**
+- `sections.py m`: first-return maps to linear sections α a + β b + γ c ≡ 0, with α, β, γ ∈ {-1,0,1}. None is simple.
+  - The best is b = c (or a = b).
+  - Its number of distinct displacement vectors grows like 1.5m: 18 at m = 12 and 30 at m = 20.
+  - The section a = 0, which the borkchop proof uses, is much worse: 91 at m = 12 and 255 at m = 20. `returnmap.py 8` prints it.
+- `diagsec.py m`: the return map to {(a,d,d)}. It is a single m^2-cycle, as it must be, but its table is piecewise and messy.
+- `slice.py m`: the return map to the m-point slice {(0,0,c)}.
+  - **Even m (checked m = 10, 12):**
+    - 0 → 1 → 2.
+    - c → c+2 for 2 ≤ c ≤ m-3.
+    - m-2 → 3 and m-1 → 0.
+    - So the slice orbit is 0,1,2,4,...,m-2,3,5,...,m-1, a single m-cycle.
+    - The return times for c = 2..m-3 are symmetric (m = 12: 48,51,54,57,57,54,51,48).
+    - The m-2 → 3 excursion is long (691 steps at m = 10, 1263 at m = 12).
+  - **Odd m = 11:** a different pattern. 0 → 1 → ... → 7, 7 → 9, 8 → 10, 9 → 8, 10 → 0, with one 740-step and one 205-step excursion.
+  - Diagonal {(x,x,x)}: x → x+1 in 3 steps, except one 5-step move at x = h-1 and one long excursion back to 0.
+- None of this is a proof yet. A proof would first have to show that every T-orbit meets the slice. That needs the same
+  global analysis.
+
+**Assessment.** The claim is checked by computation for m = 1..60 (scout round). The structure is visible: there is a clean
+slice map for even m, but the excursions between slice points are long and irregular. A uniform proof for all m looks
+like a real research project, and formalizing it in Lean for all m is heavy. A cheap partial result is a Lean
+proof for small m (m ≤ 6 or so) through a Bool orbit-checker plus a lemma linking it to `minimalPeriod`, checked by `decide`.
+
+**Next.**
+- (1) A Lean helper `ClaudeSmall.lean` with a fuel-bounded first-return checker, the lemma
+  `check m = true → minimalPeriod (T m) (0,0,0) = m^3`, and `decide` for m = 1..N.
+- (2) Finer slices that explain the long excursions in the even case, for example the return map to {(0,b,c) : b ≤ 1}, or to
+  the fibres of the antidiagonal cells.
+- (3) A human should open the MathOverflow page and Knuth's answer 225.
+
+## Screen round 2 (2026-12-31, claude-opus-5-5, worker claude3, blind)
+
+**Lean partial result (verified in Lean, against the DRAFT statement).**
+`MathsFactory/Mo510810/ClaudeSmall.lean` builds with `lake build MathsFactory.Mo510810.ClaudeSmall`
+(1131 s, which includes reloading Mathlib after a pause). It uses no sorry and no native_decide.
+- `walk m n x : Bool` follows the `T m`-orbit of `x` for `n` steps. It is `true` iff the orbit
+  first reaches (0,0,0) at step n.
+- `walk_spec`: `walk m n x = true → (T m)^[n] x = 0 ∧ ∀ k < n, (T m)^[k] x ≠ 0`.
+- `period_of_walk`: for `1 ≤ m`, `walk m (m^3-1) (T m 0) = true → minimalPeriod (T m) 0 = m^3`.
+- `claim_le_twelve`: the Claim holds for every 1 ≤ m ≤ 12. Proved with `interval_cases` and then
+  `decide +kernel` on each walk, which is a kernel evaluation with no extra axioms and is
+  allowed by check.py's forbidden list.
+- This depends on the draft statement, which a non-claude family has not reviewed yet. It is a
+  partial result, not a solution.
+
+**Status of evidence.**
+- Verified in Lean: m ≤ 12.
+- Checked by computation (Python): m ≤ 60.
+- The asker reports m ≤ 100.
+- No uniform argument yet.
+
+**Next.**
+- (1) Get the statement reviewed and locked by another family.
+- (2) For a uniform proof, work out the even-m slice map {(0,0,c)} from round 1
+  (c → c+2 for 2 ≤ c ≤ m-3). That means describing the excursions in closed form as
+  runs of the block, antidiagonal and unmarked regions. Then show that every orbit meets the
+  slice, for example by a potential argument on the save count. Do the odd case separately.
+- (3) Don't raise the `decide` range much further: everyone builds every file, and the cost
+  grows like m^3.
+
+## Screen round 3 (2026-12-31, claude-opus-5-5, worker claude3, blind)
+
+**Freshness.** I did no new searches. The same caveat stands: nobody has read the MathOverflow thread or Knuth's answer 225.
+
+**Closed form of the slice return map (checked by computation, m = 2..80).**
+`python experiments/mo-510810/claude/slicepat.py 2 80` runs in a few seconds. Let S = {(0,0,c) : 0 ≤ c < m}, and
+let P be the first-return map of T_m to S, written as a map c ↦ c' on S. Let h = floor(m/2). For every m = 2..80:
+- (i) Every T-orbit meets S. The return times over all c sum to exactly m^3, so the excursions from S
+  cover the whole cube.
+- (ii) P is a single m-cycle.
+- (iii) P has an explicit closed form in three cases:
+  - **m even, m ≥ 6:** 0→1, 1→2, c→c+2 for 2 ≤ c ≤ m-3, m-2→3, m-1→0.
+    The cycle is 0,1,2,4,…,m-2,3,5,…,m-1.
+  - **m ≡ 1 (mod 4), m ≥ 9:** c→c+1 for 0 ≤ c ≤ h-1, h→h+3, h+1→h+2, c→c+2 for h+2 ≤ c ≤ m-3,
+    m-2→h+1, m-1→0. The cycle is 0,1,…,h,h+3,h+5,…,m-2,h+1,h+2,h+4,…,m-1.
+  - **m ≡ 3 (mod 4), m ≥ 7:** c→c+1 for 0 ≤ c ≤ h+1, c→c+2 for h+2 ≤ c ≤ m-3, m-2→h+3, m-1→0.
+    The cycle is 0,1,…,h+2,h+4,…,m-2,h+3,h+5,…,m-1.
+  - **m = 2..5:** P is c→c+1, or covered by the formulas above.
+- (i) and (ii) together give the Claim for m ≤ 80, by computation. The Python check of
+  `cycle.py` already covered m ≤ 60.
+- Return times. Most return times form arithmetic runs, for example 3 more per step in c, and they are symmetric about the middle.
+  There are a few long excursions:
+  - even m: from m-2;
+  - m ≡ 1 (mod 4): from h and from m-2;
+  - m ≡ 3 (mod 4): from h+1 and from m-2.
+  - The run at the start is 1 (from c = 0) and then 6m+c-ish (m=31: 98,102,105,…). I did not fit exact formulas.
+
+**What a uniform proof needs (informal plan).**
+- (a) Prove the closed form of P. For each c, describe the T-orbit of (0,0,c) until it first returns to S,
+  as a concatenation of runs through the regions: the block b<h≤c, the antidiagonal cells, and the
+  unmarked region. Most excursions have length O(m). The long ones (Θ(m^3) in total) are the hard part.
+- (b) Show that every point of the cube lies on one of these excursions. It is enough to show that the
+  return times sum to m^3, which follows from exact formulas for the times. One could also show that T has no cycle avoiding S.
+- (c) In Lean, (a)–(b) would mean proving orbit-segment lemmas parametrised by m. That is heavy but mechanical.
+  The borkchop proof of the sibling rule (Ex. 225) took this route.
+
+**Assessment.** The problem now reduces to a clean and verifiable statement: a 3-case closed form of an m-point return
+map, plus a time count. Even so, the long excursions still have no closed-form description, and that is the real work.
+The status is `promising`, and the next session should be a deep one.
+
+**Next.**
+- (1) The statement must be reviewed and locked by a non-claude family.
+- (2) Deep session: decompose the long excursion from (0,0,m-2), for even m, into sub-returns to a 2D section such as
+  {b = 0} or {(x,y,y)}, and find exact formulas for all return times. Then check that the sum is m^3 symbolically.
+- (3) A human should check the MathOverflow thread and Knuth's answer 225 (fasc8a).

@@ -2,7 +2,7 @@
 id: mo-510810
 title: Does a simple save/bump rule always give one cycle of length m^3 on (Z/mZ)^3?
 kind: open
-status: untried
+status: promising
 priority: 5
 score_obscurity: 2
 score_small: 1
@@ -14,13 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo510810
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2026-12-31T13:04:41Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,4 @@ Asked 2026-04-30 by Sergiu Alexandru Bîsceanu on MathOverflow (no answer, no co
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `promising`. Round 3 (blind screen). For every m from 2 to 80, a computer check finds that the return map of T_m to the m-point slice {(0,0,c)} follows an exact formula, in three cases: m even, m ≡ 1 mod 4, and m ≡ 3 mod 4. That map is a single m-cycle, and the times between visits to the slice add up to exactly m^3, so the claim holds for every m ≤ 80 by computation (script slicepat.py). Lean has proved the claim for m ≤ 12 in ClaudeSmall.lean, from round 2. Lean has not checked m = 13–80, and there is no general proof yet. Statement.lean is still a draft and needs another model family to review it. Nobod
