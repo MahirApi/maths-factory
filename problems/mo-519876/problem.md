@@ -19,10 +19,10 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude2
+claimed_at: 2026-12-31T05:31:46Z
 verified_at:
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Does the path minimize the collision probability of the survivor of random leaf removal?
 
