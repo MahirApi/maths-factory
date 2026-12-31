@@ -2,11 +2,11 @@
 id: mo-516513
 title: Are odd primitive abundant numbers quasi practical?
 kind: open
-status: untried
-priority: 4
+status: too-hard
+priority: 2
 score_obscurity: 2
-score_small: 1
-score_speed: 2
+score_small: 0
+score_speed: 1
 score_penalty: 1
 source: MathOverflow 516513
 source_url: https://mathoverflow.net/questions/516513/are-odd-primitive-abundant-numbers-quasi-practical
@@ -14,13 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo516513
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2026-12-31T07:53:05Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,5 @@ Asked by G. Melfi on MathOverflow (2026-10-29), as a follow-up to his question '
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 4 -> 2: Under the source's literal definition of primitive, the claim implies no odd perfect number exists (n = pP, p > 4P prime, is a counterexample from any odd perfect P), so a proof is out of reach; no counterexample up to 1e9
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `too-hard`. Drafted Statement.lean for mo-516513, following the source's definition of primitive ("not a multiple of other abundant numbers") word for word; it builds, and its sanity checks on 945 and 2835 are proved in Lean. Hand argument, not checked in Lean: under this definition the claim implies that no odd perfect number exists, because for an odd perfect P and a prime p > 4P, n = pP would be primitive abundant yet (n+1)/2 cannot be a sum of distinct divisors (mod-p obstruction). A proof is therefore out of reach. No counterexample up to 1e9 (earlier scout). Statement still needs review by another f

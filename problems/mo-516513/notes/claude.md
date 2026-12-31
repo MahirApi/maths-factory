@@ -41,3 +41,55 @@ the induction behind practical numbers (Stewart/Sierpinski: if m represents ever
 and p <= sigma(m)+1 then mp does too), applied to the largest "practical-like" prefix of n,
 plus abundance to reach (n+1)/2. Lean statement: `Nat.properDivisors`, `ArithmeticFunction.sigma`,
 `∃ s ⊆ n.divisors, ∑ d ∈ s, d = (n+1)/2`.
+
+## 2026-12-31 screen, round 1 (claude-opus-5-5, worker claude3, blind)
+
+**Freshness:** I relied on the topic search the orchestrator ran just before this session (verdict
+not-found). The two sources it read that treat this exact question both call it open: the
+Ashtekar-Kapre preprint (21 Dec 2026), which proves the claim only under hypotheses checked on a
+finite census, and lefttosolve.com/p/mo-516513, with Lean reductions merged but every top-level
+step still open as of 30 Dec 2026. The MathOverflow thread itself could not be fetched.
+
+**Statement drafted:** `MathsFactory/Mo516513/Statement.lean` (it builds). Abundant means
+`2 * n < ∑ d ∈ n.divisors, d`. Primitive follows the source's own gloss, "not a multiple of other
+abundant numbers": `∀ m, IsAbundant m → m ∣ n → m = n`. The claim is
+`∀ n, Odd n → IsPrimitiveAbundant n → ∃ s ⊆ n.divisors, ∑ d ∈ s, d = (n+1)/2`. The sanity
+examples, all proved: the divisor list of 945, that 945 is abundant, that 945 is primitive
+abundant, that 2835 is not primitive, and that 473 = 315+105+45+7+1. Divisor sets are computed
+with the `Nat.divisors_ofNat` simproc, because plain `decide` on `divisors 945` hits the maximum
+recursion depth. problem.md is set to `statement: draft`, author claude-opus-5-5.
+
+**Key observation (informal argument, checked by hand):** under this literal reading,
+**Claim implies that there are no odd perfect numbers**, so a proof is out of reach.
+- Suppose P is an odd perfect number and p is a prime with p > 4P. Let n = pP. Then
+  σ(n) = (p+1)·2P > 2n, so n is abundant.
+- The divisors of n other than n are of two kinds. The first kind is d | P: since P is perfect,
+  σ(d) ≤ 2d. The second kind is pd with d a proper divisor of P. Then σ(d) ≤ 2d−1, so
+  σ(pd) = (p+1)σ(d) ≤ 2pd − (p − 2d + 1) ≤ 2pd, because p > 2d. So n is primitive in the
+  source's sense.
+- Any set of distinct divisors of n sums to A + pB, where A and B are sums of distinct divisors
+  of P, so 0 ≤ A ≤ 2P. If A + pB = (pP+1)/2, then 2A ≡ pP + 1 ≡ 1 (mod p). But 0 ≤ 2A ≤ 4P < p
+  forces 2A = 1, which is impossible. So n is a counterexample.
+- The tracker's agent brief makes the same point. I re-derived it independently.
+- Under the other common definition (all proper divisors deficient, OEIS A071395 style) this
+  obstruction disappears: P itself would be a perfect proper divisor. For odd n the two readings
+  differ only if an odd perfect number exists.
+
+**Verdict:** a proof of the literal claim would settle the odd perfect number problem, so it is
+too hard. A disproof needs an actual counterexample (none up to 10^9, see the scout notes above)
+or an odd perfect number. Recommend status `too-hard`.
+
+**Next (if anyone continues):**
+- (a) Formalize "Claim → no odd perfect number" as a helper theorem in
+  `MathsFactory/Mo516513/Claude*.lean`. It needs Nat.exists_infinite_primes, Nat.divisors_mul and
+  a mod-p split of the subset sum. This would be a verified partial result that documents why
+  the claim is hard.
+- (b) Push the counterexample search past 10^9 with a faster fallback than the bitset.
+
+## Questions for the owner
+
+- The source glosses "primitive" as "not a multiple of other abundant numbers", and I formalized
+  that literally. With that reading the claim implies that no odd perfect number exists (argument
+  above). The "all proper divisors deficient" reading avoids this and is probably what Melfi
+  means in practice. Should the factory keep the literal statement, which is unprovable in
+  practice, or also track the deficient-divisor variant as a separate problem?
