@@ -255,3 +255,95 @@ Odd m = 2h+1, i ∈ [1,h]. R_base(a,i) [t]:
   or because minimalPeriod is constant on an orbit. Use ClaudeSmall for m ≤ 12, or m < 6.
 - Before Lean, write the excursion phases out by hand for even m to confirm the run structure, starting with
   branch 4 (constant time 3h+1+3i) and branch 1a (the longest, 18h-6).
+
+## Deep round 2 (2026-12-31, claude-opus-5-5, worker claude3, informed)
+
+**Goal of the round: step (P2), that R is a single cycle on Y, for both parities.** I give an informal proof that
+assumes only the closed forms of R_base from deep round 1. No new freshness searches this round.
+
+**Reduction lemma (informal, standard).** Let F be a bijection of a finite set X and S ⊆ X a subset that every F-cycle
+meets. Then the first-return map F_S is a bijection of S, and F is a single cycle iff F_S is a single cycle.
+It is applied three times below. The excursions of T from the points of Y partition the cube exactly when Σ t = m^3
+(step P3), so R is a bijection of Y.
+
+**Even m = 2h. Informal proof that R is one cycle, from the round-1 formulas.** (`evenG.py 6 200`: OK)
+- Split Y into high points (a ≥ h) and low points (a < h), with h(h-1) points each. R maps high to low and low to
+  high. I checked this branch by branch on the formulas, and `evenG.py` confirms it.
+  - With u = m-1-a, a high point (u,i) goes to the low point (i-1, u) if u ≥ i, and to (i, u+1) if u < i.
+  - A low point (a,i) goes to a high point (u',i'), case by case:
+    - a=0: (1, i+1) if i < h-1, and (0, h-1) if i = h-1;
+    - a=1: (1,1) if i = 1, and (0, i-1) if i ≥ 2;
+    - 2 ≤ a ≤ i: (i, a-1);
+    - a ≥ i+1 (and a ≥ 2): (i+1, a).
+- Composing the two gives G = R² on the high points. It is exactly the billiard stated in round 1, and I re-derived
+  it by hand this round.
+- **Every G-orbit reaches {u ≤ 1}.**
+  - Above the diagonal (i ≥ u+2), u grows by 2 until u ∈ {i-1, i}.
+  - On the line i = u+1, the point steps to (u+1, u), which lies on or below the diagonal.
+  - On or below the diagonal (i ≤ u), i drops by 2 until i ≤ 2. Then it jumps to u ∈ {0, 1}.
+- **The first return to {u ≤ 1} is one 2(h-1)-cycle**: (0,i) → (0,i-1) for i ≥ 2, (0,1) → (1,1),
+  (1,i) → (1,i+1) for i ≤ h-2, and (1,h-1) → (0,h-1). The excursions are explicit:
+  - (0,i) passes (0,i), (2,i), …, then (i,i) or (i-1,i)→(i,i-1), and then (i, ·) going down in steps of 2 to (i,2). From
+    there it jumps to (0,i-1).
+  - (1,i) climbs in the same way through odd u to (i,1). From there it goes to (1,i+1), or to (0,h-1) if i = h-1.
+- By the reduction lemma, G is one cycle on the high points. Because R alternates between high and low, R is one cycle on
+  Y, with |Y| = 2h(h-1).
+
+**Odd m = 2h+1. New: the R-map in billiard coordinates.** (`oddL.py 7 101`: matches for every odd m except m = 5)
+- L-points are (a,i) with 1 ≤ a ≤ h. H-points are written (u,i) with u = (m-a) mod m ∈ [0,h], so a = 0 is u = 0.
+- H(u,i) with u ≥ 1:
+  - if u ≥ i+1 or u = i-1, it goes to L(i-1, u); when i = 1 this is the H-point (0,u) instead;
+  - otherwise it goes to L(i, u+1), except that for i = h it goes to L(h, u).
+- H(0,i): i=1 goes to H(1,1); i=h goes to H(1,h); every other i goes to L(i,1).
+- L(1,i): i=1 goes to H(0,1); i=2 goes to H(3,1); i ≥ 3 goes to H(1,i-1).
+- L(a,i) with a ≥ 2:
+  - if a ≤ i-2 or a = i, it goes to H(i, a-1);
+  - otherwise it goes to H(i+1, a), which is the L-point (h, a) when i = h.
+- Every H-point reaches L within at most 3 steps of R. So R is one cycle iff Λ, the first return of R to the h² L-points,
+  is one cycle.
+
+**Closed form of Λ for h ≥ 4** (`oddLam.py 9 201`: it matches the first return computed from the R_base formulas for
+every odd m = 9..201, and Λ is a single h²-cycle in every case):
+- a = 1: (1,1)→(1,2); (1,2)→(3,1); (1,3)→(1,1); (1,i)→(i-1,2) for i ≥ 4.
+- a = 2: (2,1)→(2,3); (2,2)→(2,1); (2,3)→(1,4); (2,i)→(i,1) for i ≥ 4.
+- 3 ≤ a ≤ h-1:
+  - i ≤ a-3 or i = a-1: → (a, i+2);
+  - i = a-2: → (a-1, a-1);
+  - i = a or i ≥ a+2: → (a-2, i);
+  - i = a+1: → (a-1, a+2); the exception is (h-1, h) → (h, h-1).
+- a = h: i = h-2 → (h-1,h-1); i = h → (h-2,h); any other i → (h, i+1).
+
+**Every Λ-orbit reaches S = {a ≤ 2}.**
+- Below the diagonal (i < a), a is fixed and i grows strictly, until the point leaves through (a-1,a-1) or (a,a+1).
+- On or above the diagonal, a strictly decreases. The one detour is (h-1,h)→(h,h-1)→(h,h)→(h-2,h).
+
+**The first return of Λ to S is one 2h-cycle.** I checked it for every h = 4..100:
+- (1,1)→(1,2)→(2,2)→(2,1)→(2,3)→(1,4), then →(2,5)→(2,4)→(1,6)→(2,7)→(2,6)→…, following
+  (1,2k)→(2,2k+1)→(2,2k)→(1,2k+2);
+- at the top: for even h, (1,h)→(2,h)→(1,h-1); for odd h, (2,h-1)→(1,h);
+- then down the odd column: (1,2k+1)→(1,2k-1)→…→(1,3)→(1,1).
+
+The excursions are explicit straight runs. For example, (1,2k) goes (2k-1,2), (2k-1,4), …, (2k-1,2k), then
+(2k-2,2k+1), (2k-4,2k+1), …, down to (2,2k+1). By the reduction lemma, Λ is one cycle, and so R is one cycle on Y
+(|Y| = mh).
+
+**P3 (the time sum).**
+- For fixed parity and h ≥ h0 (about 4), Σ t is a finite sum of affine functions over index ranges with affine endpoints.
+  So it is a polynomial of degree ≤ 3 in h.
+- It equals m^3 for 48 values of h of each parity (`timecheck.py`). So the identity Σ t = m^3 holds for all such h. That
+  is a rigorous argument once the branch structure is fixed.
+
+**Where the proof stands.** The Claim for all m now follows from (P1): the round-1 closed forms of R_base and t_base,
+for each branch. P2 and P3 are done informally, as above. P1 is checked by computation for m ≤ 101 but not proved.
+- `runs.py m i` splits each base excursion into maximal runs on which T^3 is translation by v ∈ {0,1}^3. At m = 20 an
+  excursion has 4 to 6 runs. The run lengths are affine in a, but the run pattern changes at a few more breakpoints
+  than the time formulas have (for example a = 7, 8 at m=20, i=3).
+- So proving P1 means proving one generic run lemma and about 25 to 35 short run patterns, parametrised by (h, a, i).
+
+**Next.**
+- (1) Prove P1 for even m by hand from the `runs.py` output: list each branch's run pattern with affine lengths,
+  then check the patterns symbolically by script for m ≤ 200.
+- (2) In Lean, write the generic run lemma (T^[3k] x = x + k·v under cell hypotheses) in `ClaudeRuns.lean`, and
+  the reduction lemma (cycle of a first-return map ⇒ minimalPeriod) as a general `Function` lemma.
+- (3) The full Lean formalization is large, at least several sessions. The billiard proofs (P2) are easy to formalize
+  once the R formulas are lemmas.
