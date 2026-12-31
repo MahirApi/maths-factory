@@ -261,6 +261,61 @@ part of a Lean proof.
 
 The statement is still a **draft**. It needs a review by another family before any proof can count.
 
+## Deep round 1 (2027-01-01, claude-opus-5-5, informed)
+
+**Freshness.** The orchestrator's GitHub code search for A400369 found no hits. The 17 briefing
+hits are the oeis-a305884 Left to Solve files that the scout already reviewed; they're unrelated.
+The paper-search report again found only Kittipassorn–Popielarz (asymptotic, body unread), so the
+problem stays open. The statement is now **locked** (reviewed by gpt-6.2-sol).
+
+**Simplification: family B alone is enough, apart from 6 values** (`deep1.py 120`, about 1 min).
+I used only the version with the vw edge: r = C(a,2)+C(b,2)+c, where c ≤ a, c ≤ b, a ≤ J and
+a+b ≤ J+c. For J = 1..120, this covers every r in [1, C(J,2)] except (J,r) =
+(9,32), (10,44), (11,52), (15,103), (19,161) and (21,203). Family S isn't needed.
+
+The six exceptions have witnesses of the form K_{J-1} plus three vertices x, y, z, all three edges
+xy, xz, yz present, with neighbourhoods X, Y, Z in the clique. The Venn sizes found are:
+- J=9: |X|=5, |Y|=6, |Z|=7, |XY|=3, |XZ|=4, |YZ|=6, |XYZ|=3
+- J=10: 6, 7, 8, 4, 5, 6, 3
+- J=11: 6, 8, 9, 4, 5, 8, 4
+- J=15: 6, 13, 13, 5, 5, 12, 4
+- J=19: 6, 17, 17, 5, 5, 16, 4
+- J=21: 9, 18, 19, 7, 8, 17, 6
+
+Triangles: C(J-1,3) + C(|X|,2) + C(|Y|,2) + |XY| + C(|Z|,2) + |XZ| + |YZ| + 1.
+
+**Lean: `MathsFactory/OeisA400369/ClaudeGraph.lean` builds, with no sorry.** A build took between
+1 and 20 minutes on this PC. It contains:
+- `extend H N`: adds a last vertex to a graph on `Fin n`, joined to `N`.
+- `cnt G k M`: the number of k-cliques inside M.
+- `cnt_extend`: cnt (extend H N) (k+1) M = cnt H (k+1) (pre M) + [last ∈ M] · cnt H k (pre M ∩ N).
+  This recursion computes the triangle count of any graph built by adding vertices.
+- `cnt_top`: cliques of ⊤ are C(|M|, k).
+- `Ach v t`, `ach_succ` (add an isolated vertex), `ach_le_choose`.
+- `familyB J a b c`: Ach (J+2) (C(J,3)+C(a,2)+C(b,2)+c) under the feasibility conditions above.
+- `claim_of_window`: **the Claim follows from**
+  `∀ J r, 1 ≤ r → r ≤ C(J,2) → Ach (J+2) (C(J,3)+r)`.
+
+So what's left is pure arithmetic plus six concrete graphs.
+
+**What's left (next rounds).**
+1. *Exceptions* (`ClaudeExc.lean`). Build each witness as `extend (extend (extend ⊤ X) Y') Z'`,
+   with explicit `Finset (Fin _)` defined by value filters. Compute its count by rewriting with
+   `cnt_extend` and `cnt_top`, then `decide` the card values of the concrete finsets.
+2. *Arithmetic covering* (`ClaudeArith.lean`): for J ∉ {9,10,11,15,19,21} and 1 ≤ r ≤ C(J,2),
+   ∃ a b c feasible with r = C(a,2)+C(b,2)+c. Plan:
+   - The feasible set R_J grows with J, so it's enough to prove [1,C(22,2)] ⊆ R_22 and, for each
+     J ≥ 23, the top window C(J,2) - D, 0 ≤ D ≤ J-2. Small J ≤ 21 are checked directly.
+   - Analytic top window for large J: chain over s = a+b fixed and a ∈ [s/2, (J+s)/3]. The
+     intervals [C(a,2)+C(s-a,2)+s-J, C(a,2)+C(s-a,2)+s-a] are contiguous there (the step 2a-s+1
+     is at most the length J-a+1 when 3a ≤ J+s). Consecutive s overlap once (2J-s)²/36 ≳ s/2.
+     That needs about J ≥ 110 (informal estimate).
+   - Finite part, J ≤ ~110: a kernel `decide` on a Bool checker. Per value, search a and get c
+     from r - C(a,2) - C(b,2); use a·(a-1)/2 rather than `Nat.choose` in the checker. That's
+     about 6000 top-window values plus 1540 values for J ≤ 21. If kernel time is too high, use
+     a certificate list made by a Python script.
+3. `Proof.lean`: `claim_of_window` + window lemma (family B ∪ the exceptions).
+
 ## Other candidates looked at this round (dropped)
 
 - A392694: already proved on Left to Solve (proofs/oeis-a392694.lean exists). By conjugation
