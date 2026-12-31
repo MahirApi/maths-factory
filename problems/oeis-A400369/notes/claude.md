@@ -70,6 +70,64 @@ Keep the source's literal form a(n) >= a(k) - 1 in the Claim.
 Scores: obscurity 2 (0 OEIS refs, but the 2024 paper covers large n), small 1, speed 2,
 penalty 1 (the asymptotic version is already done). Priority 4.
 
+## Screen round 1 (2026-12-31, claude-opus-5-5, blind)
+
+**Freshness.** I couldn't run `tools/freshness.py`, because the orchestrator doesn't allow it.
+The orchestrator's own signed-in GitHub code search for A400369 found nothing. I tried again for
+the full Kittipassorn–Popielarz paper (DOI 10.1017/S0004972724000972):
+- the Cambridge PDF URL returns the abstract only;
+- core-prod.cambridgecore.org doesn't resolve;
+- the arXiv API search "Kittipassorn AND triangles" finds only the Frustrated Triangles paper.
+
+So I still don't know whether the paper has an explicit, all-n lemma. The abstract's
+c_1 = C(n,3) - (sqrt2+o(1)) n^{3/2} is the bottom of an explicit gap sequence. If the paper proves
+[0, c_1] ⊆ T_n exactly for all n, then the conjecture would follow for all n with
+c_1(n) ≥ C(n-1,3). That is an open question about the paper, not a fact.
+
+**Statement.** I wrote `MathsFactory/OeisA400369/Statement.lean` and set `statement: draft`.
+- `triangles G = (G.cliqueSet 3).ncard`.
+- `a n = sInf {v | ∃ G : SimpleGraph (Fin v), triangles G = n}`.
+- `Claim : ∀ n k, 1 ≤ k → k < n → a k - 1 ≤ a n`. This is the literal OEIS form, with offset 1.
+- Sanity examples, all proved: ⊤ on Fin 3 has 1 triangle, ⊤ on Fin 4 has 4, K4 minus an edge has
+  2, and a(1)=3, a(2)=4, a(4)=4.
+- It builds. Each build took 10–20 minutes on this machine.
+
+**Probe.**
+1. `probe2.py`. Three extra vertices x, y, z on K_j, joined to initial segments, with optional
+   edges xy, xz, yz. On its own it fails for many j. Together with the two-vertex family it still
+   misses t = 116 at n = 11, 164 at n = 12, 217 at n = 13 and 558 at n = 17. Clique-plus-few-vertices
+   constructions are too narrow near the top.
+2. **Complement view (`probe3.py`).** Take G = K_n − H, where H has e edges,
+   P = Σ C(deg_H v, 2) cherries and T_H triangles. Then
+   t(G) = C(n,3) − (n−2)e + P − T_H.
+   - Example: 116 at n = 11 is K_11 minus (a centre of degree 3, two legs of length 2, and one
+     extra edge). That gives e = 6, P = 5, and 165 − 54 + 5 = 116.
+   - Family S is H = a spider (centre degree k, β legs of length 2) + μ disjoint edges + π
+     disjoint 2-edge paths. It covers the top of the window (C(n−2,3), C(n−1,3)] but misses its
+     bottom.
+3. **Union (`probe4.py 90`).** Family S together with the two-vertex family on K_{n−2} covers the
+   whole window (C(n−2,3), C(n−1,3)] for **every n = 4..90**. A brute-force check confirms that
+   every formula value is a real triangle count for n ≤ 6.
+   - With induction (T_{n−1} ⊆ T_n, by adding an isolated vertex), this proves
+     [0, C(n−1,3)] ⊆ T_n for all n ≤ 90.
+   - So the conjecture holds whenever a(n) ≤ 89. This is checked by computation, not by Lean.
+
+**Proof plan (next rounds).**
+1. Prove, on paper, that the union covers the window for all n ≥ some n0. The two-vertex family
+   handles r = t − C(n−2,3) up to roughly C(n−2,2) − c·n^{3/2}, by the contiguity argument: for
+   a ≤ j/2, varying b gives contiguous intervals [C(a,2), C(a,2)+C(a+1,2)]. Family S handles the
+   deficits D = C(n,3) − t near C(n−1,2): with fixed u = k+β+μ, varying k gives the contiguous
+   intervals [(n−2)u − C(k+1,2), (n−2)u − C(k,2)]. Write out exact inequalities and the vertex
+   budget.
+2. Lean:
+   - the inclusion–exclusion formula t(K_n − H) = C(n,3) − (n−2)e + P for forests (or prove the
+     counts for explicit families directly);
+   - the vertex-adding lemma "t(G + v~S) = t(G) + e(G[S])";
+   - an arithmetic covering lemma;
+   - a finite check for small n.
+   This is a substantial formalization, and probably several deep rounds.
+3. The statement is a draft. A proof only counts after another family reviews and locks it.
+
 ## Other candidates looked at this round (dropped)
 
 - A392694: already proved on Left to Solve (proofs/oeis-a392694.lean exists). By conjugation
