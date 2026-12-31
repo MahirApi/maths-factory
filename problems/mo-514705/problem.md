@@ -3,11 +3,11 @@ id: mo-514705
 title: Weighted elementary-symmetric strengthening of the union-closed sets conjecture
 kind: open
 status: untried
-priority: 5
+priority: 2
 score_obscurity: 3
-score_small: 2
-score_speed: 2
-score_penalty: 2
+score_small: 1
+score_speed: 1
+score_penalty: 3
 source: MathOverflow 514705
 source_url: https://mathoverflow.net/questions/514705/further-algebraic-strengthening-of-frankls-union-closed-sets-conjecture
 upstream:
@@ -43,3 +43,4 @@ Asked by Veronica Phan on MathOverflow (2026-08-27); no answers or comments in t
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 5 -> 2: 3 screen rounds (claude): exact check of every union-closed family on [5] for all m>=1 and all real x, plus LP-certificate hill-climbs to n=8 and Z_n-symmetric families to n=11, found no counterexample; the true direction contains Frankl (m=0), so a proof is out of reach and a disproof needs an unknown structured family

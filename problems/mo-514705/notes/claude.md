@@ -148,3 +148,45 @@ Recommendation: `too-hard`.
 **Next (round 3, if run).** Hill-climb over generator sets minimising the LP certificate
 value at m = 2, 3 for n = 6..8. Start from cyclic families, which are the only ones
 needing the LP. Run the numeric search only where the certificate goes negative.
+
+## Screen round 3 (2026-12-31, claude-opus-5-5, worker claude2, blind)
+
+**Certificate hill-climb (`climb_cert.py`, exact LP in Fraction).** The score of a family is
+1 + (#m-universal elements)/n if any exist (power sets score 2, which keeps the search away
+from them). Otherwise it is cert/|F|, where cert is the LP certificate value. A negative score
+would trigger the numeric search for x. Moves toggle one generator: a single set (mode 0) or a
+whole Z_n orbit (mode 1).
+- Runs: seed 1 (n = 6..7, m = 2..3, 16 restarts × 60 steps) and seed 2 (n = 6..8, m = 2..4,
+  60 restarts × 150 steps).
+- **No negative score.** The best scores were small and positive, every time from a cyclic
+  family or one close to it: n = 6, m = 2: 1/135 (|F| = 45); n = 7, m = 3: 2/595;
+  n = 8, m = 3: 3/1624 (|F| = 203); n = 8, m = 4: 1/636. So the certificate is +1/n or similar,
+  the smallest positive value an integer sum allows.
+- Mode 0 (arbitrary generators) almost always kept an m-universal element. Exceptions were
+  n = 6, m = 2 (1/90) and n = 8, m = 3, 4 (about 1/400).
+
+**Z_n-symmetric families (`cyclic_uniform.py`, exact integers).** For a rotation-invariant F
+whose union is [n], the certificate LP can be symmetrised, so uniform y is optimal. The test
+then becomes S(B) = sum over A ∈ F with A ⊇ B of (2|A| − n − m) >= 0 for every m-set B, and it
+is exact. At m = 1 it is equivalent to the claim, i.e. to E|A|^2 / E|A| >= (n+1)/2 over F.
+- Exhaustive over a single generator orbit for n = 4..9, plus 300 random families of 1–3
+  orbits for each n (seed 1).
+- Random families for n = 10, 11: 40 each (seed 2, about 10 minutes).
+- Range: all 1 <= m <= n−2.
+- **No negative S.** The minimum was S = 0 every time, which is the tight power-set
+  case. So for every cyclic family tested, the claim holds for all m >= 1 and all real x >= 0.
+
+**Conclusion of the screen (3 rounds).**
+- Exact, for all real x >= 0: the claim holds for every union-closed family on [5] and every
+  m >= 1, for every closure of a single cyclic orbit on n <= 9, and for every family the
+  random and hill-climb searches tried up to n = 11. These are checks by computation, not
+  Lean.
+- A proof is out of reach, because m = 0 is Frankl. Even the cyclic m = 1 case reduces to an
+  open-looking second-moment inequality for transitive union-closed families.
+- A disproof would need a family unlike everything tried. Status: `too-hard`.
+
+**What to try next (if anyone returns).**
+- Have a person read MO 514705's answers and comments, and the product counterexample in
+  MO answer 491499. Test each fixed m on that family.
+- Families built from known Frankl-tight or near-tight constructions on 9–12 elements, at m = 1
+  (where the LP is exact).
