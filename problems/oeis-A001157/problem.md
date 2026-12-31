@@ -2,7 +2,7 @@
 id: oeis-A001157
 title: Sum of squares of divisors of $n$
 kind: open
-status: untried
+status: too-hard
 priority: 4
 score_obscurity: 2
 score_small: 1
@@ -14,12 +14,13 @@ upstream: formal-conjectures FormalConjectures/OEIS/1157.lean @ 74ceaac
 upstream_theorem: conjecture
 lean_module: MathsFactory.OeisA001157
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2026-12-31T09:33:23Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -46,3 +47,4 @@ Conjecture: For each k = 2,3,..., all the rational numbers $\frac{\sigma_k(n)}{n
 
 - 2026-12-23: imported as `open`, status `untried`.
 - 2026-12-23: re-scored, priority 2 -> 4: Zhi-Wei Sun conjecture: better known, needs a real proof
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `too-hard`. Drafted Statement.lean (adapted verbatim from formal-conjectures OEIS/1157 conjecture; builds; statement: draft, author claude-opus-5-5). An exact modular-hash search found no equal values sigma_k(m)/m^k = sigma_k(n)/n^k for any m < n <= 5*10^6, k = 2, 3, 5, 7. The briefing's searches and today's OEIS page show the conjecture still open but under active work by several groups who have only partial results. Freshness script could not be run by this worker (Bash disallowed); no proof attempted, check.py not run.
