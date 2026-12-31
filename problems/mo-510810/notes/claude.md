@@ -45,3 +45,53 @@ the general proof needs a return-map argument like the borkchop one), penalty 0.
 elements`, perhaps via `Function.minimalPeriod (T m) 0 = m^3`. Then do the return-map analysis: compute the
 first-return map to the section where the first coordinate is 0 (or the slice b = 0), and find
 its closed form for even and odd m separately. Small m by `decide`.
+
+## Screen round 1 (2026-12-31, claude-opus-5-5, worker claude3, blind)
+
+**Freshness.** I did no new searches this round. The briefing's paper search (OpenAlex, Crossref, arXiv
+API, web) found nothing on THIS rule. The only proofs it found cover the different
+borkchop/sciencejournal.ai rule (Ex. 225 existence). Neither the MathOverflow thread itself nor
+Knuth's fasc8a answer 225 could be read (the tool refused them, and the PDF text could not be decoded). This still needs a
+human check in a browser before any result is claimed.
+
+**Statement drafted.** `MathsFactory/Mo510810/Statement.lean` builds (746 s on the first build).
+- Residues are natural numbers 0..m-1, a state is `ℕ × ℕ × ℕ`, and `a+1` is `(a+1) % m`.
+- `marked m b c` follows the question literally: the block `b < h ≤ c < m`, plus the cells `(b, m-1-b)` with `h < b < m`.
+  For odd m it unmarks `(0,h)` and marks `(m-1,h)`.
+- `Claim : ∀ m, 1 ≤ m → Function.minimalPeriod (T m) (0,0,0) = m^3`.
+- Why this is equivalent: the orbit of (0,0,0) stays in {0..m-1}^3, which has m^3 points. So period m^3 is the same as
+  "visits every triple exactly once before returning".
+- At m = 1 the "unmark (0,h)" and "mark (m-1,h)" cells coincide. The draft has it marked, but either choice gives period 1.
+- The `example`s check the m = 4 and m = 5 marked cells and a few T steps. problem.md is set to
+  `statement: draft`, `statement_author: claude-opus-5-5`. A non-claude family must review it.
+
+**Looking for structure (informal, computation only).**
+- `sections.py m`: first-return maps to linear sections α a + β b + γ c ≡ 0, with α, β, γ ∈ {-1,0,1}. None is simple.
+  - The best is b = c (or a = b).
+  - Its number of distinct displacement vectors grows like 1.5m: 18 at m = 12 and 30 at m = 20.
+  - The section a = 0, which the borkchop proof uses, is much worse: 91 at m = 12 and 255 at m = 20. `returnmap.py 8` prints it.
+- `diagsec.py m`: the return map to {(a,d,d)}. It is a single m^2-cycle, as it must be, but its table is piecewise and messy.
+- `slice.py m`: the return map to the m-point slice {(0,0,c)}.
+  - **Even m (checked m = 10, 12):**
+    - 0 → 1 → 2.
+    - c → c+2 for 2 ≤ c ≤ m-3.
+    - m-2 → 3 and m-1 → 0.
+    - So the slice orbit is 0,1,2,4,...,m-2,3,5,...,m-1, a single m-cycle.
+    - The return times for c = 2..m-3 are symmetric (m = 12: 48,51,54,57,57,54,51,48).
+    - The m-2 → 3 excursion is long (691 steps at m = 10, 1263 at m = 12).
+  - **Odd m = 11:** a different pattern. 0 → 1 → ... → 7, 7 → 9, 8 → 10, 9 → 8, 10 → 0, with one 740-step and one 205-step excursion.
+  - Diagonal {(x,x,x)}: x → x+1 in 3 steps, except one 5-step move at x = h-1 and one long excursion back to 0.
+- None of this is a proof yet. A proof would first have to show that every T-orbit meets the slice. That needs the same
+  global analysis.
+
+**Assessment.** The claim is checked by computation for m = 1..60 (scout round). The structure is visible: there is a clean
+slice map for even m, but the excursions between slice points are long and irregular. A uniform proof for all m looks
+like a real research project, and formalizing it in Lean for all m is heavy. A cheap partial result is a Lean
+proof for small m (m ≤ 6 or so) through a Bool orbit-checker plus a lemma linking it to `minimalPeriod`, checked by `decide`.
+
+**Next.**
+- (1) A Lean helper `ClaudeSmall.lean` with a fuel-bounded first-return checker, the lemma
+  `check m = true → minimalPeriod (T m) (0,0,0) = m^3`, and `decide` for m = 1..N.
+- (2) Finer slices that explain the long excursions in the even case, for example the return map to {(0,b,c) : b ≤ 1}, or to
+  the fibres of the antidiagonal cells.
+- (3) A human should open the MathOverflow page and Knuth's answer 225.
