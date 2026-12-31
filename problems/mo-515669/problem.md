@@ -2,7 +2,7 @@
 id: mo-515669
 title: Does every positive integer occur in A124056 (each term counts earlier terms dividing its predecesso
 kind: open
-status: untried
+status: already-solved
 priority: 5
 score_obscurity: 3
 score_small: 1
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2026-12-31T07:38:44Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,4 @@ Asked by Matteo Sommacal on MathOverflow (2026-10-02, no answer). The asker note
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. The question is already settled elsewhere: every positive integer does occur in A124056. I read the sources myself through WebFetch. The first proof is a full written one in the-omega-institute/trureturing issue #31349 (2026-11-17). Its Lean proof, `full_positive_occurrence`, was merged into `dev` in PR #31463 (2026-11-18); that PR reports only the standard axioms, and the page extraction showed no sorry, admit, axiom or native_decide. jacksundaynature/factor-counting-sequence calls itself an independent second Lean proof and credits the first. Both theorems state the claim itself, not a speci
