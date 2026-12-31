@@ -63,6 +63,24 @@ ROLES = ("manager", "person")
 TAKE_DAYS = 2  # a take older than this, with the message still open, may be taken again
 PERSON_ANSWER = "Person's answer:"
 
+# Replies are public: keep people's private details out of them (ops/CONTROLS.md, "Protecting
+# contributors"). Deliberately narrow, so ordinary answers (versions, errors, repo paths) pass.
+LEAKS = [
+    (re.compile(r"[\w.+-]+@(?!users\.noreply\.github\.com\b)[\w-]+(\.[\w-]+)+"), "an email address"),
+    (re.compile(r"(?i)\b[a-z]:[\\/]+users[\\/]+[^\\/\s]+|(?<![\w.])/(home|Users)/[^/\s]+"),
+     "a home-folder path (write `~/...` or a path inside the repo)"),
+    (re.compile(r"\b(ghp|gho|ghu|ghs|github_pat)_[A-Za-z0-9_]{16,}|\bsk-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY"),
+     "what looks like a token or key"),
+]
+
+
+def leak(text: str) -> str:
+    """'' if a reply is safe to make public, otherwise what personal detail it seems to contain."""
+    for pat, what in LEAKS:
+        if pat.search(text):
+            return what
+    return ""
+
 
 def today() -> dt.date:
     return dt.datetime.now(dt.timezone.utc).date()
@@ -285,6 +303,8 @@ def reply(msg_id: str, who: str, text: str, done: bool = False, person: bool = F
         body = " ".join(text.split())
         if person and body:
             body = f"{PERSON_ANSWER} {body}"
+        if body and leak(body):
+            raise SystemExit(f"{msg_id}: the reply contains {leak(body)}. Replies are public: leave it out.")
         if body:
             m["log"].append(f"> reply from {who}, {today().isoformat()}: {body}")
         if done:

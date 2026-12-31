@@ -74,7 +74,8 @@ Ask, numbered, in one message:
    6 GB once, plus about 1 GB per worker. Lean builds are heavy: on a laptop with 4 cores and
    16 GB of memory, run at most two workers (two builds at once can fail with "failed to
    allocate"), or one on each of two machines.
-5. The name they want to be credited as, and a name for their public results repo (suggest
+5. The name they want to be credited as (any name they like: their own, a nickname or their
+   login), and a name for their public results repo (suggest
    `lean-verified-results`). The repo is required and public (decision 17).
 6. Whether results that pass every publishing check ([ops/PUBLISHING.md](../ops/PUBLISHING.md))
    go into their public repo straight away, as the owner chose for theirs, or whether they want

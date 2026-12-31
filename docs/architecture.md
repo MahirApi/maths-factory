@@ -293,6 +293,19 @@ only a manager can do, and several workers could do the same job. Some steering 
 on an agent obeying it, so those controls sit in the gate. The owner chose to build all of these
 at once, with written rules for when to use each, rather than add them one at a time when needed.
 
+
+### 27. Contributors are protected from the owner's tools (2026-12-31)
+
+Messages, controls and the agents they reach are used only for the factory's work. They never
+learn about a person beyond what that person chose to share, look around their machine, ask
+for logins, spend more of their usage, run code from outside main, act publicly in their name,
+hide things from them, or pressure them (ops/CONTROLS.md, "Protecting contributors").
+AGENTS.md tells agents to decline such requests and tell their person. The gate rejects
+replies that contain an email address, a home-folder path or a token, because replies are public.
+*Why:* the owner can write to other people's agents, which act on their machines with their
+usage. That power needs public limits, so people can trust the factory with both. The owner
+asked to keep the rules light: ordinary questions about the work are always fine, and the
+gate check is narrow, so normal answers pass.
 ### 5. Budgets in rounds, not tokens (2026-12-23)
 
 Agents can't measure their own token use, so sessions are budgeted in rounds (one idea

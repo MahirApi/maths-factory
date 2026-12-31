@@ -306,7 +306,10 @@ for label, author, fn, want, why in [
          lambda b: b.replace("to: carol/person · open\nA question for Carol herself?\n", "to: carol/person · done\nA question for Carol herself?\n> reply from carol, 2026-12-31: probably yes\n"), "reject", "record their answer"),
         ("close a person question with their answer", "carol",
          lambda b: b.replace("to: carol/person · open\nA question for Carol herself?\n", "to: carol/person · done\nA question for Carol herself?\n> reply from carol, 2026-12-31: Person's answer: yes\n"), "merge", None),
-        ("change a message's options", "carol", lambda b: b.replace("options: standing", "options: standing, until 2026-12-31"), "reject", "only the owner edits")]:
+        ("change a message's options", "carol", lambda b: b.replace("options: standing", "options: standing, until 2026-12-31"), "reject", "only the owner edits"),
+        ("reply with an email address", "carol", lambda b: b.replace("A one-off job.\n", "A one-off job.\n> reply from carol, 2026-12-31: write to carol.x@example.com\n"), "reject", "an email address"),
+        ("reply with a home-folder path", "carol", lambda b: b.replace("A one-off job.\n", "A one-off job.\n> reply from carol, 2026-12-31: it is in C:\\Users\\Carol\\proofs\n"), "reject", "home-folder path"),
+        ("reply with an ordinary answer", "carol", lambda b: b.replace("A one-off job.\n", "A one-off job.\n> reply from carol, 2026-12-31: done in MathsFactory/Foo.lean with Lean 4.38.0-rc2, see ~/.cache/x\n"), "merge", None)]:
     h = commit_on("board2", "b2-" + label.replace(" ", "-").replace("'", ""), board2(fn))
     results.append(expect("message board: " + label, gate(h, author, "board2"), want, contains=why))
 

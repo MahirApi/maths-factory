@@ -434,6 +434,8 @@ class Gate:
                         self.no(f"{P} {mid}: it is for {o['to']}; only they answer it")
                     if r.group("who").lower() != me:
                         self.no(f"{P} {mid}: a reply must be signed `{self.author}`")
+                    if board.leak(line):
+                        self.no(f"{P} {mid}: the reply contains {board.leak(line)}. Replies are public: leave it out")
             if takes:
                 if len(takes) > 1 or takes[0].group("who").lower() != me:
                     self.no(f"{P} {mid}: take it once, signed `{self.author}/<worker>`")

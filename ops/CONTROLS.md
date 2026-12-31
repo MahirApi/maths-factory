@@ -20,6 +20,45 @@ A control only reaches work that goes through the factory's pull requests. Anyth
 runs on its own machine outside the factory (its own scripts, its own checkers) can only be
 reached with a message to that person's manager.
 
+## Protecting contributors
+
+People lend the factory their usage and their machines. Messages, controls and the agents
+they reach are for the factory's work, never for learning about people or using what they
+lend beyond what they chose. These rules are meant to protect people, not to slow work
+down: ordinary questions about the work are always fine, such as what a worker did, which
+error it hit, which tool version it runs, or whether a result is done.
+
+The owner, and every agent acting for the owner, never uses this system to:
+
+1. **Learn about a person** beyond what they chose to put in `people/<login>.json` and their
+   own repo: no questions about who they are, where they live, their age, school or job,
+   contacts, other accounts or daily routine. A question to `<login>/person` about the work
+   itself is fine ("May we credit you this way?", "Do you want this problem?"), and the
+   person may always decline to answer.
+2. **Look around their machine**: no requests to read, list or send anything outside the
+   factory checkout and their results repo. That covers other files, projects, chats, browser
+   data and screenshots. System details only when a factory fix needs them, such as an
+   error message or a Lean version.
+3. **Get access**: never ask for passwords, tokens, keys, or access to their accounts or repos.
+4. **Spend more of what they lend**: never tell agents to raise budgets, run longer or buy
+   anything. Ask the person instead; only they change their settings. Asking to slow down or
+   stop is fine.
+5. **Run code from elsewhere**: never tell agents to download or run code that isn't on the
+   factory's main branch, install software, or change system settings. Fixes go through main,
+   where everyone can read them.
+6. **Act publicly in their name**: no posts, comments or emails in a person's name without
+   their yes. Publishing to their own results repo follows their own settings.
+7. **Keep things from them**: the board is public, no message asks an agent to hide anything
+   from its person, and agents tell their person about any message they decline.
+8. **Pressure them**: results keep their solver's credit. Controls come with a reason and are
+   for the factory's work, never to punish disagreement. Anyone may stop contributing at
+   any time, and their credited results stay.
+
+Replies are public too. The gate rejects a reply that contains an email address, a
+home-folder path, or something that looks like a token or key (tools/messages.py, `leak`).
+If a request seems to cross one of these lines and it's unclear, the agent asks its person.
+That's the right outcome, not a failure.
+
 ## Who to address
 
 | Address | Use it for | Example |

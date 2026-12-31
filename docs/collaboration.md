@@ -165,7 +165,8 @@ the `gate-rejected` label.
    new rows at the end of `attempts/attempts.csv`, new `pool/oeis-scout-<date>.csv`, and in
    `ops/MESSAGES.md` only signed replies to messages addressed to the author, taking a one-off
    message to the author (one live take at a time), and closing a one-off message to the author
-   (a message to `<login>/person` only after a "Person's answer:" reply). Only the owner writes
+   (a message to `<login>/person` only after a "Person's answer:" reply). Replies may not contain
+   an email address, a home-folder path or a token (they are public). Only the owner writes
    messages.
    Every claim and new problem is also checked against the owner's controls (ops/CONTROLS.md):
    a paused person, session types or sources they may not take, their claim limit, and problems
