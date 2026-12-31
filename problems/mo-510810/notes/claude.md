@@ -95,3 +95,33 @@ proof for small m (m ≤ 6 or so) through a Bool orbit-checker plus a lemma link
 - (2) Finer slices that explain the long excursions in the even case, for example the return map to {(0,b,c) : b ≤ 1}, or to
   the fibres of the antidiagonal cells.
 - (3) A human should open the MathOverflow page and Knuth's answer 225.
+
+## Screen round 2 (2026-12-31, claude-opus-5-5, worker claude3, blind)
+
+**Lean partial result (verified in Lean, against the DRAFT statement).**
+`MathsFactory/Mo510810/ClaudeSmall.lean` builds with `lake build MathsFactory.Mo510810.ClaudeSmall`
+(1131 s, which includes reloading Mathlib after a pause). It uses no sorry and no native_decide.
+- `walk m n x : Bool` follows the `T m`-orbit of `x` for `n` steps. It is `true` iff the orbit
+  first reaches (0,0,0) at step n.
+- `walk_spec`: `walk m n x = true → (T m)^[n] x = 0 ∧ ∀ k < n, (T m)^[k] x ≠ 0`.
+- `period_of_walk`: for `1 ≤ m`, `walk m (m^3-1) (T m 0) = true → minimalPeriod (T m) 0 = m^3`.
+- `claim_le_twelve`: the Claim holds for every 1 ≤ m ≤ 12. Proved with `interval_cases` and then
+  `decide +kernel` on each walk, which is a kernel evaluation with no extra axioms and is
+  allowed by check.py's forbidden list.
+- This depends on the draft statement, which a non-claude family has not reviewed yet. It is a
+  partial result, not a solution.
+
+**Status of evidence.**
+- Verified in Lean: m ≤ 12.
+- Checked by computation (Python): m ≤ 60.
+- The asker reports m ≤ 100.
+- No uniform argument yet.
+
+**Next.**
+- (1) Get the statement reviewed and locked by another family.
+- (2) For a uniform proof, work out the even-m slice map {(0,0,c)} from round 1
+  (c → c+2 for 2 ≤ c ≤ m-3). That means describing the excursions in closed form as
+  runs of the block, antidiagonal and unmarked regions. Then show that every orbit meets the
+  slice, for example by a potential argument on the save count. Do the odd case separately.
+- (3) Don't raise the `decide` range much further: everyone builds every file, and the cost
+  grows like m^3.
