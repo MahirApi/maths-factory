@@ -49,7 +49,10 @@ PROGRAM_EXT = {".py", ".gp", ".asm", ".m", ".nb", ".sage", ".mpl", ".g", ".hs", 
 # Proof repos that GitHub code search does not index (tested 2026-12-30 with `gh search code oeis
 # --repo <repo>`, which returned nothing). Add a repo here when you find another one.
 UNINDEXED = ["markprizmic1-source/oeis-conjecture-proofs", "joaquinkeonimenendez-ops/oeis-conjecture-proofs",
-             "dvgyl/oeis-proofs", "1khvled/oeis-conjectures-lean"]
+             "1khvled/oeis-conjectures-lean"]
+# dvgyl/oeis-proofs was removed from GitHub by 2026-12-31 (issue #176). A repo that disappears is
+# reported and skipped (its saved copy, if any, is still searched); it doesn't stop the search.
+NOTES: list[str] = []  # printed after the hits
 CACHE = Path(os.environ.get("MF_SOURCES_CACHE") or Path.home() / ".cache" / "maths-factory" / "sources")
 REFRESH_SECONDS = 6 * 3600
 ZENODO = "https://zenodo.org/api/records"
@@ -107,7 +110,7 @@ def git(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess:
         raise Unavailable(f"`git` could not run: {e}") from e
 
 
-def local_copy(repo: str) -> Path:
+def local_copy(repo: str) -> Path | None:
     """A shallow copy of `repo` in CACHE, fetched again when older than REFRESH_SECONDS."""
     d = CACHE / repo.replace("/", "__")
     stamp = d / ".git" / "mf-fetched"
@@ -121,7 +124,14 @@ def local_copy(repo: str) -> Path:
         d.parent.mkdir(parents=True, exist_ok=True)
         r = git("clone", "-q", "--depth", "1", "--filter=blob:limit=2m", f"https://github.com/{repo}", str(d))
     if r.returncode != 0:
-        raise Unavailable(f"could not fetch a copy of {repo}: {(r.stderr or r.stdout).strip()[:300]}")
+        err = (r.stderr or r.stdout).strip()
+        if "not found" not in err.lower():
+            raise Unavailable(f"could not fetch a copy of {repo}: {err[:300]}")
+        if (d / ".git").is_dir():
+            NOTES.append(f"{repo} is no longer on GitHub; searched the saved copy from before.")
+            return d
+        NOTES.append(f"{repo} is no longer on GitHub and there is no saved copy; skipped.")
+        return None
     stamp.write_text(time.strftime("%Y-%m-%dT%H:%M:%S"), encoding="utf-8")
     return d
 
@@ -130,6 +140,8 @@ def unindexed_hits(a: str) -> list[dict]:
     out = []
     for repo in UNINDEXED:
         d = local_copy(repo)
+        if d is None:
+            continue
         head = git("rev-parse", "HEAD", cwd=d).stdout.strip()
         r = git("grep", "-I", "-i", "-l", "-w", a, cwd=d)
         for path in r.stdout.splitlines():
@@ -219,6 +231,9 @@ def main() -> int:
         utf8_print(f"{pid}: {len(hits)} hit(s) outside the factory" + (":" if hits else "."))
         for h in hits:
             utf8_print(f"  {h['repo']}  {h['path']}\n    {h['url']}")
+        for n in dict.fromkeys(NOTES):
+            utf8_print(f"  note: {n}")
+        NOTES.clear()
     return status
 
 
