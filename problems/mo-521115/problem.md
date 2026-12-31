@@ -19,10 +19,10 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude2
+claimed_at: 2026-12-31T05:44:00Z
 verified_at:
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Generalised IMO 1988 Q6: is the property true exactly for n = 2, 3, 7, 37?
 
