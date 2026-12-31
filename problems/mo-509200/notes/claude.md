@@ -45,3 +45,45 @@ Proof idea to try: find a bivariate generating function or a combinatorial meani
 (e.g. trees/total partitions with a marked statistic), or guess a closed form for T(n,k) in
 terms of A000311 and binomials / second-order Eulerian numbers (A008517 at 2 gives A000311),
 then verify the recurrence by algebra.
+
+## Screen round 1 (2026-12-31, claude-opus-5-5, worker claude3, blind)
+
+**Verdict: already solved (a direct corollary of a published theorem).**
+
+Source: A. Elvey Price and A. D. Sokal, "Phylogenetic trees, augmented perfect matchings, and a
+Thron-type continued fraction (T-fraction) for the Ward polynomials", Electron. J. Combin.
+27(4) (2020) P4.6, https://doi.org/10.37236/9571, arXiv:2001.01468
+(read through https://ar5iv.labs.arxiv.org/html/2001.01468 in this round). The topic search
+pointed me to it, and I checked the following myself:
+- Theorem 1.1 / eq. (1.8): sum_n W_n(x) t^n is the T-fraction
+  1/(1 - d1 t - a1 t/(1 - d2 t - a2 t/(1 - ...))) with a_i = i x and d_i = i - 1.
+- Eqs. (1.17)-(1.18): the egf W(t) = sum_n W_n t^(n+1)/(n+1)! satisfies
+  W = t + sum_{n>=2} x_{n-1} W^n/n!. At x = 1 this is W = t + e^W - 1 - W, i.e.
+  exp(W) = 2W - t + 1, the asker's equation. So A000311(n) = W_{n-1}(1). The table's row sums
+  are 1, 1, 4, 26, 236, 2752, 39208, ...
+- Eq. (3.4), Section 3.1 (Flajolet's theorem): the T-fraction is the generating function, by
+  semi-length, of Schröder paths in which "every rise gets a weight 1, every fall starting at
+  height i gets a weight alpha_i, and every long level step at height i gets a weight delta_{i+1}".
+- The paper says the x = 1 case "was known previously, at least empirically" (Gladkovskii's
+  2013 continued-fraction formula on OEIS A000311). The paper proves it.
+
+**Translation (mine, routine; the paper never mentions the triangle).** Put cell (n,k) at height
+h = n - k. The recurrence then adds three steps into (n,k): a rise from (n-1,k) (weight 1), a fall
+from (n,k-1) at height h+1 (weight h+1 = alpha_{h+1} at x=1), and a long level step from
+(n-1,k-1) at height h (weight h = delta_{h+1}). The boundary rules T(n,1) = 1 and
+T(n,n) = T(n,n-1) are the same recurrence with T = 0 outside 1 <= k <= n. So T(n,n) is the
+weighted count of Schröder paths of semi-length n-1, which is [t^(n-1)] of the x=1 T-fraction,
+i.e. W_{n-1}(1) = A000311(n). This holds for every n >= 1.
+
+**Computation.** `python experiments/mo-509200/claude/tfraction.py 60` expands the T-fraction with
+a_i = i, d_i = i-1 by exact power-series arithmetic. That expansion is independent of the
+triangle. Its coefficients agree with T(n,n) for 1 <= n <= 60, starting 1, 1, 4, 26, 236, 2752,
+39208, 660032. Together with the scout probe (n <= 400) this is consistent.
+
+**Gaps.** I could not fetch MathOverflow, so I don't know whether the question has since been
+answered there. I did not open the published EJC PDF, only the arXiv HTML. No Statement.lean
+was written: since the claim is already known, I stopped there.
+
+**Next.** Nothing for the factory: the claim isn't new. A Lean formalisation would mean
+formalising the x = 1 Elvey Price-Sokal T-fraction, which is a sizeable project, and the result
+would be a known one.

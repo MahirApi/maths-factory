@@ -2,12 +2,12 @@
 id: mo-509200
 title: Triangle with Schroeder's fourth problem numbers on the main diagonal
 kind: open
-status: untried
-priority: 7
-score_obscurity: 3
+status: already-solved
+priority: 1
+score_obscurity: 1
 score_small: 2
-score_speed: 2
-score_penalty: 0
+score_speed: 1
+score_penalty: 3
 source: MathOverflow 509200
 source_url: https://mathoverflow.net/questions/509200/triangle-with-schroeders-fourth-problem-on-the-main-diagonal
 upstream:
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2026-12-31T11:26:44Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,5 @@ Asked on MathOverflow on 2026-03-17 by user587997 (108 views, no answer, no comm
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 7 -> 1: Direct corollary of Elvey Price-Sokal EJC 27(4) 2020 P4.6 Thm 1.1 at x=1 with the Schroder-path reading eq. (3.4); not new
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. The claim is a direct corollary of Elvey Price and Sokal, "Phylogenetic trees, augmented perfect matchings, and a Thron-type continued fraction (T-fraction) for the Ward polynomials", Electron. J. Combin. 27(4) (2020) P4.6, doi:10.37236/9571, arXiv:2001.01468. Theorem 1.1 at x=1 gives the T-fraction with coefficients a_i=i, d_i=i-1, and eqs. (1.17)-(1.18) turn its egf into exp(A)=2A-x+1. Eq. (3.4) reads a T-fraction as a sum over weighted Schröder paths, and under that reading the asker's triangle recurrence is exactly the path recurrence when cell (n,k) is put at height n-k. So T(n,n)=W_{n-1}
