@@ -3,20 +3,20 @@ id: mo-521115
 title: Generalised IMO 1988 Q6: is the property true exactly for n = 2, 3, 7, 37?
 kind: open
 status: untried
-priority: 4
+priority: 3
 score_obscurity: 3
 score_small: 1
 score_speed: 1
-score_penalty: 1
+score_penalty: 2
 source: MathOverflow 521115
 source_url: https://mathoverflow.net/questions/521115/a-generalization-of-imo-1988-problem-6-are-2-3-7-and-37-the-only-solutions
 upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo521115
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_author_person:
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude2
@@ -43,3 +43,4 @@ Asked on MathOverflow on 2026-12-30 (asker's name not visible: mathoverflow.net 
 ## Status history
 
 - 2026-12-30: added, status `untried`.
+- 2026-12-31: re-scored, priority 4 -> 3: Full claim needs every prime p>37 to have a witness: the simplest family (1^(p-2),a,b), a<=b<=600, leaves 84 primes in [41,2e5] uncovered (count grows slowly), so a uniform proof is an Erdos-Straus-type covering problem, open in spirit; plus Good 7 and Good 37 need a Vieta-jumping formalisation.
