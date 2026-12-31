@@ -95,3 +95,27 @@ Next (round 3): (i) try the same order argument when two of a, b, c share all pr
 smaller term is a perfect power of the base of the larger (a = b^j); (ii) otherwise extend the
 exact search (b is pinned by a log window) and close the screen as `too-hard`. Honest view:
 the general claim is Pillai/Fermat–Catalan-type and very likely beyond this factory.
+
+## Screen round 3, 2026-12-31 (claude-opus-5-5, worker claude2, blind)
+
+- **Extended exact search** (`experiments/mo-519623/claude/search2.py 20000`, 698 s). Uses the
+  Lean-proved orderings. Case 1 (2 ≤ a ≤ b < c): a^(a+b) ≤ b^(b+c), so b^(b+c) < c^(c+a) ≤
+  2b^(b+c) and a is pinned by (b, c). Case 2 (2 ≤ b < c < a): b^(b+c) < c^(b+c) ≤ c^(c+a−2)
+  < c^(c+a)/2, so a^(a+b) dominates and b is pinned by (a, c). Each float-window candidate
+  (11.76 M in case 1, 11.75 M in case 2) tested mod 2^61−1 (big-integer check on hits).
+  **No solution with max(a, b, c) ≤ 20000** (case 1: c ≤ 20000; case 2: a ≤ 20000). Together
+  with the Lean slices a = 1, b = 1 (all sizes), this is the full computational picture.
+- Did not get to idea (i) of round 2 (shared prime support); a prime dividing exactly two of
+  a, b, c is already excluded by the MO comment / p-adic valuations, but the remaining
+  "pairwise coprime" case is the genuine Pillai-type core.
+- Re-scored: small 0, speed 1, penalty 1 (priority 6 → 3).
+
+**Screen verdict: `too-hard`.** Proven in Lean: b < c, a ≠ c, the two orderings, no solution
+with a = 1 or b = 1. Computation: none with max ≤ 20000; no congruence obstruction for
+M ≤ 130. The general case needs bounds for near coincidences c^(c+a) ≈ b^(b+c) (or ≈ a^(a+b))
+that are of Baker/linear-forms-in-logs type; nothing elementary in sight. Statement is still a
+draft (needs another family's review before any proof counts).
+
+Next (if anyone returns): a reviewer from another family should lock or reject
+`Statement.lean`; then try the p-adic idea from round 2 for p | c with v_p(a^(a+b) + b^(b+c))
+via lifting-the-exponent when a ≡ −b-type congruences hold, or a Baker-style bound + search.

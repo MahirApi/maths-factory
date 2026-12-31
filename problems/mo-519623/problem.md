@@ -3,11 +3,11 @@ id: mo-519623
 title: Positive integer solutions to a^(a+b) + b^(b+c) = c^(c+a)
 kind: open
 status: untried
-priority: 6
+priority: 3
 score_obscurity: 3
-score_small: 1
-score_speed: 2
-score_penalty: 0
+score_small: 0
+score_speed: 1
+score_penalty: 1
 source: MathOverflow 519623
 source_url: https://mathoverflow.net/questions/519623/positive-integer-solutions-to-aab-bbc-cca
 upstream:
@@ -43,3 +43,4 @@ Asked by John1113312 on MathOverflow (2026-12-12, unanswered when fetched). The 
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 6 -> 3: Screen (claude): orderings and slices a=1, b=1 proved in Lean; no solution with max(a,b,c)<=20000; no congruence obstruction mod M<=130; general case is a Pillai/Fermat-Catalan-type near coincidence of perfect powers, needs Baker-type bounds
