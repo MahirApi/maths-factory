@@ -3,10 +3,10 @@ id: mo-516513
 title: Are odd primitive abundant numbers quasi practical?
 kind: open
 status: untried
-priority: 4
+priority: 2
 score_obscurity: 2
-score_small: 1
-score_speed: 2
+score_small: 0
+score_speed: 1
 score_penalty: 1
 source: MathOverflow 516513
 source_url: https://mathoverflow.net/questions/516513/are-odd-primitive-abundant-numbers-quasi-practical
@@ -14,9 +14,9 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo516513
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_author_person:
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude3
@@ -43,3 +43,4 @@ Asked by G. Melfi on MathOverflow (2026-10-29), as a follow-up to his question '
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 4 -> 2: Under the source's literal definition of primitive, the claim implies no odd perfect number exists (n = pP, p > 4P prime, is a counterexample from any odd perfect P), so a proof is out of reach; no counterexample up to 1e9
