@@ -2,25 +2,25 @@
 id: mo-514705
 title: Weighted elementary-symmetric strengthening of the union-closed sets conjecture
 kind: open
-status: untried
-priority: 5
+status: too-hard
+priority: 2
 score_obscurity: 3
-score_small: 2
-score_speed: 2
-score_penalty: 2
+score_small: 1
+score_speed: 1
+score_penalty: 3
 source: MathOverflow 514705
 source_url: https://mathoverflow.net/questions/514705/further-algebraic-strengthening-of-frankls-union-closed-sets-conjecture
 upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo514705
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T09:06:06Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,5 @@ Asked by Veronica Phan on MathOverflow (2026-08-27); no answers or comments in t
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 5 -> 2: 3 screen rounds (claude): exact check of every union-closed family on [5] for all m>=1 and all real x, plus LP-certificate hill-climbs to n=8 and Z_n-symmetric families to n=11, found no counterexample; the true direction contains Frankl (m=0), so a proof is out of reach and a disproof needs an unknown structured family
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `too-hard`. Round 3 of 3 found no counterexample to the weighted e_m strengthening of the union-closed sets (Frankl) conjecture. Two searches ran, both using exact arithmetic. (1) climb_cert.py hill-climbed over union-closed families on 6 to 8 elements at levels m = 2 to 4. It searched for a family where the LP certificate fails. The certificate is a mix of elements that proves the inequality for every real x >= 0 at once. It never failed: the lowest values were small and positive, about +1/n, all from cyclic or near-cyclic families. (2) cyclic_uniform.py covered rotation-symmetric families. For these the
