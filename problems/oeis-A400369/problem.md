@@ -2,7 +2,7 @@
 id: oeis-A400369
 title: Minimum vertices for exactly n triangles: a(n) >= a(k)-1 for k < n
 kind: open
-status: untried
+status: promising
 priority: 4
 score_obscurity: 2
 score_small: 1
@@ -17,10 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
-statement_author_person:
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T10:49:43Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -44,3 +44,4 @@ Related literature: T. Kittipassorn and K. Popielarz, How many triangles can a g
 
 - 2026-12-30: added, status `untried`.
 - 2026-12-30: freshness check: GitHub code search for A400369 found 17 file(s) in lefttosolve2/open-math-agents; reviewed: lefttosolve2/open-math-agents: all 17 hits are proof-attempt files for oeis-a305884 (lexicographically first squares with no subset summing to a square), a different problem; the files now 404 even at the listed commit, so the match is a stray string, not a triangle-count result
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `promising`. I checked the conjecture by computation for every graph size from 4 to 450 vertices. There is still no Lean proof, and the statement is still an unreviewed draft. The claim is that every number of triangles t up to C(n-1,3) can be realised by some graph on n vertices. Compared with round 2, the check now needs only interval bounds, not complete lists of values. A new script, intervals2.py, lists the triangle counts of two explicit graph families. Family B is K_{n-2} plus two extra vertices, giving one interval per (a,b). Family S is K_n with a spider and a matching removed, giving one interval
