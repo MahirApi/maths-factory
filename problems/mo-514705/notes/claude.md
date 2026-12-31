@@ -107,3 +107,44 @@ all x at once. The true direction contains Frankl. A disproof would need a struc
   no universal element, which makes it the first real m = 1 candidate: solve its game.
 - Have a person read MO answer 491499 (product counterexample) and test D_m(k) per fixed m
   on that family.
+
+## Screen round 2 (2026-12-31, claude-opus-5-5, worker claude2, blind)
+
+**Coefficient form (all m >= 1).** gap_k(x) = sum over m-sets B not containing k of
+x^B · c_k(B), where c_k(B) = 2 N_{B+k} − N_B and N_C = #{A ∈ F : C ⊆ A}. Two sufficient
+tests, both exact:
+1. k is **m-universal**: c_k(B) >= 0 for all B, so gap_k >= 0 for all x >= 0.
+2. **LP certificate**: there is y in the simplex with sum_k y_k c_k(B) >= 0 for every B.
+   Then max_k gap_k >= sum_k y_k gap_k >= 0. At m = 1, test 2 is equivalent to the claim
+   (LP duality); for m >= 2 it is only sufficient. With uniform y it reads: for every m-set
+   B, the average size of the members of F containing B is at least (|U|+m)/2.
+
+**Exhaustive n = 5 (exact; `exhaust5.py 5`, about 1–2 min).** The script enumerates ALL
+union-closed families on [5] containing ∅. That is 1,385,552, matching the Moore-family
+count A102896; it also reproduced 2480 for n = 4. The empty set is irrelevant for m >= 1.
+- m = 1: every family has a universally abundant element, so the claim holds for every x.
+- m = 2: 12 families have no 2-universal element. They form one orbit: the union closure
+  of the edges of a 5-cycle, e.g. F = masks [0,6,9,12,13,14,15,17,18,19,22,23,25,27,29,30,31].
+  Each has an LP certificate of value 1/5 > 0.
+- m = 3, 4: every family has an m-universal element.
+- **Conclusion (exact computation): for n <= 5, every union-closed F, every m >= 1 and
+  every real x >= 0 satisfy the claim.** m = 0 is Frankl, which is known for small n. This
+  is not formalised in Lean.
+
+**Structured families (`cert_struct.py`, exact LP).** Union closures of random graphs,
+random 3-uniform hypergraphs, Z_n-cyclic orbits of 1–3 random sets, and random generators;
+every m from 1 to |U|−1.
+- Seed 1: n = 6..7, 200 families. Seed 2: n = 7..9, 400 families.
+- Every (family, m) pair passed test 1 or test 2, and none needed the numeric search.
+- Only cyclic families, plus one 3-uniform hypergraph, needed the LP (test 2). Those were
+  about 25% of the cyclic cases at m = 2..5, and the LP always succeeded.
+
+**Assessment.** Still no counterexample, and the evidence now covers every family on [5]
+exactly and many symmetric families up to n = 9. Since the claim contains Frankl at m = 0, a
+proof is out of reach; a disproof would need a family whose LP certificate fails at some
+m >= 2 (or a negative game value at m = 1), and nothing seen so far comes close.
+Recommendation: `too-hard`.
+
+**Next (round 3, if run).** Hill-climb over generator sets minimising the LP certificate
+value at m = 2, 3 for n = 6..8. Start from cyclic families, which are the only ones
+needing the LP. Run the numeric search only where the certificate goes negative.
