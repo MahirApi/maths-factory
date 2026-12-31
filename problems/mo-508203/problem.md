@@ -2,7 +2,7 @@
 id: mo-508203
 title: Positivity of some q-series (newly minted)
 kind: open
-status: untried
+status: already-solved
 priority: 7
 score_obscurity: 3
 score_small: 3
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2026-12-31T11:40:50Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,4 @@ Asked by T. Amdeberhan on MathOverflow, 2026-02-16 (179 views, no answer or comm
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. MO 508203 (Amdeberhan) already has a published answer, and the answer is NO. J. Chen's Zenodo preprint "Sixteen exceptions to a coefficientwise implication for two finite products" (2026-12-20, https://zenodo.org/records/25438453) cites this question. I checked by hand that its notation matches the problem's A_m and qB_m. Its Theorem 1.1 says the hypothesis holds exactly for 2<=m<=8, and under it the claim fails for exactly 16 pairs (m,n). The first failure is at m=6, n=12, where the q^41 coefficient is -4+2=-2. The preprint also proves the m=3 case Amdeberhan singled out. This matches our own
