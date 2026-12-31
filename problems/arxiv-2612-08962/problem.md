@@ -2,7 +2,7 @@
 id: arxiv-2612-08962
 title: No well-ve-covered graph of minimum degree 2 and girth 8 (Conjecture 5.5)
 kind: open
-status: untried
+status: already-solved
 priority: 6
 score_obscurity: 3
 score_small: 1
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T08:58:13Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,4 @@ Paper by Yasemin Buyukcolak and Kirsti Kuenzel, Girth Bounds for Well-ve-Covered
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. This conjecture (Conjecture 5.5) was already settled before the problem was added here. It says no connected graph with minimum degree at least 2 and girth 8 has all its minimal independent ve-dominating sets the same size. Bernardo Quintero settled it in a Zenodo preprint (doi 10.5281/zenodo.25372806, 2026-12-17), which shows the only such graph with girth 8 or more is the 9-cycle C9, so girth exactly 8 never happens. The preprint is not peer reviewed and its author says AI tools helped write it; I did not check its proof myself. The main evidence is a public Lean proof at github.com/king-ter
