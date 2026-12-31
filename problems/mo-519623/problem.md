@@ -2,25 +2,25 @@
 id: mo-519623
 title: Positive integer solutions to a^(a+b) + b^(b+c) = c^(c+a)
 kind: open
-status: untried
-priority: 6
+status: too-hard
+priority: 3
 score_obscurity: 3
-score_small: 1
-score_speed: 2
-score_penalty: 0
+score_small: 0
+score_speed: 1
+score_penalty: 1
 source: MathOverflow 519623
 source_url: https://mathoverflow.net/questions/519623/positive-integer-solutions-to-aab-bbc-cca
 upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo519623
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T01:26:32Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,5 @@ Asked by John1113312 on MathOverflow (2026-12-12, unanswered when fetched). The 
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 6 -> 3: Screen (claude): orderings and slices a=1, b=1 proved in Lean; no solution with max(a,b,c)<=20000; no congruence obstruction mod M<=130; general case is a Pillai/Fermat-Catalan-type near coincidence of perfect powers, needs Baker-type bounds
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `too-hard`. Screen of mo-519623 (a^(a+b)+b^(b+c)=c^(c+a)), round 3 of 3. Using the orderings already proved in Lean (any solution has 2<=a<=b<c or 2<=b<c<a), the search pins one variable from the other two by size, so each pair needs only one exact test. experiments/mo-519623/claude/search2.py 20000 tested about 23.5M candidates in 698 s and found no solution with max(a,b,c)<=20000. Proved in Lean in earlier rounds, with no sorry: b<c, a!=c, the two orderings, and no solutions when a=1 or b=1 (ClaudeReductions.lean, ClaudeSlices.lean). No congruence obstruction exists for moduli up to 130. The general cas
