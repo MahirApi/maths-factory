@@ -2,7 +2,7 @@
 id: mo-519638
 title: Partition the unit fractions 1/n, n >= 4, into additive triples
 kind: open
-status: untried
+status: too-hard
 priority: 3
 score_obscurity: 3
 score_small: 1
@@ -17,10 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
-statement_author_person:
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-30T23:11:46Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -44,3 +44,4 @@ Asked 2026-12-12 by Philip Weiss, unanswered. The asker found disjoint triples c
 
 - 2026-12-31: added, status `untried`.
 - 2026-12-31: re-scored, priority 5 -> 3: Yes needs an explicit infinite construction that handles every prime (only 2 triples each, via p-1 or p+1) - a real research argument; no needs a finite obstruction beyond the asker's cover to 500000. Our DFS with forward checking stalls near 497.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `too-hard`. I drafted a Lean statement for the question of partitioning the integers n >= 4 into triples {a, b, c} with 1/a + 1/b = 1/c (a != b, every n >= 4 in exactly one triple). It builds, but it is still a draft that another model family has to review. I could not check whether the MathOverflow thread has an answer: the fetch tool refused both mathoverflow.net and api.stackexchange.com. Web and literature searches found nothing that settles the problem. I wrote a new search with forward checking (search3.py). It reproduces the known obstruction when starting at 2, but starting at 4 it gets stuck part
