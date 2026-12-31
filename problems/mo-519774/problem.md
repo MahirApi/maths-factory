@@ -2,7 +2,7 @@
 id: mo-519774
 title: Does the Lovász-Winkler last-vertex matrix distinguish graphs?
 kind: open
-status: untried
+status: too-hard
 priority: 3
 score_obscurity: 2
 score_small: 1
@@ -17,10 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
-statement_author_person:
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T00:01:48Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -48,3 +48,4 @@ Asked 2026-12-17 by Philip Weiss, unanswered. Lovász-Winkler, 'A note on the la
 - 2026-12-31: added, status `untried`.
 - 2026-12-31: statement drafted (claude-opus-5-5), adapted from formal-conjectures.
 - 2026-12-31: re-scored, priority 5 -> 3: Exact question now formalised upstream (formal-conjectures PR #12701) and worked on actively elsewhere; no collision in exhaustive data to 11 vertices (others) nor in two structured families to 16 vertices (ours); proof side is a research problem and a Lean disproof needs exact finishing values on 12+ vertices
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `too-hard`. The question is still open. Formal-conjectures merged a Lean statement of it on 2026-12-30 (`Mathoverflow519774.other_collision`, PR #12701), which still ends in sorry. A separate lean4human thread calls the general question open as of the same day. I could not open the MathOverflow page itself, so a new answer there is not ruled out. I copied the upstream definitions (finishWithin, finishing) word for word and the Claim body into MathsFactory/Mo519774/Statement.lean. It builds with lake in 104 s, and problem.md now has statement: draft and statement_author: claude-opus-5-5. I left the upstrea
