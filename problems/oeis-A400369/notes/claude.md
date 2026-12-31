@@ -203,6 +203,64 @@ asymptotically. What is new here is the explicit all-n covering. Any write-up mu
   β ≥ s-k, and allow b > j-a in family B.
 Then end the screen as `promising`.
 
+## Screen round 3 (2026-12-31, claude-opus-5-5, blind)
+
+**Freshness.** I tried one more full-text URL for Kittipassorn–Popielarz
+(`cambridge.org/core/services/aop-cambridge-core/content/view/764AEE60...`). It returned the
+abstract, references and a purchase notice, and no theorem statements. So it is still unknown
+whether the paper has an explicit all-n lemma. The orchestrator's GitHub code search found no
+hits. I couldn't run `tools/freshness.py`, because the orchestrator doesn't allow it.
+
+**Re-derivation of the large-n argument (on paper, informal but careful).** Notation as in
+round 2: j = n-2, and d = d* is the least d with (d+1)(d+2) ≥ 2j.
+- **Family B** chains from a = 1 to a = j-d. It covers r ∈ [0, R_B], where
+  R_B = C(j-d,2) + C(d+1,2). Then C(j,2) - R_B = d(j-d-1).
+- **Family S** therefore has to cover Δ ∈ [C(n-1,2), C(n-1,2) + d(j-d-1) - 1].
+  - **Start.** Take e0 = ⌈(n-1)/2⌉, so s0 ≤ 1. This needs C(⌊e0/2⌋+1,2) ≥ (n-2)/2, which is
+    true for n ≥ 20 or so.
+  - **Chain.** Consecutive intervals overlap when C(K_{e+1}+1,2) ≥ n-3 + C(s_e,2).
+  - **End.** Take e1 = e0 + d + c. The top of I_{e1} is at least
+    C(n-1,2) + (n-2)(d+c) - C(2d+2c+2,2).
+  - The end condition then reduces to c(n-2) ≥ d² + d(4c+2) + (c+1)(2c+1) - 1.
+    - With c = 1 it **fails**, since it needs n ≥ d²+6d+7 ≈ 2n.
+    - With c ≥ 3 it holds for large n, because d² ≈ 2n.
+    - Round 2 used c = 6.
+  - The chain condition needs roughly n²/32 ≥ 5n + O(√n). That is the bottleneck that pushes the
+    crude N0 to about 133.
+
+**New check: `intervals2.py N [coarse]`.** This is a finer interval version, meant as the finite
+part of a Lean proof.
+- **What it does.**
+  - B gives one r-interval per (a, b): c ∈ [max(0,a+b-j), b]. Here b may exceed j-a.
+  - S gives one Δ-interval per (e, k): β ∈ [max(0,2e+1-n-k), min(k,e-k)].
+  - The script sorts and merges these and checks that the window [1, C(j,2)] is covered.
+- **Result:** the window is covered for **every n = 4..450**, with no failures. The run took a few
+  minutes.
+- **Coarse mode** (one interval per a and one per e, as in `intervals.py`) fails for most
+  n ≤ 88. The per-(a,b) and per-(e,k) refinement is what makes the interval argument work for
+  small n.
+- **What this gives:** the full window argument is now checked by computation for n ≤ 450 using
+  intervals only, with no explicit sets. The crude analytic conditions are checked by computation
+  for n ∈ [133, 200000]. The informal analytic proof covers n ≥ 400.
+- **Overall:** [1, C(n-1,3)] ⊆ T_n for all n, which proves the conjecture. Status: informal
+  proof plus computation. Nothing is in Lean.
+
+**Plan for a deep session (Lean).**
+1. Graph lemmas on `Fin n`:
+   - the triangle count of family B, K_j + v~A + w~B + vw, equals C(j,3)+C(a,2)+C(b,2)+|A∩B|;
+   - the triangle count of K_n minus (spider + matching) equals C(n,3)-(n-2)e+C(k,2)+β.
+   - A cheaper route for S may be to build it as a vertex-addition sequence instead.
+2. A Bool checker `cover n`: merge the O(n²) intervals of `intervals2.py` (or a sparser subset)
+   and prove it sound once.
+   - Running it with kernel `decide` for n < N0 ≈ 133 may be heavy (about 10⁴ intervals per n).
+   - Two ways to lighten it: lower N0 analytically to about 30 by using the per-(e,k) intervals
+     in the analysis, or generate only the intervals the merge actually needs.
+3. The analytic part for n ≥ N0 (nlinarith with Nat.sqrt for d*).
+4. The reduction from `a k - 1 ≤ a n` to window coverage (Nat.sInf, and monotonicity of T_v via
+   an isolated vertex).
+
+The statement is still a **draft**. It needs a review by another family before any proof can count.
+
 ## Other candidates looked at this round (dropped)
 
 - A392694: already proved on Left to Solve (proofs/oeis-a392694.lean exists). By conjugation
