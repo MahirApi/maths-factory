@@ -3,11 +3,11 @@ id: mo-509200
 title: Triangle with Schroeder's fourth problem numbers on the main diagonal
 kind: open
 status: untried
-priority: 7
-score_obscurity: 3
+priority: 1
+score_obscurity: 1
 score_small: 2
-score_speed: 2
-score_penalty: 0
+score_speed: 1
+score_penalty: 3
 source: MathOverflow 509200
 source_url: https://mathoverflow.net/questions/509200/triangle-with-schroeders-fourth-problem-on-the-main-diagonal
 upstream:
@@ -43,3 +43,4 @@ Asked on MathOverflow on 2026-03-17 by user587997 (108 views, no answer, no comm
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 7 -> 1: Direct corollary of Elvey Price-Sokal EJC 27(4) 2020 P4.6 Thm 1.1 at x=1 with the Schroder-path reading eq. (3.4); not new
