@@ -171,3 +171,87 @@ The status is `promising`, and the next session should be a deep one.
 - (2) Deep session: decompose the long excursion from (0,0,m-2), for even m, into sub-returns to a 2D section such as
   {b = 0} or {(x,y,y)}, and find exact formulas for all return times. Then check that the sum is m^3 symbolically.
 - (3) A human should check the MathOverflow thread and Knuth's answer 225 (fasc8a).
+
+## Deep round 1 (2026-12-31, claude-opus-5-5, worker claude3, informed)
+
+**Freshness.** I did no new searches beyond the briefing's paper search, which found nothing on THIS rule. I read the
+borkchop PR #229 page (via WebFetch) for its proof outline only. Its approach is section x=0, then slice y=0,
+explicit first-return formulas per region, then kernel `decide` for m ≤ 10. I read openai.md, which only
+contains the statement review. The MathOverflow thread and fasc8a answer 225 are still unread by anyone.
+
+**New idea: a cycle-joining reduction to the antidiagonal fibres. It works.**
+Let Y be the set of states (a,b,c) where (b,c) is an antidiagonal cell (b, m-1-b) with h < b < m. Write a point of Y
+as (a,i), with i = b-h, so i ∈ [1,h-1] for even m and i ∈ [1,h] for odd m. Let the "base rule" be the full marked set
+minus the antidiagonal cells:
+- for even m, this is the block b<h≤c;
+- for odd m, it is the block minus (0,h), plus (m-1,h).
+Off Y, T agrees with the base rule T_base. On Y, T saves, and a save is a bump applied to (a-1,b,c). So the
+first-return map of T to Y is
+  **R(a,i) = R_base(a-1, i)**, with return time t_base(a-1,i),
+where R_base and t_base are the first-return map and time of T_base to Y. The excursions from different Y points are
+disjoint, because T is injective. So **if Σ t_base = m^3 and R is a single cycle on Y, then T is a single m^3-cycle.**
+More precisely, the minimal period of any y ∈ Y equals the sum of the times along its R-cycle, which is
+Σ_Y t = m^3.
+
+**Closed forms. Checked by computation for every m = 6..101 (`timecheck.py 6 101`, about a minute) and m = 4,5.**
+Even m = 2h, i ∈ [1,h-1]. R_base(a,i), with the time t in brackets:
+1. a=0: i=1 → (m-2,1) [18h-6]; i≥2 → (m-1,i-1) [9h-3i]
+2. 1 ≤ a < i: → (m-1-i, a) [6h-1-3i]
+3. i ≤ a ≤ h-2: → (m-2-i, a+1) [6h-4-3a]
+4. h-1 ≤ a ≤ m-2-i: → (i-1, m-2-a) [3h+1+3i]
+5. m-1-i ≤ a ≤ m-2: → (i, m-1-a) [9h-2-3a]
+6. a=m-1: i<h-1 → (m-2,i+1) [9h-3-3i]; i=h-1 → (m-1,h-1) [6h+2]
+
+Odd m = 2h+1, i ∈ [1,h]. R_base(a,i) [t]:
+1. a=0: i=1 → (0,1) [6h+5]; i=2 → (m-3,1) [6h-4]; i≥3 → (m-1,i-1) [9h+6-3i]
+2. 1 ≤ a ≤ h-1:
+   - (a,i) = (h-1,h) → (h+1,h-1) [6h+4];
+   - a ≤ i-3 or a = i-1 → (m-i, a) [6h+5-3i];
+   - a = i-2 → (m-1-i, a+1) [6h-4-3a];
+   - a ≥ i → (m-1-i, a+1) [6h-1-3a]
+3. h ≤ a ≤ m-1:
+   - (h,h) → (h,h) [3h+2]; (m-1,1) → (m-1,1) [9h]; (m-1,h) → (m-1,h) [6h+5];
+   - i = h and h+2 ≤ a ≤ m-2 → (h, m-1-a) [9h+4-3a];
+   - a ≤ m-2-i → (i-1, m-1-a) [3h+1+3i];
+   - a = m-i → (i-1, m-1-a) [9h+1-3a];
+   - otherwise → (i, m-a) [9h+4-3a]
+- The scripts are `evenR.py` and `oddRcheck.py` (maps), `timefit.py` (affine fits per branch) and `timecheck.py`
+  (maps, times, and Σ = m^3).
+- The time sums are piecewise polynomials of degree 3 in h. They equal m^3 for 48 values of each parity, so the
+  identity holds for all m ≥ 4.
+- R = R_base(·-1, ·) is a single cycle on Y. This was checked for even m = 4..60 (`evenR.py`) and odd m = 3..81
+  (`oddRcheck.py`).
+- This gives a second, independent computational confirmation of the Claim up to those m.
+- Every return time is O(m). There are no Θ(m^3) excursions any more: the earlier slice {(0,0,c)} hid them.
+
+**Why R is a single cycle, even m (informal, from the formulas).**
+- R alternates between "high" points (a ≥ h) and "low" points (a < h). So R is a single cycle iff G = R² restricted to
+  the high half is a single cycle on h(h-1) points.
+- In coordinates u = m-1-a ∈ [0,h-1], i ∈ [1,h-1], the map G is a billiard:
+  - for i ≤ u: (u,i) → (u,i-2) when i ≥ 3; (u,2) → (0,u-1); (u,1) → (1,u+1) when u < h-1; (h-1,1) → (0,h-1);
+  - for i ≥ u+2: (u,i) → (u+2,i);
+  - on i = u+1: (u,u+1) → (u+1,u) when u ≥ 1, and (0,1) → (1,1).
+- The R-orbit printed by `evenRorb.py 14` shows the zigzags this produces.
+- Return map of R to the slice a=0: (0,i) → (0,i+1) in 2i+2 steps for i ≤ h-2, and (0,h-1) → (0,1) in one long
+  sweep (`evenR2.py`). The slice {a ∈ {0,1}} is better: (0,i) → (0,i+1), (0,h-1) → (1,h-1),
+  (1,i) → (1,i-1), (1,1) → (0,1). It is one 2(h-1)-cycle with explicit zigzag excursions.
+- I have not yet written down the odd billiard.
+
+**Status of evidence.**
+- Verified in Lean: m ≤ 12 (ClaudeSmall.lean, against the now-LOCKED statement; not rebuilt this round).
+- Checked by computation: the Claim for m ≤ 80; the reduction formulas for m ≤ 101.
+- There is no proof for general m yet.
+
+**Plan for a full proof (next rounds).**
+- (P1) Excursion lemmas. Each base excursion (`excursion.py m i` prints them) is a concatenation of a bounded number of
+  runs in which T^3 acts as translation by a fixed vector in {0,1}^3, for example (u,3,v) → (u+1,3,v+1) with a save
+  in the middle. In Lean, prove one generic run lemma: if the three cells hit at each step of a run are of the
+  stated type, then T^[3n] x = x + n·v. Then prove each R_base branch as a few runs. There are about 9 branches
+  for even m and about 15 for odd m. This is the bulk of the work.
+- (P2) R is a single cycle. Do this through the slice-return map {a ∈ {0,1}} (even) and its odd analogue, again with
+  run lemmas on the 2D billiard.
+- (P3) The time sum Σ t = m^3, as a Finset sum identity.
+- (P4) Glue: minimalPeriod T y0 = Σ over the R-cycle of t; then move from y0 to (0,0,0) by an explicit short path,
+  or because minimalPeriod is constant on an orbit. Use ClaudeSmall for m ≤ 12, or m < 6.
+- Before Lean, write the excursion phases out by hand for even m to confirm the run structure, starting with
+  branch 4 (constant time 3h+1+3i) and branch 1a (the longest, 18h-6).
