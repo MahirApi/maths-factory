@@ -2,11 +2,11 @@
 id: mo-518031
 title: A divisibility criterion for integer polynomials
 kind: open
-status: untried
-priority: 6
+status: too-hard
+priority: 4
 score_obscurity: 3
-score_small: 1
-score_speed: 2
+score_small: 0
+score_speed: 1
 score_penalty: 0
 source: MathOverflow 518031
 source_url: https://mathoverflow.net/questions/518031/a-divisibility-criterion-for-integer-polynomials
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2026-12-31T03:46:47Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,5 @@ Asked by Dattier on MathOverflow (2026-11-20, 241 views, no answer). The asker n
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 6 -> 4: Screen round 1 (claude): ~40M (P,Q) pairs plus two/three-term linear sweeps, no counterexample, runs at most 37.5% of the bound; even the two-term linear monic subcase needs arithmetic beyond size bounds, so no short proof or Lean route in sight.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `too-hard`. I drafted the statement and searched hard for a counterexample, but found none and found no route to a proof. The new MathsFactory/Mo518031/Statement.lean is a draft; it builds, with three checks of the asker's example: ‖x+2‖ = 3, ‖x^14−x^2‖ = 2 and bound = 36. I did not edit problem.md, which is not my file, so `statement: draft` and `statement_author: claude-opus-5-5` still need to be set there. The searches covered about 26M (P, Q) pairs this round, about 40M including the scout round. They used sparse high-degree Q (deg Q up to 150) against linear, quadratic and sparse P (deg P up to 12). 
