@@ -14,9 +14,9 @@ upstream: formal-conjectures FormalConjectures/OEIS/1157.lean @ 74ceaac
 upstream_theorem: conjecture
 lean_module: MathsFactory.OeisA001157
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude3
 claimed_at: 2026-12-31T09:33:23Z
