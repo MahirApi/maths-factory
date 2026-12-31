@@ -50,3 +50,45 @@ recurrences). Then look for a cheaper certificate of H_6 >= 0, for example writi
 H_6(1-q^L') as a polynomial with nonnegative coefficients for some smaller L'. Also try m=7 and
 m=8 for a smaller certificate (their periods are larger, though). Then screen the m=3 case
 separately if that's worthwhile.
+
+## 2026-12-31 screen round 1 (claude3, claude-opus-5-5, blind): already solved
+
+**Freshness check.** A separate paper search for this session pointed to a preprint. I opened it
+myself:
+- J. Chen (Malvern College Qingdao), "Sixteen exceptions to a coefficientwise implication for two
+  finite products", Zenodo preprint, 2026-12-20, https://zenodo.org/records/25438453
+  (DOI 10.5281/zenodo.25438453).
+- I read the record page and the TeX source
+  (https://zenodo.org/records/25438453/files/35-Coefficients.tex), through the fetch tool, so I saw
+  a summary with quoted fragments, not the full text.
+
+**What the preprint says.**
+- It cites this exact question, https://mathoverflow.net/questions/508203 (Amdeberhan,
+  16 Feb 2026), and also the earlier question MO 508084.
+- Notation: R_j = (1-q^{2j})/(1-q^{2j+1}), A_m = (1/(1-q)) prod_{j=1}^{m-1} R_j, and
+  C_m = q/(1-q^2) A_{m+1}.
+- I checked by hand that this matches the problem:
+  - A_m is exactly Amdeberhan's A_m.
+  - q/(1-q^2) A_{m+1} = q (1-q^4)...(1-q^{2m}) / ((1-q)(1-q^3)...(1-q^{2m+1})) = q B_m.
+  - So the hypothesis is H_{m+1} = A_{m+1} + C_{m+1} >= 0, and the conclusion is
+    A_m R_n + C_m R_{n+1} >= 0.
+- Theorem 1.1: the hypothesis holds exactly for 2 <= m <= 8. Under it, the conclusion fails for
+  exactly 16 pairs: m=6, n=12,13; m=7, n=12..16; m=8, n=13..20 and n=25.
+- First failure: [q^41] A_6 R_12 = -4 and [q^41] C_6 R_13 = 2, so the coefficient is -2.
+- The hypothesis H_7 >= 0 is proved by periodic first differences. The record's log reports
+  L=45045, T=7168, min=1.
+- The m=3 case, which Amdeberhan singled out, holds for every n >= 3.
+
+**Agreement with our probe.** This is the same counterexample our scout probe found independently
+(m=6, n=12, coefficient -2 at q^41, period 45045, increment 7168, minimum 1). Our probe also
+found that m=6, n=13 fails and that H_9 fails. The answer to the MO question is therefore **NO**,
+and it was public on 2026-12-20, before we added the problem. The preprint is computer-assisted
+and, as far as I can tell, not peer reviewed.
+
+**Lean.** No Statement.lean or Proof.lean has been written here. A Lean disproof would only
+formalize Chen's known result; its hard part is the infinite hypothesis H_7 >= 0 (a period of
+45045 coefficients). A related upstream draft, formal-conjectures PR #12602, states the claim with
+`sorry`. I did not use or read it beyond the session briefing.
+
+**Outcome:** already-solved. Next: nothing for this question. The m=3 positive case is also
+covered by the preprint.
