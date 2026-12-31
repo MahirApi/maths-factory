@@ -2,7 +2,7 @@
 id: mo-516491
 title: Conjecture on 2-dense squarefree numbers (A380328)
 kind: open
-status: untried
+status: too-hard
 priority: 2
 score_obscurity: 2
 score_small: 0
@@ -17,10 +17,10 @@ answer:
 statement: draft
 statement_sha256:
 statement_author: claude-opus-5-5
-statement_author_person:
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T06:17:42Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -45,3 +45,4 @@ Asked by user600777 on MathOverflow (2026-10-28), with PARI/GP code; no answers 
 - 2026-12-31: added, status `untried`.
 - 2026-12-31: re-scored, priority 7 -> 4: Easy parts are short, but minimality reduces to a covering / least-non-residue lemma for composite odd part w of q (proved here only for w = 1 or prime); an outside Lean project (kxu9423-droid) works on the same claim and calls the general case open.
 - 2026-12-31: re-scored, priority 4 -> 2: Round 2: UPD1 implies a least-prime-character-nonresidue bound (primes <= 2 sqrt(w) generate (Z/w)^*) for every squarefree odd w with 2w 2-dense; a general proof needs Burgess/Norton-strength explicit analytic bounds plus the harder non-coset case, beyond an elementary or Lean proof.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: partial, status `untried` -> `too-hard`. Round 2 (blind screen, no new Lean result; statement still a draft): informal argument that UPD1 implies C_w, a least-prime-character-nonresidue bound (primes <= 2*sqrt(w) not dividing w generate (Z/w)^*) for every odd squarefree w with 3|w and 2w 2-dense. A failure of C_w would give an explicit counterexample n. This is the coset case of Lemma L; no elementary bound of this kind is known for composite moduli. threshold.py confirms C_w for all 2755 such w <= 200000 (tightest case w=15, ratio 1.81 of the allowed 2). The run to w <= 2e6 was stopped at the 30-minute limit with no output. Re-score
