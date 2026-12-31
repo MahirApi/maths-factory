@@ -106,3 +106,51 @@ propagation data suggest a proof by "chains from powers of 2", but I have no gen
 B-free numbers than [1,p): e.g. classes 2^a·y and products of small B-free numbers, and the fact
 that propagation starts from powers of 2. (2) In Lean, the cheap parts first: T characterisation
 (T ∈ {1,2,3,4}), q even, the 3 ∤ M case (b = 2), and "D works", each as Claude*.lean lemmas.
+
+## 2026-12-31 screen round 2 (claude-opus-5-5, worker claude2, blind)
+
+**Goal:** decide whether Lemma L has an elementary proof. **Result: no, UPD1 contains a
+least-prime-character-nonresidue problem for composite moduli** (informal argument, not in Lean).
+
+**Proposition (informal, UPD1 ⇒ C_w).** Let w be odd, squarefree, 3 | w, with 2w 2-dense
+(primes 3 = r_1 < r_2 < … of w satisfy r_{i+1} ≤ 2·2r_1⋯r_i). Suppose the primes ℓ ≤ 2√w with
+ℓ ∤ w generate a PROPER subgroup G of (Z/w)^*. Put B = {primes ℓ ≤ 4w, ℓ ∤ w, [ℓ] ∉ G},
+M = w·∏B, n = (M+1)/2. Then UPD1 fails at n. Proof sketch:
+- B ≠ ∅ and its least element p < w: some class ∉ G has a representative < w, and one of its
+  prime factors lies outside G. All B-primes are > 2√w (primes ≤ 2√w are in G).
+- q = 2w works: for j ≤ 2w, w-primes divide j iff they divide j+2w. For j coprime to w with
+  j ≤ 4w: if [j] ∉ G then j has a prime factor outside G, which is ≤ 4w, so in B; if [j] ∈ G and
+  j had a B-prime factor b, then j/b would also have one (class ∉ G), and two B-primes multiply
+  to > 4w: impossible. So "j is hit" = "[j] ∉ G", which is 2w-periodic. Colours of units match
+  (q even, 3 | M so even units always have colour 4).
+- D(n) > 2w: the chain 2, r_1, r_2, … reaches p (if r is the least w-prime above p, then
+  p < r ≤ 4∏(w-primes < p); if none, p < w = ∏), so 2·w·p divides a squarefree 2-dense divisor
+  of 2M. Hence b(n) ≤ 2w < D(n).
+So UPD1 implies **C_w: for every such w, the primes ℓ ≤ 2√w, ℓ ∤ w, generate (Z/w)^***, i.e.
+every nonprincipal character mod w has a prime ℓ ≤ 2√w with χ(ℓ) ≠ 0, 1. This is a
+least-character-nonresidue bound for composite moduli. For prime moduli the √w+1 trick works
+(that is why round 1 got w prime), but for composite w no elementary √w bound is known to me;
+the literature (Norton, via Pollack arXiv 1508.05035; explicit Burgess for composite moduli,
+arXiv 2010.09530) gives n_χ ≪ w^{1/(4√e)+ε}, so C_w holds for large w, but an explicit proof for
+all w would need explicit constants plus a large computation. And C_w is only the coset case of
+Lemma L; the general (non-coset) H is harder still. This matches the outside kxu9423-droid
+project, which proves the case u = q/2 with ≤ 3 prime factors and calls ω(u) ≥ 4 open.
+
+**Computation.** `threshold.py W`: for each special w ≤ W (odd, squarefree, 3 | w, 2w 2-dense),
+l*(w) = least X such that primes ≤ X not dividing w generate (Z/w)^*. **C_w holds for all 2755
+special w ≤ 200000** (76.7 s). Margin is tightest at small w: w = 15 needs 7 (ratio
+l*/√w = 1.807 vs the allowed 2; ⟨2⟩ has index 2 mod 15), w = 165 needs 19 (1.479), w = 105
+needs 13 (1.269); for w > 435 every ratio is < 0.70. A run to W = 2·10^6 did not finish in the
+30-minute limit (no output).
+
+**Re-scored:** small 0, speed 0 (priority 4 → 2).
+
+**Assessment.** No elementary or Lean-scale proof in sight: the claim needs analytic-number-theory
+input (character nonresidues for composite moduli) and more. Recommend `too-hard`. Verified in
+Lean so far: only `T_spec` (ClaudeBasic.lean). Checked by computation: UPD1 for n ≤ 3000 and for
+every n with D(n) ≤ 10002; C_w for special w ≤ 200000.
+
+**Next (if anyone returns).** (1) Find out whether an explicit theorem gives n_χ ≤ 2√w for all
+nonprincipal χ mod squarefree w above some bound (look at the explicit composite-modulus Burgess
+papers); together with threshold.py that would settle C_w, though not Lemma L. (2) Look for a
+non-coset counterexample to Lemma L (H not a union of cosets), where the margin may be smaller.

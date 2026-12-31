@@ -3,10 +3,10 @@ id: mo-516491
 title: Conjecture on 2-dense squarefree numbers (A380328)
 kind: open
 status: untried
-priority: 4
+priority: 2
 score_obscurity: 2
-score_small: 1
-score_speed: 1
+score_small: 0
+score_speed: 0
 score_penalty: 0
 source: MathOverflow 516491
 source_url: https://mathoverflow.net/questions/516491/conjecture-on-2-dense-squarefree-numbers-a380328
@@ -44,3 +44,4 @@ Asked by user600777 on MathOverflow (2026-10-28), with PARI/GP code; no answers 
 
 - 2026-12-31: added, status `untried`.
 - 2026-12-31: re-scored, priority 7 -> 4: Easy parts are short, but minimality reduces to a covering / least-non-residue lemma for composite odd part w of q (proved here only for w = 1 or prime); an outside Lean project (kxu9423-droid) works on the same claim and calls the general case open.
+- 2026-12-31: re-scored, priority 4 -> 2: Round 2: UPD1 implies a least-prime-character-nonresidue bound (primes <= 2 sqrt(w) generate (Z/w)^*) for every squarefree odd w with 2w 2-dense; a general proof needs Burgess/Norton-strength explicit analytic bounds plus the harder non-coset case, beyond an elementary or Lean proof.
