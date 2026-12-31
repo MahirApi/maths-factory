@@ -19,10 +19,10 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude2
+claimed_at: 2026-12-31T10:49:43Z
 verified_at:
-updated: 2026-12-30
+updated: 2026-12-31
 ---
 # Minimum vertices for exactly n triangles: a(n) >= a(k)-1 for k < n
 
