@@ -396,3 +396,70 @@ and it is fully generic: any type α and any map f. It does not import the State
   identity after `ring_nf`.
 - (3) P2 in Lean, via the billiard on high points (even case).
 - Budget note: each Lean build here costs about 12 minutes because Mathlib reloads. Batch the edits.
+
+## Deep round 4 (2027-01-01, claude-opus-5-5, worker claude3, informed)
+
+**Goal: step (P1) for every m, not only m ≤ 101. That is, prove the round-1 closed forms of R_base and t_base for
+every m.** No new freshness searches. No Lean this round.
+
+**New tool: `experiments/mo-510810/claude/symbolic.py`.** It runs the base-rule excursions symbolically, with
+h, a and i as symbols. This is a computer-assisted proof of P1, not a Lean proof.
+- **States.** A state (p,q,r) is a triple of affine forms in (h,a,i). A region is a list of integer linear constraints.
+- **Deciding comparisons.** Every comparison the rule needs (p < h? p = m-1? is the state in Y? is it a special odd
+  cell?) is decided by exact Fourier–Motzkin elimination. FM runs over the rationals, with Chvátal–Gomory rounding
+  of every constraint, which is valid for integer points. So "infeasible" is always correct for integer points.
+  When a comparison is not decided, the region is split in two.
+- **Runs (acceleration).** On a run, the three coordinates keep their types (L = [0,h), H = [h,m)). T^3 then
+  translates by v(types) ∈ {0,1}^3. The table is LLL, HHH → 111; LLH, HLH → 011; LHL, LHH → 110; HLL, HHL → 101.
+  The run length k is the minimum distance to a type boundary, again found by region splits.
+- **Inside a run.** Each pair of last two coordinates that gets evaluated is affine in the run index j, with slope 0 or 1
+  per coordinate. So a hit index j* on a Y cell, or on one of the odd special cells (0,h) and (2h,h), is an exact
+  affine form. The region is split on whether j* lies in the run, and where it does the run is cut at j*.
+  Slope-2 pairs always have type (L,H), so they can never be Y cells. FM confirms this.
+- **Leaves.** A leaf is reported OK only if the symbolic path reaches Y with the conjectured (a', i', t). These must be
+  identically equal on the region, which is checked by FM both ways.
+
+**Results (all printed "verified"):**
+- `python experiments/mo-510810/claude/symbolic.py even 7`:
+  - All 8 even branches of the round-1 table are verified for every h ≥ 7, that is every even m ≥ 14.
+  - There are 25 leaf regions, the longest symbolic path has 24 steps, and nothing was undetermined.
+- `python experiments/mo-510810/claude/symbolic.py odd 6`:
+  - All 17 odd branch regions are verified for every h ≥ 6, that is every odd m ≥ 13.
+  - There are 33 leaves and at most 14 steps.
+  - The odd branch regions were rewritten as explicit disjoint polytopes, o1a…o3i in `odd_branches`.
+- `… even 7 coverage` and `… odd 6 coverage`:
+  - Symbolically, the branch regions partition the parameter region, with nothing uncovered and no overlaps.
+  - Concretely, for h ≤ 60 they agree with the formulas in timecheck.py (t_even/conj_even, t_odd/conj_odd).
+- `… even 7 selftest` and `… odd 6 selftest`: adding +1 to any component (a', i' or t) of any branch's formula
+  is always caught. So the checker is not vacuous.
+- `… even 7 trace`: prints, for every leaf, the path as a list of runs ("110 x(h-i-1) bump bump 011 x(h-1) save …")
+  together with its region. **This is the blueprint for a Lean proof of P1.** Each leaf is at most about 24 runs and
+  single steps with affine lengths.
+- Runtime is a few minutes per command on this PC; I did not time it precisely.
+
+**What this means for the whole proof.** It is computer-assisted plus informal; there is NO Lean proof for general m.
+- m ≤ 12: verified in Lean (ClaudeSmall.lean).
+- m ≥ 13: the proof is the chain P1 → P3 → P2 below.
+- P1, the excursions from Y under the base rule: verified by symbolic.py for every m ≥ 13. The script is trusted
+  but has no independent check.
+- P3, Σ t = m^3:
+  - For m ≥ 13 the branch structure is fixed, and every region is a polytope with unimodular constraints and
+    vertices affine in h.
+  - So Σ t is a polynomial of degree ≤ 3 in h for each parity.
+  - timecheck.py found it equal to m^3 at 48 values of h for each parity, so the identity holds.
+  - timecheck.py covered m = 6..101, so more than 40 of those values of h lie in h ≥ h0 for each parity, far more than
+    the 4 that a cubic needs. The informal step is "it is a polynomial" (an Ehrhart-style claim). It would be cleaner
+    to compute Σ t symbolically.
+- P2, R is a single cycle: the informal billiard proof of round 2, also computed for even m ≤ 200 and odd m ≤ 201.
+- Glue: the reduction R(a,i) = R_base(a-1,i) (round 1), and ClaudeGlue.lean (round 3, generic and verified in Lean).
+- Together these give the Claim for all m, but only as a computer-assisted argument that Lean has not checked.
+
+**Next (for a later deep session).**
+- (1) Lean P1, branch by branch, following the `trace` output. With `iterate_run` from ClaudeGlue, prove a run lemma
+  for each velocity class: under the type hypotheses, (T m)^[3k] (p,q,r) = (p+k v1, q+k v2, r+k v3). There are 4
+  velocity classes and 8 type patterns. Then each leaf is a chain of `rw`s plus `omega` side conditions.
+- (2) The first-return property in Lean. Along a run, the pair (q_j, r_j) avoids Y. This is the same affine argument
+  as in symbolic.py and is `omega`-friendly.
+- (3) P3 symbolically, for example as closed-form sums per branch (Finset.sum_range_id), then `ring` / `omega`.
+- (4) P2 in Lean via the billiard (even case first).
+- (5) The paper-level caveat still stands: nobody has read the MathOverflow thread or Knuth's answer 225 in a browser.
