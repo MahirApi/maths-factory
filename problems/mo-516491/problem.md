@@ -3,10 +3,10 @@ id: mo-516491
 title: Conjecture on 2-dense squarefree numbers (A380328)
 kind: open
 status: untried
-priority: 7
-score_obscurity: 3
-score_small: 2
-score_speed: 2
+priority: 4
+score_obscurity: 2
+score_small: 1
+score_speed: 1
 score_penalty: 0
 source: MathOverflow 516491
 source_url: https://mathoverflow.net/questions/516491/conjecture-on-2-dense-squarefree-numbers-a380328
@@ -14,9 +14,9 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo516491
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_author_person:
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude2
@@ -43,3 +43,4 @@ Asked by user600777 on MathOverflow (2026-10-28), with PARI/GP code; no answers 
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 7 -> 4: Easy parts are short, but minimality reduces to a covering / least-non-residue lemma for composite odd part w of q (proved here only for w = 1 or prime); an outside Lean project (kxu9423-droid) works on the same claim and calls the general case open.
