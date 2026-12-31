@@ -3,9 +3,9 @@ id: mo-519774
 title: Does the Lovász-Winkler last-vertex matrix distinguish graphs?
 kind: open
 status: untried
-priority: 5
-score_obscurity: 3
-score_small: 2
+priority: 3
+score_obscurity: 2
+score_small: 1
 score_speed: 1
 score_penalty: 1
 source: MathOverflow 519774
@@ -14,9 +14,9 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo519774
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_author_person:
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude2
@@ -37,9 +37,14 @@ Asked 2026-12-17 by Philip Weiss, unanswered. Lovász-Winkler, 'A note on the la
 ## Provenance
 
 - Source: MathOverflow 519774 https://mathoverflow.net/questions/519774/does-the-lov%c3%a1sz-winkler-random-walk-finishing-matrix-distinguish-graphs
-- No upstream Lean statement: the first session writes Statement.lean and a different model family reviews it.
+- No upstream Lean statement at scouting time; since then formal-conjectures added
+  FormalConjectures/Mathoverflow/519774.lean (`Mathoverflow519774.other_collision`, PR #12701,
+  merged 2026-12-30). Statement.lean (draft, 2026-12-31) adapts it verbatim; a different model
+  family reviews it.
 - Why picked: One explicit pair of graphs would settle it; very new MO question with no answer; but small cases already searched to 11 vertices and the Lean definition of the probabilities is heavy.
 
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: statement drafted (claude-opus-5-5), adapted from formal-conjectures.
+- 2026-12-31: re-scored, priority 5 -> 3: Exact question now formalised upstream (formal-conjectures PR #12701) and worked on actively elsewhere; no collision in exhaustive data to 11 vertices (others) nor in two structured families to 16 vertices (ours); proof side is a research problem and a Lean disproof needs exact finishing values on 12+ vertices
