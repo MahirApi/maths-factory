@@ -2,7 +2,7 @@
 id: mo-519876
 title: Does the path minimize the collision probability of the survivor of random leaf removal?
 kind: open
-status: untried
+status: already-solved
 priority: 4
 score_obscurity: 3
 score_small: 1
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2026-12-31T05:31:46Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,4 @@ Asked on MathOverflow on 2026-12-20 by Evan Drake; the conjecture was proposed b
 ## Status history
 
 - 2026-12-30: added, status `untried`.
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. The MO conjecture is false, and this was shown elsewhere before we got to it. Hexagon preprint 2612.07720 (Xiao Yichen, 25 Dec 2026, AI-generated and not peer reviewed) disproves its k=1 case with a spider of 324 arms of 2.25M edges. A Lean proof of the reversal, MO519876.reversed_at_one in github.com/Ranbaixin/lean-m519876-383c1d94, states exactly the negation of the k=1 case. I read summaries of its README and Challenge.lean but did not read or compile the proof in Solution.lean. I also ran my own floating-point check, which is not a proof: a continuous-time formula for spiders, matching exa
