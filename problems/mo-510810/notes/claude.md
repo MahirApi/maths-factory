@@ -347,3 +347,52 @@ for each branch. P2 and P3 are done informally, as above. P1 is checked by compu
   the reduction lemma (cycle of a first-return map ⇒ minimalPeriod) as a general `Function` lemma.
 - (3) The full Lean formalization is large, at least several sessions. The billiard proofs (P2) are easy to formalize
   once the R formulas are lemmas.
+
+## Deep round 3 (2027-01-01, claude-opus-5-5, worker claude3, informed)
+
+**Goal: the Lean glue (P4) that every version of the full proof needs.** No new freshness searches.
+
+**Verified in Lean:** `MathsFactory/Mo510810/ClaudeGlue.lean` builds with
+`lake build MathsFactory.Mo510810.ClaudeGlue` (704 s, mostly reloading Mathlib). It has no sorry and no native_decide,
+and it is fully generic: any type α and any map f. It does not import the Statement.
+- `FirstReturn f r t S` is a structure with four fields. For every s ∈ S: `t s > 0`; `f^[t s] s = r s`; `r s ∈ S`; and
+  `f^[j] s ∉ S` for 0 < j < t s.
+- `psum r t y j` is the sum of t over the first j points of the r-orbit of y. `psum_eq_sum` rewrites it as a Finset.range sum.
+- `FirstReturn.visit_eq_psum` says every visit of the f-orbit of y to S happens at a time `psum j`.
+- `minimalPeriod_eq_psum`: if y ∈ S, r^[k] y = y, and r^[j] y ≠ y for 0<j<k, then
+  `minimalPeriod f y = psum r t y k`.
+- `sum_cycle_eq`: if r maps a Finset s into itself and y has r-period exactly `s.card`, then the sum along the cycle
+  is `∑ x ∈ s, t x`.
+- `minimalPeriod_eq_sum`: the combination of the two. So **minimalPeriod f y = ∑_{x∈s} t x**.
+- `iterate_run`: a generic run lemma. If g agrees with d along the first n points of the d-orbit of x, then g^[n] x = d^[n] x.
+  With d a translation by v, applied to g = (T m)^[3], it gives the run steps of P1.
+
+**How the final proof would use it.**
+- Take f = T m, s = the Finset of antidiagonal-fibre states Y, r = R, and t = the explicit return times.
+- P1 supplies `FirstReturn`.
+- P2 says R has period |Y| at some y0 ∈ Y.
+- P3 says Σ t = m^3.
+- Then `minimalPeriod (T m) y0 = m^3`. To move to (0,0,0), use Mathlib's `Function.minimalPeriod_apply_iterate`, plus an
+  explicit short path from y0 to (0,0,0). For example, at even m, (0,0,0) lies on the base cycle C_0, and so does the fibre
+  of (m-1,0). Alternatively use the fact that (0,0,0) is in the single orbit. Small m come from ClaudeSmall (m ≤ 12).
+
+**New observation (computation, m = 12 and 14 via `blockcycles.py`).**
+- For even m = 2h, the block-only rule T_base has exactly h cycles C_0, …, C_{h-1}. C_k passes through (0,0,k+1) for
+  k ≥ 1, and through (0,0,0) and (0,0,1) for k = 0.
+- The lengths are L_k = 3m+2 + 6k(m+k+1). At m=12 that gives 38,122,218,326,446,578, and at m=14 it gives 44,…,800. In both
+  cases Σ L_k = m^3.
+- The fibre of each antidiagonal cell meets these cycles in a "tent" pattern of indices. At m=14, the fibre of the cell
+  (8,5) meets the cycles 6,6,5,4,3,2,1,2,3,4,5,6,6,5.
+- This could allow a cleaner cycle-joining proof: show T_base's cycle structure, then use the R-map. I have not pursued it.
+
+**Range of evidence (unchanged).**
+- Lean: m ≤ 12, plus the generic glue.
+- Python: the Claim for m ≤ 80, and the reduction formulas for m ≤ 101 (R's single-cycle property up to m = 201).
+
+**Next.**
+- (1) P1 for even m in Lean. Define `Ybase`, `Rb` and `tb` by the round-1 tables. Then prove `FirstReturn (T m) R t Y`
+  branch by branch, using `iterate_run` on (T m)^[3] with translation vectors.
+- (2) P3 as a Finset identity. Split Y by branch and use `Finset.sum_range` formulas, or use `decide` on a polynomial
+  identity after `ring_nf`.
+- (3) P2 in Lean, via the billiard on high points (even case).
+- Budget note: each Lean build here costs about 12 minutes because Mathlib reloads. Batch the edits.
