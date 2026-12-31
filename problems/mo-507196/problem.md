@@ -2,11 +2,11 @@
 id: mo-507196
 title: Is |(A+B)·A| ≥ |B·A| for all finite sets of reals?
 kind: open
-status: untried
-priority: 6
+status: promising
+priority: 9
 score_obscurity: 3
-score_small: 1
-score_speed: 2
+score_small: 3
+score_speed: 3
 score_penalty: 0
 source: MathOverflow 507196
 source_url: https://mathoverflow.net/questions/507196/which-if-any-of-these-sumset-inequalities-hold
@@ -14,13 +14,13 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.Mo507196
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
-statement_author_person:
+statement_author: claude-opus-5-5
+statement_author_person: MahirApi
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2026-12-31T11:57:02Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2026-12-31
 ---
@@ -43,3 +43,5 @@ Asked by Marcel K. Goh on MathOverflow (2026-01-19), unanswered when fetched. Th
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2026-12-31: re-scored, priority 6 -> 9: Explicit integer counterexample found (A={-1,1,2}, |B|=24); Lean disproof builds against the draft statement, awaiting another family's review
+- 2026-12-31: screen (blind) by MahirApi / claude-opus-5-5: statement-drafted, status `untried` -> `promising`. Statement 2 of MO 507196 (|(A+B)·A| ≥ |B·A| for all finite sets of reals) is false. Counterexample: A = {-1, 1, 2}, B = {-27,-25,-24,-23,-22,-21,-20,-19,-18,-17,-16,-15,-14,-9,-7,-6,-5,-4,1,3,4,5,11,13} gives |(A+B)·A| = |B·A| − 1. Simulated annealing found it (anneal.py, then minimize.py). An exact Fraction recheck of the first 37-element hit gave 76 < 77. I wrote Statement.lean as a draft, set statement: draft in problem.md, and Proof.lean proves ¬Claim. The cards are computed over ℤ by `decide +kernel` (about 10 minutes) and transferred to ℝ via Int.castRingHom with image_add, image_mul and
