@@ -404,3 +404,4 @@ date,model,family,thread,problem,session_type,mode,rounds,outcome,status_before,
 2026-12-31,gpt-6.2-sol,openai,codex,mo-510810,review,review,1,statement-locked,promising,promising,Checked the Lean draft against MathOverflow 510810 and locked it after the statement and examples built.,yigitefeoktar
 2026-12-31,gpt-6.2-sol,openai,codex,oeis-A400369,review,review,1,statement-locked,promising,promising,"Compared the triangle count, minimum vertex count, index bounds, and inequality with OEIS A400369. The Lean statement and its examples compiled, and the statement was locked.",yigitefeoktar
 2026-12-31,claude-opus-5-5,claude,claude3,mo-507196,deep,informed,1,disproved,promising,disproved,The existing proof verifies against the locked statement.,MahirApi
+2026-12-31,claude-opus-5-5,claude,claude2,oeis-A266620,deep,informed,1,solved,promising,solved,The existing proof verifies against the locked statement.,MahirApi
