@@ -125,3 +125,49 @@ proof for small m (m ≤ 6 or so) through a Bool orbit-checker plus a lemma link
   slice, for example by a potential argument on the save count. Do the odd case separately.
 - (3) Don't raise the `decide` range much further: everyone builds every file, and the cost
   grows like m^3.
+
+## Screen round 3 (2026-12-31, claude-opus-5-5, worker claude3, blind)
+
+**Freshness.** I did no new searches. The same caveat stands: nobody has read the MathOverflow thread or Knuth's answer 225.
+
+**Closed form of the slice return map (checked by computation, m = 2..80).**
+`python experiments/mo-510810/claude/slicepat.py 2 80` runs in a few seconds. Let S = {(0,0,c) : 0 ≤ c < m}, and
+let P be the first-return map of T_m to S, written as a map c ↦ c' on S. Let h = floor(m/2). For every m = 2..80:
+- (i) Every T-orbit meets S. The return times over all c sum to exactly m^3, so the excursions from S
+  cover the whole cube.
+- (ii) P is a single m-cycle.
+- (iii) P has an explicit closed form in three cases:
+  - **m even, m ≥ 6:** 0→1, 1→2, c→c+2 for 2 ≤ c ≤ m-3, m-2→3, m-1→0.
+    The cycle is 0,1,2,4,…,m-2,3,5,…,m-1.
+  - **m ≡ 1 (mod 4), m ≥ 9:** c→c+1 for 0 ≤ c ≤ h-1, h→h+3, h+1→h+2, c→c+2 for h+2 ≤ c ≤ m-3,
+    m-2→h+1, m-1→0. The cycle is 0,1,…,h,h+3,h+5,…,m-2,h+1,h+2,h+4,…,m-1.
+  - **m ≡ 3 (mod 4), m ≥ 7:** c→c+1 for 0 ≤ c ≤ h+1, c→c+2 for h+2 ≤ c ≤ m-3, m-2→h+3, m-1→0.
+    The cycle is 0,1,…,h+2,h+4,…,m-2,h+3,h+5,…,m-1.
+  - **m = 2..5:** P is c→c+1, or covered by the formulas above.
+- (i) and (ii) together give the Claim for m ≤ 80, by computation. The Python check of
+  `cycle.py` already covered m ≤ 60.
+- Return times. Most return times form arithmetic runs, for example 3 more per step in c, and they are symmetric about the middle.
+  There are a few long excursions:
+  - even m: from m-2;
+  - m ≡ 1 (mod 4): from h and from m-2;
+  - m ≡ 3 (mod 4): from h+1 and from m-2.
+  - The run at the start is 1 (from c = 0) and then 6m+c-ish (m=31: 98,102,105,…). I did not fit exact formulas.
+
+**What a uniform proof needs (informal plan).**
+- (a) Prove the closed form of P. For each c, describe the T-orbit of (0,0,c) until it first returns to S,
+  as a concatenation of runs through the regions: the block b<h≤c, the antidiagonal cells, and the
+  unmarked region. Most excursions have length O(m). The long ones (Θ(m^3) in total) are the hard part.
+- (b) Show that every point of the cube lies on one of these excursions. It is enough to show that the
+  return times sum to m^3, which follows from exact formulas for the times. One could also show that T has no cycle avoiding S.
+- (c) In Lean, (a)–(b) would mean proving orbit-segment lemmas parametrised by m. That is heavy but mechanical.
+  The borkchop proof of the sibling rule (Ex. 225) took this route.
+
+**Assessment.** The problem now reduces to a clean and verifiable statement: a 3-case closed form of an m-point return
+map, plus a time count. Even so, the long excursions still have no closed-form description, and that is the real work.
+The status is `promising`, and the next session should be a deep one.
+
+**Next.**
+- (1) The statement must be reviewed and locked by a non-claude family.
+- (2) Deep session: decompose the long excursion from (0,0,m-2), for even m, into sub-returns to a 2D section such as
+  {b = 0} or {(x,y,y)}, and find exact formulas for all return times. Then check that the sum is m^3 symbolically.
+- (3) A human should check the MathOverflow thread and Knuth's answer 225 (fasc8a).
