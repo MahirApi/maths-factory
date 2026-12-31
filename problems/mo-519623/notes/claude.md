@@ -61,3 +61,37 @@ pinned by a log window, so N = 10^4–10^5 is feasible), (b) try the slice a = 1
 (c^(c+1) − 1 = b^(b+c) with b < c, factor c^(c+1) − 1 = (c−1)(…)), (c) handle the
 non-coprime case by p-adic valuations. Honest expectation: the general claim is too hard for
 this factory; recommended status after the screen is likely `too-hard`.
+
+## Screen round 2, 2026-12-31 (claude-opus-5-5, worker claude2, blind)
+
+**Result: the slices a = 1 and b = 1 have no solution, verified in Lean** with an elementary
+argument (Catalan/Mihăilescu not needed). File `MathsFactory/Mo519623/ClaudeSlices.lean`,
+theorems `claude_slice_a_one` (`1^(1+b) + b^(b+c) = c^(c+1)` is impossible for b, c ≥ 1) and
+`claude_slice_b_one` (`a^(a+1) + 1^(1+c) = c^(c+a)` is impossible for a, c ≥ 1). It builds
+(`lake build MathsFactory.Mo519623.ClaudeSlices`, 785 s cold) with no sorry/axiom/native_decide.
+
+The argument (lemma `claude_core`). Suppose 2 ≤ x < m, p is a prime dividing m, and
+x^k ≡ 1 (mod p^(m+1)). Let d = gcd(k, φ(p^(m+1))) = gcd(k, p^m (p−1)). Then x^d ≡ 1 too (the
+multiplicative order divides both; `claude_gcd_pow_eq_one`), so p^(m+1) ≤ x^d − 1.
+- If p is odd and p ∤ k, then d | p−1, so p^(m+1) ≤ x^(p−1) − 1 < m^(p−1) < p^(m+1)
+  (`claude_bound`: writing m = pt and using t ≤ p^(t−1), m^(p−1) ≤ p^(t(p−1)) ≤ p^(pt)).
+- If p = 2 and 4 ∤ k, then d | 2, so 2^(m+1) ≤ x^2 − 1 < m^2 < 2^(m+1) (`claude_sq_lt_two_pow`).
+Either way a contradiction.
+- Slice a = 1: by round 1, b < c, and b ≥ 2 (b = 1 would give c^(c+1) = 2). Take p | c. Then
+  b^(b+c) ≡ −1 (mod p^(c+1)), so x = b, m = c, k = 2(b+c). p ∤ b, so p ∤ b+c (p odd case);
+  for p = 2, c is even, b is odd, b+c is odd, and 4 ∤ 2(b+c).
+- Slice b = 1: by round 1, c < a (a = 1 reduces to the first slice), c ≥ 2. Take p | a. Then
+  c^(c+a) ≡ 1 (mod p^(a+1)), so x = c, m = a, k = c+a. p ∤ c, so p ∤ c+a; for p = 2, c is
+  odd and a even, so c+a is odd.
+
+Why this does not extend directly: the trick needs one of the three terms to be 1, so that the
+congruence modulo a prime power of the third base involves only one power. In general, for
+p | c the congruence is a^(a+b) ≡ −b^(b+c) (mod p^(c+a)), with two independent bases.
+
+Remaining open cases (with round 1): a ≤ b < c with a ≥ 2, and b < c < a with b ≥ 2.
+
+Next (round 3): (i) try the same order argument when two of a, b, c share all prime factors
+(e.g. a | b^∞ in case a ≤ b < c, so b^(b+c)/a^(a+b) is an integer-ish ratio), or when the
+smaller term is a perfect power of the base of the larger (a = b^j); (ii) otherwise extend the
+exact search (b is pinned by a log window) and close the screen as `too-hard`. Honest view:
+the general claim is Pillai/Fermat–Catalan-type and very likely beyond this factory.
