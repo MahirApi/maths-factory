@@ -360,6 +360,32 @@ hits are the same unrelated oeis-a305884 files. Nothing new from the paper searc
    `good_all` + `familyB` (a Good triple gives the graph directly) + `ClaudeExc` for the flagged
    cases. Then run `python tools/check.py oeis-A400369`.
 
+## Deep round 3 (2027-01-01, claude-opus-5-5, informed)
+
+**Freshness.** The orchestrator's GitHub code search for A400369 found no hits. The 17 briefing
+hits are the same unrelated oeis-a305884 files. The paper search again found only the
+Kittipassorn–Popielarz asymptotic result (body unread).
+
+**Result: SOLVED. `python tools/check.py oeis-A400369` prints PASS.**
+- `exc3.py` (under 1 s): it builds X, Y, Z from the Venn sizes of deep round 1, checks the
+  formula against the target C(J,3)+C(J,2)-D, and brute-forces the triangle count of each actual
+  graph. All six agree.
+- `ClaudeExc.lean` contains:
+  - `nIns S` (S plus the new last vertex), with its `pre`/inter lemmas;
+  - `cnt_ext_univ` and `cnt_ext_nIns`;
+  - `familyC m X Y Z`: `Ach (m+3) (C(m,3)+C(|X|,2)+C(|Y|,2)+|Y∩X|+C(|Z|,2)+|Z∩X|+|Z∩Y|+1)`,
+    proved by seven recursion equalities and omega;
+  - `exc9` … `exc21`, with literal finsets and `decide` for the cards.
+- A first attempt failed: `simp only` left `choose (2+1)` unreduced. Explicit
+  `show (2:ℕ)+1 = 3 from rfl` simp lemmas fixed it. The build took 728 s.
+- `Proof.lean` contains:
+  - `window`, which combines `good_all` with `familyB`, and uses `exc*` for the six `isExc` cases;
+  - `proof : Claim := claim_of_window window`. The build took 22 s.
+- I wrote `results/oeis-A400369.md`. It cites Kittipassorn–Popielarz for the asymptotic version.
+
+**Next.** None for the proof. Someone with access to the Kittipassorn–Popielarz full text should
+check whether it already has an explicit all-n lemma (a novelty question, not a correctness one).
+
 ## Other candidates looked at this round (dropped)
 
 - A392694: already proved on Left to Solve (proofs/oeis-a392694.lean exists). By conjugation
