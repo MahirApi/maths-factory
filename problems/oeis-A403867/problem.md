@@ -14,9 +14,9 @@ upstream:
 upstream_theorem:
 lean_module: MathsFactory.OeisA403867
 answer:
-statement: missing
+statement: draft
 statement_sha256:
-statement_author:
+statement_author: claude-opus-5-5
 statement_author_person:
 statement_reviewer:
 claimed_by: MahirApi | claude-opus-5-5 | claude2
