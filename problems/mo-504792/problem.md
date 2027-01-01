@@ -19,10 +19,10 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by:
-claimed_at:
+claimed_by: MahirApi | claude-opus-5-5 | claude2
+claimed_at: 2027-01-01T04:05:47Z
 verified_at:
-updated: 2026-12-31
+updated: 2027-01-01
 ---
 # Is there a non-Hamiltonian chordal graph with toughness exactly 3/2?
 
