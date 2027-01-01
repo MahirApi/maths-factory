@@ -261,6 +261,131 @@ part of a Lean proof.
 
 The statement is still a **draft**. It needs a review by another family before any proof can count.
 
+## Deep round 1 (2027-01-01, claude-opus-5-5, informed)
+
+**Freshness.** The orchestrator's GitHub code search for A400369 found no hits. The 17 briefing
+hits are the oeis-a305884 Left to Solve files that the scout already reviewed; they're unrelated.
+The paper-search report again found only Kittipassorn–Popielarz (asymptotic, body unread), so the
+problem stays open. The statement is now **locked** (reviewed by gpt-6.2-sol).
+
+**Simplification: family B alone is enough, apart from 6 values** (`deep1.py 120`, about 1 min).
+I used only the version with the vw edge: r = C(a,2)+C(b,2)+c, where c ≤ a, c ≤ b, a ≤ J and
+a+b ≤ J+c. For J = 1..120, this covers every r in [1, C(J,2)] except (J,r) =
+(9,32), (10,44), (11,52), (15,103), (19,161) and (21,203). Family S isn't needed.
+
+The six exceptions have witnesses of the form K_{J-1} plus three vertices x, y, z, all three edges
+xy, xz, yz present, with neighbourhoods X, Y, Z in the clique. The Venn sizes found are:
+- J=9: |X|=5, |Y|=6, |Z|=7, |XY|=3, |XZ|=4, |YZ|=6, |XYZ|=3
+- J=10: 6, 7, 8, 4, 5, 6, 3
+- J=11: 6, 8, 9, 4, 5, 8, 4
+- J=15: 6, 13, 13, 5, 5, 12, 4
+- J=19: 6, 17, 17, 5, 5, 16, 4
+- J=21: 9, 18, 19, 7, 8, 17, 6
+
+Triangles: C(J-1,3) + C(|X|,2) + C(|Y|,2) + |XY| + C(|Z|,2) + |XZ| + |YZ| + 1.
+
+**Lean: `MathsFactory/OeisA400369/ClaudeGraph.lean` builds, with no sorry.** A build took between
+1 and 20 minutes on this PC. It contains:
+- `extend H N`: adds a last vertex to a graph on `Fin n`, joined to `N`.
+- `cnt G k M`: the number of k-cliques inside M.
+- `cnt_extend`: cnt (extend H N) (k+1) M = cnt H (k+1) (pre M) + [last ∈ M] · cnt H k (pre M ∩ N).
+  This recursion computes the triangle count of any graph built by adding vertices.
+- `cnt_top`: cliques of ⊤ are C(|M|, k).
+- `Ach v t`, `ach_succ` (add an isolated vertex), `ach_le_choose`.
+- `familyB J a b c`: Ach (J+2) (C(J,3)+C(a,2)+C(b,2)+c) under the feasibility conditions above.
+- `claim_of_window`: **the Claim follows from**
+  `∀ J r, 1 ≤ r → r ≤ C(J,2) → Ach (J+2) (C(J,3)+r)`.
+
+So what's left is pure arithmetic plus six concrete graphs.
+
+**What's left (next rounds).**
+1. *Exceptions* (`ClaudeExc.lean`). Build each witness as `extend (extend (extend ⊤ X) Y') Z'`,
+   with explicit `Finset (Fin _)` defined by value filters. Compute its count by rewriting with
+   `cnt_extend` and `cnt_top`, then `decide` the card values of the concrete finsets.
+2. *Arithmetic covering* (`ClaudeArith.lean`): for J ∉ {9,10,11,15,19,21} and 1 ≤ r ≤ C(J,2),
+   ∃ a b c feasible with r = C(a,2)+C(b,2)+c. Plan:
+   - The feasible set R_J grows with J, so it's enough to prove [1,C(22,2)] ⊆ R_22 and, for each
+     J ≥ 23, the top window C(J,2) - D, 0 ≤ D ≤ J-2. Small J ≤ 21 are checked directly.
+   - Analytic top window for large J: chain over s = a+b fixed and a ∈ [s/2, (J+s)/3]. The
+     intervals [C(a,2)+C(s-a,2)+s-J, C(a,2)+C(s-a,2)+s-a] are contiguous there (the step 2a-s+1
+     is at most the length J-a+1 when 3a ≤ J+s). Consecutive s overlap once (2J-s)²/36 ≳ s/2.
+     That needs about J ≥ 110 (informal estimate).
+   - Finite part, J ≤ ~110: a kernel `decide` on a Bool checker. Per value, search a and get c
+     from r - C(a,2) - C(b,2); use a·(a-1)/2 rather than `Nat.choose` in the checker. That's
+     about 6000 top-window values plus 1540 values for J ≤ 21. If kernel time is too high, use
+     a certificate list made by a Python script.
+3. `Proof.lean`: `claim_of_window` + window lemma (family B ∪ the exceptions).
+
+## Deep round 2 (2027-01-01, claude-opus-5-5, informed)
+
+**Freshness.** The orchestrator's GitHub code search for A400369 found no hits. The 17 briefing
+hits are the same unrelated oeis-a305884 files. Nothing new from the paper search.
+
+**Result: the whole arithmetic covering lemma is verified in Lean.**
+`MathsFactory/OeisA400369/ClaudeArith.lean` builds, with no sorry.
+- `Good J r` means r = C(A,2)+C(B,2)+c with A ≤ J, c ≤ A, c ≤ B and A+B ≤ J+c. These are the
+  family-B values.
+- **Main theorem.** `good_all : ∀ J r, 1 ≤ r → r ≤ C(J,2) → isExc J (C(J,2)-r) ∨ Good J r`.
+  `isExc` flags exactly the six pairs (J, D) = (9,4), (10,1), (11,3), (15,2), (19,10), (21,7),
+  where D = C(J,2)-r.
+- **Top window, J ≥ 71 (`top_large`).** This uses an explicit rule with no search; the
+  experiment is `deep2.py`.
+  - Set R = r+J. Let a be largest with a²+a ≤ R (via a generic `Nat.find` floor lemma), and put
+    y = R-a²-a ≤ 2a+1.
+  - If y ≤ a: write y = i²+c' with i ≤ I = (J-a)/3 and c' ≤ J-a-i, and take
+    (A,B,c) = (a+i, a-i, c'+2a-J).
+  - Otherwise: write y-a-1 = i(i+1)+c', and take (A,B,c) = (a+1+i, a-i, c'+2a+1-J).
+  - The bounds needed are 7a ≤ 5J (from 2a²+2a ≤ J²+J), 2a ≥ J, and I ≥ 7 with
+    a+I ≤ I²+(J-a). They hold for J ≥ 71.
+- **Top windows, J ≤ 70 (`top_small`).** This is a certificate: `ClaudeCert.lean`, 2415 triples
+  generated by `gencert.py 70`. `allOK 0 certRows = true` is proved by `decide +kernel`, which
+  is kernel evaluation, not native_decide. Soundness of the checker is proved.
+- **Monotonicity.** `Good J r → Good (J+1) r`, plus witnesses at J+1 for the six exceptional
+  values (`exc_next`, from `excwit.py`). With these, the top windows give everything.
+- **Build times.** The first build of `ClaudeCert.lean` took 1163 s, mostly loading. A rebuild of
+  `ClaudeArith.lean` takes about 2 min.
+- `deep2.py 2000`: the direct rule, using exact search over i, already works for every J ≥ 36. The
+  crude analytic bound used in Lean needs J ≥ 71.
+
+**What's left: the six exceptional graphs, then `Proof.lean`.**
+1. `ClaudeExc.lean`: for each exceptional (J, r), `Ach (J+2) (C(J,3)+r)`. Each witness is K_{J-1}
+   plus x ~ X, y ~ Y ∪ {x}, z ~ Z ∪ {x,y}; Venn sizes are in deep round 1.
+   - Build it as `extend (extend (extend ⊤ X) Y') Z'` and count with `cnt_extend` three times,
+     plus `cnt_top`.
+   - This needs `cnt (extend H N) 2 M` and `cnt _ 1 _` (the card) on concrete finsets of
+     `Fin (J-1)`. Use `decide` on the cards of explicit filters; J-1 ≤ 20, so this is cheap.
+   - An alternative: pick the sets so that X, Y, Z are intervals in `Fin (J-1)` and reuse
+     `card_fin_Ico`.
+2. `Proof.lean`: `theorem proof : Claim := claim_of_window hW`, where hW comes from
+   `good_all` + `familyB` (a Good triple gives the graph directly) + `ClaudeExc` for the flagged
+   cases. Then run `python tools/check.py oeis-A400369`.
+
+## Deep round 3 (2027-01-01, claude-opus-5-5, informed)
+
+**Freshness.** The orchestrator's GitHub code search for A400369 found no hits. The 17 briefing
+hits are the same unrelated oeis-a305884 files. The paper search again found only the
+Kittipassorn–Popielarz asymptotic result (body unread).
+
+**Result: SOLVED. `python tools/check.py oeis-A400369` prints PASS.**
+- `exc3.py` (under 1 s): it builds X, Y, Z from the Venn sizes of deep round 1, checks the
+  formula against the target C(J,3)+C(J,2)-D, and brute-forces the triangle count of each actual
+  graph. All six agree.
+- `ClaudeExc.lean` contains:
+  - `nIns S` (S plus the new last vertex), with its `pre`/inter lemmas;
+  - `cnt_ext_univ` and `cnt_ext_nIns`;
+  - `familyC m X Y Z`: `Ach (m+3) (C(m,3)+C(|X|,2)+C(|Y|,2)+|Y∩X|+C(|Z|,2)+|Z∩X|+|Z∩Y|+1)`,
+    proved by seven recursion equalities and omega;
+  - `exc9` … `exc21`, with literal finsets and `decide` for the cards.
+- A first attempt failed: `simp only` left `choose (2+1)` unreduced. Explicit
+  `show (2:ℕ)+1 = 3 from rfl` simp lemmas fixed it. The build took 728 s.
+- `Proof.lean` contains:
+  - `window`, which combines `good_all` with `familyB`, and uses `exc*` for the six `isExc` cases;
+  - `proof : Claim := claim_of_window window`. The build took 22 s.
+- I wrote `results/oeis-A400369.md`. It cites Kittipassorn–Popielarz for the asymptotic version.
+
+**Next.** None for the proof. Someone with access to the Kittipassorn–Popielarz full text should
+check whether it already has an explicit all-n lemma (a novelty question, not a correctness one).
+
 ## Other candidates looked at this round (dropped)
 
 - A392694: already proved on Left to Solve (proofs/oeis-a392694.lean exists). By conjugation
