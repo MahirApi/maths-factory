@@ -2,7 +2,7 @@
 id: mo-504792
 title: Is there a non-Hamiltonian chordal graph with toughness exactly 3/2?
 kind: open
-status: untried
+status: already-solved
 priority: 8
 score_obscurity: 3
 score_small: 3
@@ -19,8 +19,8 @@ statement_sha256:
 statement_author:
 statement_author_person:
 statement_reviewer:
-claimed_by: MahirApi | claude-opus-5-5 | claude2
-claimed_at: 2027-01-01T04:05:47Z
+claimed_by:
+claimed_at:
 verified_at:
 updated: 2027-01-01
 ---
@@ -43,3 +43,4 @@ Asked by Licheng Zhang on MathOverflow (2025-12-09), unanswered when fetched. Kr
 ## Status history
 
 - 2026-12-31: added, status `untried`.
+- 2027-01-01: screen (blind) by MahirApi / claude-opus-5-5: already-solved, status `untried` -> `already-solved`. MathOverflow 504792 was already answered yes on 2026-11-29, before this problem was added. The answer is Ming-Chih Kao's Zenodo record (https://doi.org/10.5281/zenodo.24605475, code and proofs at github.com/koolkao/mo504792-chordal-toughness). It gives G39 = K_3 join (X_3 ∪ X_3) and G34 = K_3 join (X_5 ∪ K_1) as chordal, non-Hamiltonian graphs with toughness exactly 3/2, with human-readable proofs in NOTE.md. I read the Zenodo record, README and NOTE.md, rebuilt the Bauer-Broersma-Veldman (BBV) block from that description, and checked G39 with a new exact script, experiments/mo-504792/claude/c
