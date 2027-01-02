@@ -16,7 +16,9 @@ anyone anything. Logs and state live in `.factory/runner/` (not committed).
 Worker settings in me.json (`workers` list): name, cli (claude | codex), model, effort,
 only ("review" = take only statement checks), max_sessions (per start), stop_at_percent (stop
 when the account's weekly usage reaches this), hours (stop after this many hours), always_on
-(true: at the stop point, wait for the weekly reset and go on, instead of finishing).
+(true: at the stop point, wait for the weekly reset and go on, instead of finishing), pace (true,
+or the weekly percent to reach by the reset: spread the account's weekly usage evenly over the
+week; a worker ahead of that even rate waits, one behind it runs at full speed).
 """
 
 from __future__ import annotations
@@ -294,11 +296,27 @@ def blocked_until(w: dict) -> tuple[dt.datetime | None, str]:
         if w.get("always_on"):  # wait for the weekly reset instead of finishing
             return (week_reset or now() + dt.timedelta(hours=1)) + dt.timedelta(minutes=2), why
         return dt.datetime.max.replace(tzinfo=dt.timezone.utc), why
+    if w.get("pace") and lim.get("weekly_used_percent") is not None and week_reset and not stale:
+        target = 100.0 if w["pace"] is True else float(w["pace"])
+        start = week_reset - WEEK
+        used = float(lim["weekly_used_percent"])
+        on_pace = start + WEEK * min(1.0, used / target)  # when the even rate reaches today's usage
+        if on_pace > now() + dt.timedelta(minutes=5):
+            return min(on_pace, now() + dt.timedelta(hours=1)), \
+                f"ahead of the weekly pace ({used:g}% used, even rate {pace_now(start, target):g}%)"
     if lim.get("five_hour_used_percent") is not None and float(lim["five_hour_used_percent"]) >= 99:
         r = parse_iso(lim.get("five_hour_resets_at", ""))
         if r and r > now():
             return r + dt.timedelta(minutes=2), "5-hour limit"
     return None, ""
+
+
+WEEK = dt.timedelta(days=7)
+
+
+def pace_now(start: dt.datetime, target: float) -> float:
+    """The weekly percent an even rate from the week's start would have used by now."""
+    return round(target * min(1.0, max(0.0, (now() - start) / WEEK)), 1)
 
 
 def limit_wait(w: dict) -> dt.datetime:

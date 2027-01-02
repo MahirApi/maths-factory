@@ -138,6 +138,20 @@ usage(claude={"weekly_used_percent": 50, "five_hour_used_percent": 100, "five_ho
 took, calls = loop()
 expect("5-hour limit: waits for the reset, then runs", len(calls) == 1 and took >= 5, (took, calls))
 
+# 3b. pace: behind the even weekly rate runs, ahead of it waits (at most an hour before checking again).
+os.environ["MF_FAKE_USAGE"] = str(USAGE)
+import runner  # noqa: E402
+usage(claude={"weekly_used_percent": 50, "five_hour_used_percent": 10, "weekly_resets_at": iso(86400)})
+until, why = runner.blocked_until(dict(opus, pace=True))
+expect("pace: behind the even rate (50% used, 6 of 7 days gone) runs", until is None, (until, why))
+usage(claude={"weekly_used_percent": 50, "five_hour_used_percent": 10, "weekly_resets_at": iso(6 * 86400)})
+until, why = runner.blocked_until(dict(opus, pace=True))
+expect("pace: ahead of the even rate (50% used, 1 of 7 days gone) waits up to an hour",
+       until is not None and "pace" in why and until <= runner.now() + dt.timedelta(hours=1, seconds=5), (until, why))
+usage(claude={"weekly_used_percent": 10, "five_hour_used_percent": 10, "weekly_resets_at": iso(6 * 86400)})
+until, why = runner.blocked_until(dict(opus, pace=80))
+expect("pace 80: 10% used after 1 of 7 days (even rate 11.4%) runs", until is None, (until, why))
+
 # 4. A session that hits a usage limit: waits, then tries again.
 config(w=dict(opus, max_sessions=1))
 usage()

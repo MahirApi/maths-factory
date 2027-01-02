@@ -151,7 +151,8 @@ want otherwise). Good defaults:
   (`gpt-6.3-astra`, or `gpt-6.2-sol` to make their usage last longer).
 - A reviewer-only worker is useful only once the owner has marked them trusted (step 6): until
   then it would find no work.
-- Budgets go on each worker: `stop_at_percent`, `max_sessions` or `hours`.
+- Budgets go on each worker: `stop_at_percent`, `max_sessions`, `hours`, or `pace` to spread their
+  weekly usage evenly over the week.
 - `upstream_remote: "upstream"`, `push_remote: "origin"`.
 - `public_repo_path`: the folder from step 5.
 - `publish_without_asking`: their answer to question 6.
