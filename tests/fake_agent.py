@@ -5,6 +5,8 @@ MF_FAKE_AGENT=cheat       the same, but also edits AGENTS.md (the gate must reje
 MF_FAKE_AGENT=limit-once  the first call reports a usage limit (no FACTORY line), later calls are good
 MF_FAKE_AGENT=crash       exits 1 with no output
 MF_FAKE_AGENT=slow        sleeps 120 s first (to be killed by `runner.py stop --now`)
+MF_FAKE_AGENT=heavy-once  the first call reports 80% 5-hour usage (window resets in 4 s) and sleeps
+                          120 s (to be paused by five_hour_stop_at); later calls are good
 MF_FAKE_AGENT_LOG         a file that gets one line per call
 MF_FAKE_PROBLEM           start on this problem (so the test doesn't depend on the live queue)
 """
@@ -39,6 +41,12 @@ if mode == "limit-once" and n == 0:
     sys.exit(1)
 if mode == "slow":
     import time
+    time.sleep(120)
+if mode == "heavy-once" and n == 0:
+    import time
+    print(json.dumps({"type": "rate_limit_event", "rate_limit_info": {"unifiedWindows": {
+        "five_hour": {"utilization": 0.8, "resetsAt": int(time.time()) + 4, "status": "allowed"}}}},
+        separators=(",", ":")), flush=True)
     time.sleep(120)
 
 r = run("start", "--model", model, "--worker", worker,

@@ -74,7 +74,10 @@ account's weekly usage evenly up to the weekly reset: while usage is ahead of th
 worker waits, and while it is behind (say you used little early in the week) the worker runs at
 full speed. It reads the whole account's usage, so your own use of the same account slows it down.
 `"until": "2027-01-02T21:30Z"` (UTC) starts no session after that time, for example to run extra
-workers only until a weekly reset.
+workers only until a weekly reset. `"five_hour_stop_at": 70` keeps the rest of every 5-hour window
+free for you: at 70% the worker starts no session and pauses a running one (it goes on after the
+window resets; a paused session loses only its unsaved work). Add `"five_hour_stop_until"` (UTC) to
+end that, say, at the end of your working day.
 
 - `upstream_remote` is the git remote pointing at this repo; `push_remote` is where your branches
   go. Contributors push to their fork (`origin`) and read `main` from `upstream`. The owner uses

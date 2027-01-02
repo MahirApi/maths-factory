@@ -19,7 +19,9 @@ when the account's weekly usage reaches this), hours (stop after this many hours
 (true: at the stop point, wait for the weekly reset and go on, instead of finishing), pace (true,
 or the weekly percent to reach by the reset: spread the account's weekly usage evenly over the
 week; a worker ahead of that even rate waits, one behind it runs at full speed), until (a UTC time
-such as 2027-01-02T21:30Z: start no session after it).
+such as 2027-01-02T21:30Z: start no session after it), five_hour_stop_at (a percent: keep the rest
+of each 5-hour window free for the person; at this point running sessions are paused, to go on
+after the window resets) with five_hour_stop_until (optional UTC time when that ends).
 """
 
 from __future__ import annotations
@@ -59,6 +61,8 @@ PIDFILE = HOME / "pid"
 # Waits in seconds; tests/test_runner.py shortens them with MF_RUNNER_WAITS="idle,error,limit".
 _WAITS = [int(x) for x in os.environ.get("MF_RUNNER_WAITS", "").split(",") if x.strip()] or [20 * 60, 30 * 60, 30 * 60]
 SESSION_TIMEOUT = 8 * 3600  # hard cap for one session
+RESERVE_CHECK = int(os.environ.get("MF_RUNNER_RESERVE_CHECK") or 30)  # seconds between 5-hour checks in a session
+RESET_MARGIN = dt.timedelta(seconds=int(os.environ.get("MF_RUNNER_RESET_MARGIN") or 120))  # wait past a reset
 IDLE_WAIT = _WAITS[0]  # nothing to do (e.g. a reviewer with no drafts waiting): check again later
 ERROR_WAIT = _WAITS[1]
 MAX_ERRORS = 3  # failed sessions in a row before a worker stops
@@ -248,11 +252,21 @@ def run_session(cfg: dict, w: dict, dry: bool = False) -> dict:
         proc = subprocess.Popen(cmd, cwd=path, stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                 env=child_env(), **kw)
         update(w["name"], child_pid=proc.pid)
-        try:
-            code = proc.wait(timeout=SESSION_TIMEOUT)
-        except subprocess.TimeoutExpired:
-            kill_tree(proc)
-            code = -1
+        code, paused_at, began = None, None, time.time()
+        while code is None:
+            try:
+                code = proc.wait(timeout=RESERVE_CHECK)
+            except subprocess.TimeoutExpired:
+                stop_at = reserve(w)
+                used = five_hour(w)[0] if stop_at is not None else None
+                if used is not None and used >= stop_at:
+                    kill_tree(proc)
+                    code, paused_at = -2, used
+                elif time.time() - began >= SESSION_TIMEOUT:
+                    kill_tree(proc)
+                    code = -1
+    if paused_at is not None:
+        return {"outcome": "limit", "note": f"5-hour usage at {paused_at:g}%, the stop point; session paused"}
     raw = (out_dir / "output.jsonl").read_text(encoding="utf-8", errors="replace")
     msg = final_message(w, out_dir, raw)
     (out_dir / "final.md").write_text(msg, encoding="utf-8")
@@ -305,6 +319,11 @@ def blocked_until(w: dict) -> tuple[dt.datetime | None, str]:
         if on_pace > now() + dt.timedelta(minutes=5):
             return min(on_pace, now() + dt.timedelta(hours=1)), \
                 f"ahead of the weekly pace ({used:g}% used, even rate {pace_now(start, target):g}%)"
+    stop_at = reserve(w)
+    if stop_at is not None:
+        used, resets = five_hour(w)
+        if used is not None and used >= stop_at and resets:
+            return resets + RESET_MARGIN, f"5-hour usage {used:g}% reached its stop point ({stop_at:g}%)"
     if lim.get("five_hour_used_percent") is not None and float(lim["five_hour_used_percent"]) >= 99:
         r = parse_iso(lim.get("five_hour_resets_at", ""))
         if r and r > now():
@@ -313,6 +332,40 @@ def blocked_until(w: dict) -> tuple[dt.datetime | None, str]:
 
 
 WEEK = dt.timedelta(days=7)
+LIVE_FIVE_HOUR = re.compile(r'"five_hour":\{"utilization":([0-9.]+),"resetsAt":(\d+)')
+
+
+def reserve(w: dict) -> float | None:
+    """This worker's 5-hour stop point now (five_hour_stop_at until five_hour_stop_until), or None."""
+    if w.get("five_hour_stop_at") is None:
+        return None
+    end = parse_iso(w.get("five_hour_stop_until") or "")
+    return None if end and now() >= end else float(w["five_hour_stop_at"])
+
+
+def five_hour(w: dict) -> tuple[float | None, dt.datetime | None]:
+    """(percent used, reset time) of the current 5-hour window: the newest of the usage reading and
+    the rate-limit events that running `claude -p` sessions write into their output (seconds old)."""
+    best: tuple[float | None, dt.datetime | None] = (None, None)
+    lim = reading(w) or {}
+    r = parse_iso(lim.get("five_hour_resets_at", ""))
+    if lim.get("five_hour_used_percent") is not None and r and r > now():
+        best = (float(lim["five_hour_used_percent"]), r)
+    if family(w["model"]) != "claude":
+        return best
+    logs = sorted((HOME / "runs").glob("*/*/output.jsonl"), key=lambda f: f.stat().st_mtime, reverse=True)[:8]
+    for f in logs:
+        try:
+            with f.open("rb") as fh:
+                fh.seek(max(0, fh.seek(0, 2) - 200_000))
+                found = LIVE_FIVE_HOUR.findall(fh.read().decode("utf-8", "replace"))
+        except OSError:
+            continue
+        if found:
+            pct, at = float(found[-1][0]) * 100, dt.datetime.fromtimestamp(int(found[-1][1]), dt.timezone.utc)
+            if at > now() and (best[0] is None or pct > best[0]):
+                best = (pct, at)
+    return best
 
 
 def pace_now(start: dt.datetime, target: float) -> float:
@@ -321,11 +374,12 @@ def pace_now(start: dt.datetime, target: float) -> float:
 
 
 def limit_wait(w: dict) -> dt.datetime:
-    lim = reading(w) or {}
-    for key in ("five_hour_resets_at", "weekly_resets_at"):
-        r = parse_iso(lim.get(key, ""))
-        if r and r > now():
-            return r + dt.timedelta(minutes=2)
+    _, r = five_hour(w)
+    if r:
+        return r + RESET_MARGIN
+    r = parse_iso((reading(w) or {}).get("weekly_resets_at", ""))
+    if r and r > now():
+        return r + RESET_MARGIN
     return now() + dt.timedelta(seconds=LIMIT_FALLBACK)
 
 

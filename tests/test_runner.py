@@ -82,7 +82,8 @@ def env(mode="good"):
     return dict(os.environ, MF_GH=str(main / "tests" / "fake_gh.py"), MF_FAKE_GH_STATE=str(TMP / "gh.json"),
                 MF_FAKE_REMOTE=str(remote), MF_PR_WAIT="1", MF_FAKE_AGENT=mode, MF_FAKE_AGENT_LOG=str(CALLS),
                 MF_FAKE_PROBLEM=FREE,
-                MF_FAKE_USAGE=str(USAGE), MF_RUNNER_WAITS="2,2,3")
+                MF_FAKE_USAGE=str(USAGE), MF_RUNNER_WAITS="2,2,3",
+                MF_RUNNER_RESERVE_CHECK="1", MF_RUNNER_RESET_MARGIN="1")
 
 
 def state(name):
@@ -157,6 +158,19 @@ expect("pace: ahead of the even rate (50% used, 1 of 7 days gone) waits up to an
 usage(claude={"weekly_used_percent": 10, "five_hour_used_percent": 10, "weekly_resets_at": iso(6 * 86400)})
 until, why = runner.blocked_until(dict(opus, pace=80))
 expect("pace 80: 10% used after 1 of 7 days (even rate 11.4%) runs", until is None, (until, why))
+
+# 3c. five_hour_stop_at: at the stop point a running session is paused, waits for the window's
+# reset, then goes on; between sessions, at the stop point, no session starts.
+config(w=dict(opus, max_sessions=1, five_hour_stop_at=70))
+usage(claude={"weekly_used_percent": 50, "five_hour_used_percent": 10})
+took, calls = loop(mode="heavy-once")
+expect("5-hour stop point: the running session is paused, then goes on after the reset",
+       len(calls) == 2 and took < 60 and state("w").get("sessions_done") == 1, (took, calls, state("w")))
+usage(claude={"weekly_used_percent": 50, "five_hour_used_percent": 75, "five_hour_resets_at": iso(3600)})
+until, why = runner.blocked_until(dict(opus, five_hour_stop_at=70))
+expect("5-hour stop point: no new session at 75%", until is not None and "stop point" in why, (until, why))
+until, why = runner.blocked_until(dict(opus, five_hour_stop_at=70, five_hour_stop_until=iso(-60)))
+expect("5-hour stop point: ends at five_hour_stop_until", until is None, (until, why))
 
 # 4. A session that hits a usage limit: waits, then tries again.
 config(w=dict(opus, max_sessions=1))
