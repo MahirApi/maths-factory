@@ -73,6 +73,8 @@ until its account hits its limits. `"pace": true` (or a percent, such as `"pace"
 account's weekly usage evenly up to the weekly reset: while usage is ahead of that even rate the
 worker waits, and while it is behind (say you used little early in the week) the worker runs at
 full speed. It reads the whole account's usage, so your own use of the same account slows it down.
+`"until": "2027-01-02T21:30Z"` (UTC) starts no session after that time, for example to run extra
+workers only until a weekly reset.
 
 - `upstream_remote` is the git remote pointing at this repo; `push_remote` is where your branches
   go. Contributors push to their fork (`origin`) and read `main` from `upstream`. The owner uses

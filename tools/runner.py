@@ -18,7 +18,8 @@ only ("review" = take only statement checks), max_sessions (per start), stop_at_
 when the account's weekly usage reaches this), hours (stop after this many hours), always_on
 (true: at the stop point, wait for the weekly reset and go on, instead of finishing), pace (true,
 or the weekly percent to reach by the reset: spread the account's weekly usage evenly over the
-week; a worker ahead of that even rate waits, one behind it runs at full speed).
+week; a worker ahead of that even rate waits, one behind it runs at full speed), until (a UTC time
+such as 2027-01-02T21:30Z: start no session after it).
 """
 
 from __future__ import annotations
@@ -350,6 +351,9 @@ def worker_loop(cfg: dict, w: dict, sessions: int | None) -> None:
             break
         if hours and now() - started >= dt.timedelta(hours=float(hours)):
             update(name, status="finished", note=f"{hours} hours (its budget)")
+            break
+        if w.get("until") and now() >= parse_iso(w["until"]):
+            update(name, status="finished", note=f"its end time {w['until']}")
             break
         until, why = blocked_until(w)
         if until:

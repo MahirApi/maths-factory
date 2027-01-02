@@ -119,6 +119,12 @@ s = state("w")
 expect("runs a second session after the first", len(calls) == 2, calls)
 expect("stops at max_sessions", s.get("status") == "finished" and s.get("sessions_done") == 2, s)
 
+# 1b. until: past its end time, no session.
+config(w=dict(opus, until=iso(-60)))
+usage()
+_, calls = loop()
+expect("until: past the end time, no session", not calls and "end time" in state("w").get("note", ""), (calls, state("w")))
+
 # 2. The weekly stop point: no session at all.
 config(w=dict(opus, stop_at_percent=80))
 usage(claude={"weekly_used_percent": 85, "five_hour_used_percent": 10})
