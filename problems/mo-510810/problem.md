@@ -20,10 +20,10 @@ statement_author: claude-opus-5-5
 statement_author_person: MahirApi
 statement_reviewer: gpt-6.2-sol
 statement_reviewer_person: yigitefeoktar
-claimed_by: MahirApi | claude-opus-5-5 | claude3
-claimed_at: 2027-01-01T17:46:42Z
+claimed_by:
+claimed_at:
 verified_at:
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 # Does a simple save/bump rule always give one cycle of length m^3 on (Z/mZ)^3?
 
